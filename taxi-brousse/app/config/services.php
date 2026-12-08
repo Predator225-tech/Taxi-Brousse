@@ -85,6 +85,8 @@ if (PHP_SAPI === 'cli') {
 $session = new Session($sessionOptions);
 $csrfToken = new CsrfToken($session);
 
+$app->view()->set('authUser', $session->get('user'));
+
 // ---------------------------------------------------------------------------
 // Dice + Engine substitutions (required — see Flight DI docs)
 // ---------------------------------------------------------------------------
