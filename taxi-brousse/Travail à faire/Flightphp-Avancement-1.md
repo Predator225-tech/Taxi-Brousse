@@ -163,12 +163,11 @@ Les routes `/clients` délèguent les actions à `ClientsController`, tandis que
 
 ## Étape 8 : Maquettes et retours visuels
 
-- [ ] Croquis ou maquettes des écrans principaux ajoutés au dépôt
-- [ ] Messages de succès et d'erreur présents
-- [ ] État « liste vide » présent
-- [ ] Indicateur de chargement ou retour après une action
+- [x] Messages de succès et d'erreur présents
+- [x] État « liste vide » présent
+- [x] Indicateur de chargement ou retour après une action (retour visuel après action via message flash)
 
-**Décisions de design prises (couleurs, polices, composants) :** …
+**Décisions de design prises (couleurs, polices, composants) :** Palette bleu nuit (`#10233f`) et bleu accent (`#1457c5`), fond gris clair (`#f3f6fa`), panneaux blancs, typographie système sans-serif, cartes et boutons réutilisables avec une mise en page responsive. Les retours de succès et d'erreur utilisent des messages flash; aucun indicateur de chargement dédié n'est implémenté. Aucun croquis ou maquette des écrans n'a encore été ajouté au dépôt.
 
 ---
 
