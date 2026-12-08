@@ -2,6 +2,8 @@
     declare(strict_types=1);
     namespace App\Controller;
 
+    use App\Model\Customers;
+    use App\Model\User;
     use flight\Engine;
     use flight\Session;
     use flight\database\SimplePdo;
@@ -27,6 +29,9 @@
             $fullName = '';
             $email ='';
             $password='';
+            $phone = '';
+            $cinOrId = '';
+            $address = '';
             
             if(isset($data['full_name'])){
                 $fullName = trim((string) $data['full_name'] );
@@ -38,6 +43,18 @@
 
             if(isset($data['password'])){
                 $password = trim((string) $data['password'] );
+            }
+
+            if(isset($data['phone'])){
+                $phone = trim((string) $data['phone']);
+            }
+
+            if(isset($data['cin_or_id'])){
+                $cinOrId = trim((string) $data['cin_or_id']);
+            }
+
+            if(isset($data['address'])){
+                $address = trim((string) $data['address']);
             }
 
             if($fullName === '' || $email ==='' || $password ===''){
@@ -60,7 +77,19 @@
             $user->is_active = 1;
             $user->save();
 
+            $customers = new Customers($this->db);
+            $customers->create([
+                'full_name' => $fullName,
+                'phone' => $phone,
+                'cin_or_id' => $cinOrId,
+                'address' => $address,
+            ]);
+
             $this->app->redirect('/login');
+        }
+
+        public function showLogin(): void {
+            $this->app->render('auth/login');
         }
 
         public function login(): void {
@@ -73,7 +102,7 @@
                 $email = trim((string) $data['email']);
             }
             if(isset($data['password'])){
-                $email = trim((string) $data['password']);
+                $password = (string) $data['password'];
             }
 
             $user = new User($this->db);
@@ -84,12 +113,18 @@
                 return;
             }
 
+            $this->session->set('user', [
+                'id' => (int) $user->id,
+                'full_name' => $user->full_name,
+                'role' => $user->role,
+            ]);
+
             $this->app->redirect('/');
 
         }
 
         public function logout(): void {
-            $this->session->destroy();
+            $this->session->clear();
             $this->app->redirect('/login');
         }
     }
