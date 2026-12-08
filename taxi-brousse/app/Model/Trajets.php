@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Model;
 
 use PDO;
+use RuntimeException;
 
 class Trajets
 {
@@ -146,6 +147,10 @@ class Trajets
     public function getCategories(): array
     {
         $stmt = $this->db->query('SELECT id, name, description FROM categories ORDER BY name ASC');
+        if ($stmt === false) {
+            throw new RuntimeException('Failed to retrieve trajet categories.');
+        }
+
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 

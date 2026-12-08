@@ -1,0 +1,22 @@
+{% extends 'layout.twig' %}
+
+{% block title %}Confirmer la suppression — Trajets{% endblock %}
+
+{% block body %}
+<section class="card">
+    <h1>Confirmer la suppression</h1>
+    <p>Voulez-vous vraiment supprimer le trajet <strong>{{ trajet.name }}</strong> ?</p>
+    {% if hasOrderLines %}
+        <p class="notice">Ce trajet est associé à des réservations. Il sera archivé plutôt que supprimé définitivement.</p>
+    {% else %}
+        <p class="notice error">Ce trajet sera supprimé définitivement.</p>
+    {% endif %}
+    <form method="post" action="{{ base_url }}trajets/{{ trajet.id }}/delete">
+        <input type="hidden" name="_csrf_token" value="{{ csrfToken }}">
+        <div class="actions">
+            <button class="danger" type="submit">Confirmer</button>
+            <a class="button secondary" href="{{ base_url }}trajets/{{ trajet.id }}">Annuler</a>
+        </div>
+    </form>
+</section>
+{% endblock %}

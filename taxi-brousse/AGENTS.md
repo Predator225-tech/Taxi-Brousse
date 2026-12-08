@@ -211,7 +211,7 @@ composer check
 
 ## PHP version
 
-App code targets portable style (avoid 8.1-only syntax in application classes when easy). Some Composer deps (e.g. Runway 1.x) may require newer PHP for CLI.
+The minimum supported PHP version is 8.1, required by the patched Twig 3.31 release.
 
 ---
 

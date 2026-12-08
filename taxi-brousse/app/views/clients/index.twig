@@ -1,0 +1,91 @@
+{% extends 'layout.twig' %}
+
+{% block title %}Clients — Taxi-Brousse{% endblock %}
+
+{% block body %}
+<div class="toolbar">
+    <div>
+        <h1>Clients</h1>
+        <p class="muted">{{ pagination.total }} résultat(s)</p>
+    </div>
+    <a class="button" href="{{ base_url }}clients/create">Nouveau client</a>
+</div>
+
+{% if flash %}
+    <div class="notice {{ flash.type == 'error' ? 'error' : 'success' }}">{{ flash.message }}</div>
+{% endif %}
+
+<section class="card">
+    <form class="filters" method="get" action="{{ base_url }}clients">
+        <div class="filter-field search">
+            <label for="q">Recherche</label>
+            <input id="q" name="q" value="{{ filters.q }}" placeholder="Nom, téléphone, CIN ou adresse">
+        </div>
+        <div class="filter-field">
+            <label for="status">Statut</label>
+            <select id="status" name="status">
+                <option value="active" {{ filters.status == 'active' ? 'selected' : '' }}>Actifs</option>
+                <option value="deleted" {{ filters.status == 'deleted' ? 'selected' : '' }}>Supprimés</option>
+                <option value="all" {{ filters.status == 'all' ? 'selected' : '' }}>Tous</option>
+            </select>
+        </div>
+        <div class="filter-field">
+            <label for="per_page">Par page</label>
+            <select id="per_page" name="per_page">
+                {% for amount in [5, 10, 20, 50] %}
+                    <option value="{{ amount }}" {{ filters.per_page == amount ? 'selected' : '' }}>{{ amount }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <button type="submit">Filtrer</button>
+    </form>
+</section>
+
+<section class="card">
+    {% if pagination.items is empty %}
+        <p class="empty">Aucun client ne correspond à la recherche.</p>
+    {% else %}
+        <div class="table-wrap">
+            <table>
+                <thead>
+                <tr><th>Nom</th><th>Téléphone</th><th>CIN / Identifiant</th><th>Statut</th><th>Actions</th></tr>
+                </thead>
+                <tbody>
+                {% for customer in pagination.items %}
+                    <tr>
+                        <td><a href="{{ base_url }}clients/{{ customer.id }}"><strong>{{ customer.full_name }}</strong></a></td>
+                        <td>{{ customer.phone|default('—') }}</td>
+                        <td>{{ customer.cin_or_id|default('—') }}</td>
+                        <td>
+                            {% if customer.is_deleted %}
+                                <span class="badge danger">Supprimé</span>
+                            {% else %}
+                                <span class="badge success">Actif</span>
+                            {% endif %}
+                        </td>
+                        <td class="actions">
+                            <a href="{{ base_url }}clients/{{ customer.id }}">Détail</a>
+                            {% if not customer.is_deleted %}
+                                <a href="{{ base_url }}clients/{{ customer.id }}/edit">Modifier</a>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% endif %}
+
+    {% if pagination.total_pages > 1 %}
+        <nav class="pagination" aria-label="Pagination">
+            {% if pagination.page > 1 %}
+                <a class="button secondary" href="?q={{ filters.q|url_encode }}&status={{ filters.status|url_encode }}&per_page={{ filters.per_page }}&page={{ pagination.page - 1 }}">Précédent</a>
+            {% endif %}
+            <span class="current">Page {{ pagination.page }} / {{ pagination.total_pages }}</span>
+            {% if pagination.page < pagination.total_pages %}
+                <a class="button secondary" href="?q={{ filters.q|url_encode }}&status={{ filters.status|url_encode }}&per_page={{ filters.per_page }}&page={{ pagination.page + 1 }}">Suivant</a>
+            {% endif %}
+        </nav>
+    {% endif %}
+</section>
+{% endblock %}

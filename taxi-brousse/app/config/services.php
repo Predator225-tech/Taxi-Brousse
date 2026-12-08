@@ -4,7 +4,7 @@
  * Services + Dice DI wiring.
  *
  * Bootstrap (web) provides:
- *   @var \flight\Engine<object> $app
+ *   @var \flight\Engine $app
  *   @var \App\Utils\Config      $config
  *   @var string                 $projectRoot
  *   @var string                 $ds
@@ -15,6 +15,7 @@
  */
 
 use App\Utils\Config;
+use App\Utils\CsrfToken;
 use App\Utils\DatabaseFactory;
 use Dice\Dice;
 use flight\database\SimplePdo;
@@ -22,6 +23,8 @@ use flight\debug\tracy\TracyExtensionLoader;
 use flight\Engine;
 use flight\Session;
 use Tracy\Debugger;
+use Twig\Environment;
+use Twig\Loader\FilesystemLoader;
 
 // Runway loads config.php then services.php for config:get/set. No Engine yet.
 if (!isset($app) || !($app instanceof Engine) || !($config instanceof Config)) {
@@ -60,12 +63,19 @@ if (DatabaseFactory::isEnabled($config)) {
     });
 }
 // ---------------------------------------------------------------------------
-// Views (PHP natif)
+// Twig views
 // ---------------------------------------------------------------------------
-// Variables globales disponibles dans toutes les vues .php (doc officielle Flight)
-$app->view()->set('csp_nonce', $nonce);
-$app->view()->set('app_env', $config->env());
-$app->view()->set('base_url', $config->baseUrl());
+$twig = new Environment(
+    new FilesystemLoader($projectRoot . $ds . 'app' . $ds . 'views'),
+    [
+        'autoescape' => 'html',
+        'cache' => $config->isDebug() ? false : $projectRoot . $ds . 'app' . $ds . 'cache' . $ds . 'twig',
+        'debug' => $config->isDebug(),
+    ]
+);
+$twig->addGlobal('csp_nonce', $nonce);
+$twig->addGlobal('app_env', $config->env());
+$twig->addGlobal('base_url', $config->baseUrl());
 
 // ---------------------------------------------------------------------------
 // Session (flightphp/session)
@@ -83,6 +93,7 @@ if (PHP_SAPI === 'cli') {
     $sessionOptions['start_session'] = false;
 }
 $session = new Session($sessionOptions);
+$csrfToken = new CsrfToken($session);
 
 // ---------------------------------------------------------------------------
 // Dice + Engine substitutions (required — see Flight DI docs)
@@ -94,6 +105,7 @@ $substitutions = [
     Engine::class => $app,
     Config::class => $config,
     Session::class => $session,
+    CsrfToken::class => $csrfToken,
 ];
 
 if ($db instanceof SimplePdo) {
@@ -107,12 +119,22 @@ $container = $container->addRule('*', [
 // Shared rules for classes resolved by name (belt + suspenders)
 $container = $container->addRule(Config::class, ['shared' => true]);
 $container = $container->addRule(Session::class, ['shared' => true]);
+$container = $container->addRule(CsrfToken::class, ['shared' => true]);
 if ($db instanceof SimplePdo) {
     $container = $container->addRule(SimplePdo::class, ['shared' => true]);
 }
 
 $app->registerContainerHandler(function ($class, $params) use ($container) {
     return $container->create($class, $params);
+});
+
+// Route controller rendering through Twig rather than Flight's PHP view engine.
+$app->map('render', function (string $template, ?array $data = null) use ($app, $twig): void {
+    if (substr($template, -5) !== '.twig') {
+        $template .= '.twig';
+    }
+
+    $app->response()->write($twig->render($template, $data ?? []));
 });
 
 // Helper for non-route code: $app->make(SomeClass::class)

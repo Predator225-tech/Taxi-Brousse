@@ -1,0 +1,83 @@
+{% extends 'layout.twig' %}
+
+{% block title %}Trajets — Taxi-Brousse{% endblock %}
+
+{% block body %}
+<div class="toolbar">
+    <div>
+        <h1>Trajets &amp; Billetterie</h1>
+        <p class="muted">{{ pagination.total }} trajet(s)</p>
+    </div>
+    <a class="button" href="{{ base_url }}trajets/create">Nouveau trajet</a>
+</div>
+{% if flash %}
+    <div class="notice {{ flash.type == 'error' ? 'error' : 'success' }}">{{ flash.message }}</div>
+{% endif %}
+
+<section class="card">
+    <form class="filters" method="get" action="{{ base_url }}trajets">
+        <div class="filter-field search">
+            <label for="q">Recherche</label>
+            <input id="q" name="q" value="{{ filters.q }}" placeholder="Trajet, code, ville, véhicule">
+        </div>
+        <div class="filter-field">
+            <label for="category_id">Catégorie</label>
+            <select id="category_id" name="category_id">
+                <option value="">Toutes</option>
+                {% for category in categories %}
+                    <option value="{{ category.id }}" {{ filters.category_id == category.id ? 'selected' : '' }}>{{ category.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="filter-field">
+            <label for="status">Statut</label>
+            <select id="status" name="status">
+                <option value="active" {{ filters.status == 'active' ? 'selected' : '' }}>Actifs</option>
+                <option value="inactive" {{ filters.status == 'inactive' ? 'selected' : '' }}>Inactifs</option>
+                <option value="all" {{ filters.status == 'all' ? 'selected' : '' }}>Tous</option>
+            </select>
+        </div>
+        <input type="hidden" name="sort" value="{{ filters.sort }}">
+        <input type="hidden" name="dir" value="{{ filters.dir }}">
+        <input type="hidden" name="per_page" value="{{ filters.per_page }}">
+        <button type="submit">Filtrer</button>
+    </form>
+</section>
+
+<section class="card">
+    {% if pagination.items is empty %}
+        <p class="empty">Aucun trajet ne correspond aux filtres.</p>
+    {% else %}
+        <div class="table-wrap">
+            <table>
+                <thead><tr><th>Trajet</th><th>Départ</th><th>Arrivée</th><th>Départ prévu</th><th>Tarif</th><th>Places</th><th>Statut</th></tr></thead>
+                <tbody>
+                {% for trajet in pagination.items %}
+                    <tr>
+                        <td><a href="{{ base_url }}trajets/{{ trajet.id }}"><strong>{{ trajet.name }}</strong></a><br><span class="meta">{{ trajet.code|default('Sans code') }} · {{ trajet.category_name|default('Sans catégorie') }}</span></td>
+                        <td>{{ trajet.departure_city }}</td>
+                        <td>{{ trajet.arrival_city }}</td>
+                        <td>{{ trajet.departure_at|default('—') }}</td>
+                        <td>{{ trajet.unit_price|number_format(0, ',', ' ') }} Ar</td>
+                        <td>{{ trajet.available_seats }}</td>
+                        <td>{% if trajet.is_active %}<span class="badge success">Actif</span>{% else %}<span class="badge">Inactif</span>{% endif %}</td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% endif %}
+
+    {% if pagination.total_pages > 1 %}
+        <nav class="pagination" aria-label="Pagination">
+            {% if pagination.page > 1 %}
+                <a class="button secondary" href="?q={{ filters.q|url_encode }}&category_id={{ filters.category_id|default('')|url_encode }}&status={{ filters.status|url_encode }}&sort={{ filters.sort|url_encode }}&dir={{ filters.dir|url_encode }}&per_page={{ filters.per_page }}&page={{ pagination.page - 1 }}">Précédent</a>
+            {% endif %}
+            <span class="current">Page {{ pagination.page }} / {{ pagination.total_pages }}</span>
+            {% if pagination.page < pagination.total_pages %}
+                <a class="button secondary" href="?q={{ filters.q|url_encode }}&category_id={{ filters.category_id|default('')|url_encode }}&status={{ filters.status|url_encode }}&sort={{ filters.sort|url_encode }}&dir={{ filters.dir|url_encode }}&per_page={{ filters.per_page }}&page={{ pagination.page + 1 }}">Suivant</a>
+            {% endif %}
+        </nav>
+    {% endif %}
+</section>
+{% endblock %}

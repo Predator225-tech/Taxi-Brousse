@@ -107,18 +107,23 @@
 
 ## Étape 5 : Modèle de données et base SQLite
 
-- [ ] Attributs, types, clés et contraintes définis pour chaque entité
-- [ ] Schéma du modèle dessiné (image ou fichier ajouté au dépôt)
-- [ ] Fichier `schema.sql` écrit
-- [ ] Fichier `seed.sql` avec des données de démonstration
-- [ ] Base SQLite créée à partir des scripts
-- [ ] Connexion PDO fonctionnelle
+- [X] Attributs, types, clés et contraintes définis pour chaque entité
+- [X] Schéma du modèle dessiné (image ou fichier ajouté au dépôt)
+- [X] Fichier `schema.sql` écrit
+- [X] Fichier `seed.sql` avec des données de démonstration
+- [X] Base SQLite créée à partir des scripts
+- [X] Connexion PDO fonctionnelle
 
 **Entités retenues et choix importants (clés, contraintes, suppression logique ou non) :**
 
-…
+- `users` : comptes et rôles (`utilisateur`, `gestionnaire`, `administrateur`), avec email unique et désactivation via `is_active`.
+- `customers` : clients, avec suppression logique via `is_deleted`.
+- `categories` et `products` : catégories et trajets. Les catégories et codes de trajet sont uniques; les prix et places disponibles sont contrôlés par des contraintes `CHECK`. Un trajet peut être désactivé avec `is_active`.
+- `orders` et `order_lines` : commandes et lignes de réservation. Les statuts, quantités et montants sont contraints; une commande peut être marquée supprimée via `deleted_at`.
+- `audit_logs` : journal des actions, lié à un utilisateur lorsque celui-ci existe.
+- Chaque entité possède une clé primaire entière auto-incrémentée. Les clés étrangères protègent les relations : suppression restreinte pour les clients, utilisateurs, catégories et trajets liés; suppression en cascade des lignes d’une commande; utilisateur du journal mis à `NULL` s’il est supprimé.
 
-**Difficultés rencontrées :** …
+**Difficultés rencontrées :** Au premier lancement, l’absence de `vendor/autoload.php` empêchait l’application d’atteindre la connexion à la base. Après installation des dépendances, la connexion PDO SQLite au fichier configuré a été vérifiée avec une requête `SELECT 1`.
 
 ---
 
@@ -126,17 +131,17 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Liste | [ ] | … | … |
-| Pagination | [ ] | … | … |
-| Détail | [ ] | … | … |
-| Page 404 pour un identifiant inexistant | [ ] | … | … |
-| Formulaire de création avec validation côté serveur | [ ] | … | … |
-| Modification | [ ] | … | … |
-| Suppression avec confirmation | [ ] | … | … |
+| Liste | [x] | 08/12/2026 | … |
+| Pagination | [x] | 08/12/2026 | … |
+| Détail | [x] | 08/12/2026 | … |
+| Page 404 pour un identifiant inexistant | [x] | 08/12/2026 | … |
+| Formulaire de création avec validation côté serveur | [x] | 08/12/2026 | … |
+| Modification | [x] | 08/12/2026 | … |
+| Suppression avec confirmation | [x] | 08/12/2026 | … |
 
 **Choix techniques justifiés (organisation du code, gestion des erreurs, validation) :**
 
-…
+Les routes `/clients` délèguent les actions à `ClientsController`, tandis que les requêtes SQL préparées sont regroupées dans le modèle `Customers`. La liste permet la recherche et la pagination; la validation côté serveur impose un nom complet non vide et renvoie le formulaire avec un statut 422 en cas d’erreur. La suppression est logique (`is_deleted`) pour conserver les réservations liées. Les vues Twig échappent le contenu, et les formulaires de création, modification et suppression vérifient un jeton CSRF; la suppression passe par une page de confirmation dédiée.
 
 ---
 
@@ -198,6 +203,11 @@ Une ligne par séance de travail.
 ---
 
 ## Bilan du binôme
+**Entités retenues et choix importants (clés, contraintes, suppression logique ou non) :**
+
+…
+
+**Difficultés rencontrées :** …
 
 **Points réussis :** …
 

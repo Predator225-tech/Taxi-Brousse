@@ -1,0 +1,70 @@
+{% extends 'layout.twig' %}
+
+{% block title %}{{ title }} — Taxi-Brousse{% endblock %}
+
+{% block body %}
+<section class="card">
+    <p class="meta"><a href="{{ base_url }}trajets">← Retour aux trajets</a></p>
+    <h1>{{ title }}</h1>
+    {% if errors.global is defined %}<div class="notice error">{{ errors.global }}</div>{% endif %}
+    <form method="post" action="{{ mode == 'create' ? base_url ~ 'trajets' : base_url ~ 'trajets/' ~ trajet.id }}">
+        <input type="hidden" name="_csrf_token" value="{{ csrfToken }}">
+        <div class="field">
+            <label for="category_id">Catégorie *</label>
+            <select id="category_id" name="category_id" required>
+                <option value="">Choisir une catégorie</option>
+                {% for category in categories %}
+                    <option value="{{ category.id }}" {{ trajet.category_id == category.id ? 'selected' : '' }}>{{ category.name }}</option>
+                {% endfor %}
+            </select>
+            {% if errors.category_id is defined %}<small>{{ errors.category_id }}</small>{% endif %}
+        </div>
+        <div class="field">
+            <label for="code">Code</label>
+            <input id="code" name="code" value="{{ trajet.code|default('') }}">
+            {% if errors.code is defined %}<small>{{ errors.code }}</small>{% endif %}
+        </div>
+        <div class="field">
+            <label for="name">Libellé *</label>
+            <input id="name" name="name" value="{{ trajet.name|default('') }}" required>
+            {% if errors.name is defined %}<small>{{ errors.name }}</small>{% endif %}
+        </div>
+        <div class="field">
+            <label for="departure_city">Ville de départ *</label>
+            <input id="departure_city" name="departure_city" value="{{ trajet.departure_city|default('') }}" required>
+            {% if errors.departure_city is defined %}<small>{{ errors.departure_city }}</small>{% endif %}
+        </div>
+        <div class="field">
+            <label for="arrival_city">Ville d’arrivée *</label>
+            <input id="arrival_city" name="arrival_city" value="{{ trajet.arrival_city|default('') }}" required>
+            {% if errors.arrival_city is defined %}<small>{{ errors.arrival_city }}</small>{% endif %}
+        </div>
+        <div class="field">
+            <label for="departure_at">Date et heure de départ</label>
+            <input id="departure_at" name="departure_at" type="datetime-local" value="{{ trajet.departure_at|default('')|replace({' ': 'T'})|slice(0, 16) }}">
+            {% if errors.departure_at is defined %}<small>{{ errors.departure_at }}</small>{% endif %}
+        </div>
+        <div class="field">
+            <label for="vehicle_plate">Immatriculation</label>
+            <input id="vehicle_plate" name="vehicle_plate" value="{{ trajet.vehicle_plate|default('') }}">
+        </div>
+        <div class="field">
+            <label for="unit_price">Tarif (Ar) *</label>
+            <input id="unit_price" name="unit_price" type="number" min="0" step="1" value="{{ trajet.unit_price|default(0) }}" required>
+            {% if errors.unit_price is defined %}<small>{{ errors.unit_price }}</small>{% endif %}
+        </div>
+        <div class="field">
+            <label for="available_seats">Places disponibles *</label>
+            <input id="available_seats" name="available_seats" type="number" min="0" step="1" value="{{ trajet.available_seats|default(0) }}" required>
+            {% if errors.available_seats is defined %}<small>{{ errors.available_seats }}</small>{% endif %}
+        </div>
+        <div class="field">
+            <label><input type="checkbox" name="is_active" value="1" {{ trajet.is_active ? 'checked' : '' }}> Trajet actif</label>
+        </div>
+        <div class="actions">
+            <button type="submit">{{ mode == 'create' ? 'Créer le trajet' : 'Enregistrer les modifications' }}</button>
+            <a class="button secondary" href="{{ base_url }}trajets">Annuler</a>
+        </div>
+    </form>
+</section>
+{% endblock %}

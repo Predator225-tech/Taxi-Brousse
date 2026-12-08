@@ -1,0 +1,17 @@
+{% extends 'layout.twig' %}
+
+{% block title %}Accueil — Taxi-Brousse{% endblock %}
+
+{% block body %}
+<section class="card">
+    <h1>Bienvenue sur Taxi-Brousse</h1>
+    {% if message is defined and message %}
+        <p>{{ message }}</p>
+    {% endif %}
+    <p class="muted">Environnement : {{ env }} · Debug : {{ debug ? 'activé' : 'désactivé' }}</p>
+    <div class="actions">
+        <a class="button" href="{{ base_url }}clients">Gérer les clients</a>
+        <a class="button secondary" href="{{ base_url }}trajets">Voir les trajets</a>
+    </div>
+</section>
+{% endblock %}

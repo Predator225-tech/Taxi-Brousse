@@ -22,6 +22,8 @@ class DatabaseFactoryTest extends TestCase
 
         $this->assertSame(PDO::ERRMODE_EXCEPTION, $db->getAttribute(PDO::ATTR_ERRMODE));
         $this->assertSame(PDO::FETCH_ASSOC, $db->getAttribute(PDO::ATTR_DEFAULT_FETCH_MODE));
-        $this->assertSame(1, (int) $db->query('PRAGMA foreign_keys')->fetchColumn());
+        $statement = $db->query('PRAGMA foreign_keys');
+        $this->assertNotFalse($statement);
+        $this->assertSame(1, (int) $statement->fetchColumn());
     }
 }

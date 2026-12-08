@@ -1,0 +1,29 @@
+{% extends 'layout.twig' %}
+
+{% block title %}{{ trajet.name }} — Trajets{% endblock %}
+
+{% block body %}
+{% if flash %}
+    <div class="notice {{ flash.type == 'error' ? 'error' : 'success' }}">{{ flash.message }}</div>
+{% endif %}
+<section class="card">
+    <p class="meta"><a href="{{ base_url }}trajets">← Retour aux trajets</a></p>
+    <div class="toolbar">
+        <div><h1>{{ trajet.name }}</h1><p class="meta">{{ trajet.code|default('Sans code') }} · {{ trajet.category_name|default('Sans catégorie') }}</p></div>
+        {% if trajet.is_active %}<span class="badge success">Actif</span>{% else %}<span class="badge">Inactif</span>{% endif %}
+    </div>
+    <dl>
+        <dt>Départ</dt><dd>{{ trajet.departure_city }}</dd>
+        <dt>Arrivée</dt><dd>{{ trajet.arrival_city }}</dd>
+        <dt>Date et heure</dt><dd>{{ trajet.departure_at|default('Non définie') }}</dd>
+        <dt>Véhicule</dt><dd>{{ trajet.vehicle_plate|default('Non renseigné') }}</dd>
+        <dt>Tarif</dt><dd>{{ trajet.unit_price|number_format(0, ',', ' ') }} Ar</dd>
+        <dt>Places disponibles</dt><dd>{{ trajet.available_seats }}</dd>
+        <dt>Créé le</dt><dd>{{ trajet.created_at|default('—') }}</dd>
+    </dl>
+    <div class="actions">
+        <a class="button" href="{{ base_url }}trajets/{{ trajet.id }}/edit">Modifier</a>
+        <a class="button danger" href="{{ base_url }}trajets/{{ trajet.id }}/delete">Supprimer</a>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,27 @@
+{% extends 'layout.twig' %}
+
+{% block title %}Posts — Taxi-Brousse{% endblock %}
+
+{% block body %}
+<section class="card">
+    <h1>Posts</h1>
+    <p class="muted">Exemple de lecture avec ActiveRecord.</p>
+    {% if posts is empty %}
+        <p class="empty">Aucun post pour le moment.</p>
+    {% else %}
+        <div class="table-wrap">
+            <table>
+                <thead><tr><th>Titre</th><th>Créé le</th></tr></thead>
+                <tbody>
+                {% for post in posts %}
+                    <tr>
+                        <td><a href="{{ base_url }}posts/{{ post.id }}"><strong>{{ post.title }}</strong></a></td>
+                        <td>{{ post.created_at|default('—') }}</td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% endif %}
+</section>
+{% endblock %}

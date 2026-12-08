@@ -1,0 +1,32 @@
+{% extends 'layout.twig' %}
+
+{% block title %}{{ customer.full_name }} — Clients{% endblock %}
+
+{% block body %}
+{% if flash %}
+    <div class="notice {{ flash.type == 'error' ? 'error' : 'success' }}">{{ flash.message }}</div>
+{% endif %}
+<section class="card">
+    <p class="meta"><a href="{{ base_url }}clients">← Retour aux clients</a></p>
+    <div class="toolbar">
+        <h1>{{ customer.full_name }}</h1>
+        {% if customer.is_deleted %}
+            <span class="badge danger">Supprimé</span>
+        {% else %}
+            <span class="badge success">Actif</span>
+        {% endif %}
+    </div>
+    <dl>
+        <dt>Téléphone</dt><dd>{{ customer.phone|default('Non renseigné') }}</dd>
+        <dt>CIN / Identifiant</dt><dd>{{ customer.cin_or_id|default('Non renseigné') }}</dd>
+        <dt>Adresse</dt><dd>{{ customer.address|default('Non renseignée') }}</dd>
+        <dt>Créé le</dt><dd>{{ customer.created_at|default('—') }}</dd>
+    </dl>
+    {% if not customer.is_deleted %}
+        <div class="actions">
+            <a class="button" href="{{ base_url }}clients/{{ customer.id }}/edit">Modifier</a>
+            <a class="button danger" href="{{ base_url }}clients/{{ customer.id }}/delete">Supprimer</a>
+        </div>
+    {% endif %}
+</section>
+{% endblock %}

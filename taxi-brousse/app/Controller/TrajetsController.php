@@ -5,55 +5,72 @@ declare(strict_types=1);
 namespace App\Controller;
 
 use App\Model\Trajets;
-use Flight;
-use Throwable;
+use App\Utils\CsrfToken;
+use DateTimeImmutable;
+use flight\database\SimplePdo;
+use flight\Engine;
+use flight\Session;
+use PDOException;
 
 class TrajetsController
 {
+    /** @var Engine */
+    private $app;
+
     private Trajets $trajets;
 
-    public function __construct(Trajets $trajets)
+    private Session $session;
+
+    private CsrfToken $csrf;
+
+    /**
+     * @param Engine $app
+     */
+    public function __construct(Engine $app, SimplePdo $db, Session $session, CsrfToken $csrf)
     {
-        $this->trajets = $trajets;
+        $this->app = $app;
+        $this->trajets = new Trajets($db);
+        $this->session = $session;
+        $this->csrf = $csrf;
     }
 
     public function index(): void
     {
-        $query = Flight::request()->query;
-
-        $search = trim((string) ($query['q'] ?? ''));
-        $categoryId = isset($query['category_id']) && $query['category_id'] !== ''
-            ? (int) $query['category_id']
+        $query = $this->app->request()->query;
+        $search = trim($this->stringValue($query['q'] ?? ''));
+        $categoryId = $this->stringValue($query['category_id'] ?? '') !== ''
+            ? (int) $this->stringValue($query['category_id'])
             : null;
-        $statusParam = (string) ($query['status'] ?? 'active');
-        $onlyActive = match ($statusParam) {
+        $status = $this->stringValue($query['status'] ?? 'active');
+        if (!in_array($status, ['active', 'inactive', 'all'], true)) {
+            $status = 'active';
+        }
+        $onlyActive = match ($status) {
             'all' => null,
             'inactive' => 0,
             default => 1,
         };
-        $sortBy = (string) ($query['sort'] ?? 'created_at');
-        $sortDir = strtoupper((string) ($query['dir'] ?? 'DESC')) === 'ASC' ? 'ASC' : 'DESC';
-        $page = max(1, (int) ($query['page'] ?? 1));
-        $perPage = max(1, min(100, (int) ($query['per_page'] ?? 10)));
+        $sortBy = $this->stringValue($query['sort'] ?? 'created_at');
+        $sortDir = strtoupper($this->stringValue($query['dir'] ?? 'DESC')) === 'ASC' ? 'ASC' : 'DESC';
+        $page = max(1, (int) $this->stringValue($query['page'] ?? '1'));
+        $perPage = max(1, min(100, (int) $this->stringValue($query['per_page'] ?? '10')));
 
-        $pagination = $this->trajets->paginate(
-            search: $search,
-            categoryId: $categoryId,
-            onlyActive: $onlyActive,
-            sortBy: $sortBy,
-            sortDir: $sortDir,
-            page: $page,
-            perPage: $perPage
-        );
-
-        Flight::render('trajets/index', [
+        $this->app->render('trajets/index', [
             'title' => 'Trajets & Billetterie',
-            'pagination' => $pagination,
+            'pagination' => $this->trajets->paginate(
+                search: $search,
+                categoryId: $categoryId,
+                onlyActive: $onlyActive,
+                sortBy: $sortBy,
+                sortDir: $sortDir,
+                page: $page,
+                perPage: $perPage
+            ),
             'categories' => $this->trajets->getCategories(),
             'filters' => [
                 'q' => $search,
                 'category_id' => $categoryId,
-                'status' => $statusParam,
+                'status' => $status,
                 'sort' => $sortBy,
                 'dir' => $sortDir,
                 'per_page' => $perPage,
@@ -62,23 +79,20 @@ class TrajetsController
         ]);
     }
 
-    public function show(int $id): void
+    public function show(int|string $id): void
     {
-        if ($id <= 0) {
-            $this->renderNotFound('Identifiant de trajet invalide.');
-            return;
-        }
-
-        $trajet = $this->trajets->findById($id);
+        $id = (int) $id;
+        $trajet = $id > 0 ? $this->trajets->findById($id) : null;
         if ($trajet === null) {
             $this->renderNotFound('Trajet introuvable.');
             return;
         }
 
-        Flight::render('trajets/show', [
+        $this->app->render('trajets/show', [
             'title' => 'Trajet — ' . $trajet['name'],
             'trajet' => $trajet,
             'hasOrderLines' => $this->trajets->hasOrderLines($id),
+            'csrfToken' => $this->csrf->get(),
             'flash' => $this->consumeFlash(),
         ]);
     }
@@ -86,142 +100,127 @@ class TrajetsController
     public function createForm(): void
     {
         $categories = $this->trajets->getCategories();
-
-        Flight::render('trajets/form', [
-            'title' => 'Nouveau trajet',
-            'mode' => 'create',
-            'categories' => $categories,
-            'trajet' => [
-                'id' => null,
-                'category_id' => $categories[0]['id'] ?? 1,
-                'code' => '',
-                'name' => '',
-                'departure_city' => '',
-                'arrival_city' => '',
-                'departure_at' => '',
-                'vehicle_plate' => '',
-                'unit_price' => 0,
-                'available_seats' => 15,
-                'is_active' => 1,
-            ],
-            'errors' => [],
-        ]);
+        $this->renderForm('create', $categories, [
+            'id' => null,
+            'category_id' => $categories[0]['id'] ?? 1,
+            'code' => '',
+            'name' => '',
+            'departure_city' => '',
+            'arrival_city' => '',
+            'departure_at' => '',
+            'vehicle_plate' => '',
+            'unit_price' => 0,
+            'available_seats' => 15,
+            'is_active' => 1,
+        ], []);
     }
 
     public function store(): void
     {
-        $input = $this->extractInput();
-        $errors = $this->validate($input);
+        $data = $this->app->request()->data->getData();
+        if (!$this->csrf->isValid($data['_csrf_token'] ?? null)) {
+            $this->renderForbidden();
+            return;
+        }
 
+        $input = $this->extractInput($data);
+        $errors = $this->validate($input);
         if ($errors !== []) {
-            Flight::response()->status(422);
-            Flight::render('trajets/form', [
-                'title' => 'Nouveau trajet',
-                'mode' => 'create',
-                'categories' => $this->trajets->getCategories(),
-                'trajet' => $input,
-                'errors' => $errors,
-            ]);
+            $this->app->response()->status(422);
+            $this->renderForm('create', $this->trajets->getCategories(), $input, $errors);
             return;
         }
 
         try {
-            $newId = $this->trajets->create($input);
+            $id = $this->trajets->create($input);
             $this->setFlash('success', 'Trajet créé avec succès.');
-            Flight::redirect('/trajets/' . $newId);
-        } catch (Throwable $e) {
-            error_log('TrajetsController::store error: ' . $e->getMessage());
-            Flight::response()->status(500);
-            Flight::render('trajets/form', [
-                'title' => 'Nouveau trajet',
-                'mode' => 'create',
-                'categories' => $this->trajets->getCategories(),
-                'trajet' => $input,
-                'errors' => [
-                    'global' => 'Impossible d\'enregistrer le trajet. Vérifiez que le code est unique.',
-                ],
-            ]);
+            $this->app->redirect('/trajets/' . $id);
+        } catch (PDOException $exception) {
+            error_log('TrajetsController::store error: ' . $exception->getMessage());
+            $this->app->response()->status(500);
+            $errors['global'] = 'Impossible d’enregistrer le trajet. Vérifiez le code et la catégorie.';
+            $this->renderForm('create', $this->trajets->getCategories(), $input, $errors);
         }
     }
 
-    public function editForm(int $id): void
+    public function editForm(int|string $id): void
     {
-        if ($id <= 0) {
-            $this->renderNotFound('Identifiant de trajet invalide.');
-            return;
-        }
-
-        $trajet = $this->trajets->findById($id);
+        $id = (int) $id;
+        $trajet = $id > 0 ? $this->trajets->findById($id) : null;
         if ($trajet === null) {
             $this->renderNotFound('Trajet introuvable.');
             return;
         }
 
-        Flight::render('trajets/form', [
-            'title' => 'Modifier — ' . $trajet['name'],
-            'mode' => 'edit',
-            'categories' => $this->trajets->getCategories(),
-            'trajet' => $trajet,
-            'errors' => [],
-        ]);
+        $this->renderForm('edit', $this->trajets->getCategories(), $trajet, []);
     }
 
-    public function update(int $id): void
+    public function update(int|string $id): void
     {
-        if ($id <= 0) {
-            $this->renderNotFound('Identifiant de trajet invalide.');
+        $id = (int) $id;
+        $data = $this->app->request()->data->getData();
+        if (!$this->csrf->isValid($data['_csrf_token'] ?? null)) {
+            $this->renderForbidden();
             return;
         }
 
-        $existing = $this->trajets->findById($id);
+        $existing = $id > 0 ? $this->trajets->findById($id) : null;
         if ($existing === null) {
             $this->renderNotFound('Trajet introuvable.');
             return;
         }
 
-        $input = $this->extractInput();
+        $input = $this->extractInput($data);
         $input['id'] = $id;
         $errors = $this->validate($input);
-
         if ($errors !== []) {
-            Flight::response()->status(422);
-            Flight::render('trajets/form', [
-                'title' => 'Modifier — ' . $existing['name'],
-                'mode' => 'edit',
-                'categories' => $this->trajets->getCategories(),
-                'trajet' => $input,
-                'errors' => $errors,
-            ]);
+            $this->app->response()->status(422);
+            $this->renderForm('edit', $this->trajets->getCategories(), $input, $errors);
             return;
         }
 
         try {
-            $this->trajets->update($id, $input);
+            if (!$this->trajets->update($id, $input)) {
+                $this->renderNotFound('Trajet introuvable.');
+                return;
+            }
             $this->setFlash('success', 'Trajet mis à jour.');
-            Flight::redirect('/trajets/' . $id);
-        } catch (Throwable $e) {
-            error_log('TrajetsController::update error #' . $id . ': ' . $e->getMessage());
-            Flight::response()->status(500);
-            Flight::render('trajets/form', [
-                'title' => 'Modifier — ' . $existing['name'],
-                'mode' => 'edit',
-                'categories' => $this->trajets->getCategories(),
-                'trajet' => $input,
-                'errors' => [
-                    'global' => 'La mise à jour a échoué.',
-                ],
-            ]);
+            $this->app->redirect('/trajets/' . $id);
+        } catch (PDOException $exception) {
+            error_log('TrajetsController::update error #' . $id . ': ' . $exception->getMessage());
+            $this->app->response()->status(500);
+            $errors['global'] = 'Impossible de modifier le trajet.';
+            $this->renderForm('edit', $this->trajets->getCategories(), $input, $errors);
         }
     }
 
-    public function delete(int $id): void
+    public function deleteConfirm(int|string $id): void
     {
-        if ($id <= 0) {
-            $this->renderNotFound('Identifiant de trajet invalide.');
+        $id = (int) $id;
+        $trajet = $id > 0 ? $this->trajets->findById($id) : null;
+        if ($trajet === null) {
+            $this->renderNotFound('Trajet introuvable.');
             return;
         }
 
-        $trajet = $this->trajets->findById($id);
+        $this->app->render('trajets/delete', [
+            'title' => 'Supprimer le trajet',
+            'trajet' => $trajet,
+            'hasOrderLines' => $this->trajets->hasOrderLines($id),
+            'csrfToken' => $this->csrf->get(),
+        ]);
+    }
+
+    public function delete(int|string $id): void
+    {
+        $id = (int) $id;
+        $data = $this->app->request()->data->getData();
+        if (!$this->csrf->isValid($data['_csrf_token'] ?? null)) {
+            $this->renderForbidden();
+            return;
+        }
+
+        $trajet = $id > 0 ? $this->trajets->findById($id) : null;
         if ($trajet === null) {
             $this->renderNotFound('Trajet introuvable.');
             return;
@@ -235,29 +234,36 @@ class TrajetsController
                 $this->trajets->hardDelete($id);
                 $this->setFlash('success', 'Trajet supprimé définitivement.');
             }
-        } catch (Throwable $e) {
-            error_log('TrajetsController::delete error #' . $id . ': ' . $e->getMessage());
-            $this->setFlash('error', 'Impossible de supprimer ce trajet.');
+            $this->app->redirect('/trajets');
+        } catch (PDOException $exception) {
+            error_log('TrajetsController::delete error #' . $id . ': ' . $exception->getMessage());
+            $this->setFlash('error', 'Impossible de supprimer le trajet.');
+            $this->app->redirect('/trajets/' . $id);
         }
-
-        Flight::redirect('/trajets');
     }
 
     /**
+     * @param array<string, mixed> $data
      * @return array<string, mixed>
      */
-    private function extractInput(): array
+    private function extractInput(array $data): array
     {
-        $data = Flight::request()->data;
+        $departureAt = trim($this->stringValue($data['departure_at'] ?? ''));
+        if ($departureAt !== '') {
+            $departureAt = str_replace('T', ' ', $departureAt);
+            if (preg_match('/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/', $departureAt) === 1) {
+                $departureAt .= ':00';
+            }
+        }
 
         return [
-            'category_id' => (int) ($data['category_id'] ?? 0),
-            'code' => trim((string) ($data['code'] ?? '')),
-            'name' => trim((string) ($data['name'] ?? '')),
-            'departure_city' => trim((string) ($data['departure_city'] ?? '')),
-            'arrival_city' => trim((string) ($data['arrival_city'] ?? '')),
-            'departure_at' => trim((string) ($data['departure_at'] ?? '')),
-            'vehicle_plate' => trim((string) ($data['vehicle_plate'] ?? '')),
+            'category_id' => (int) $this->stringValue($data['category_id'] ?? '0'),
+            'code' => trim($this->stringValue($data['code'] ?? '')),
+            'name' => trim($this->stringValue($data['name'] ?? '')),
+            'departure_city' => trim($this->stringValue($data['departure_city'] ?? '')),
+            'arrival_city' => trim($this->stringValue($data['arrival_city'] ?? '')),
+            'departure_at' => $departureAt,
+            'vehicle_plate' => trim($this->stringValue($data['vehicle_plate'] ?? '')),
             'unit_price' => filter_var($data['unit_price'] ?? 0, FILTER_VALIDATE_INT) !== false
                 ? (int) $data['unit_price']
                 : -1,
@@ -275,56 +281,89 @@ class TrajetsController
     private function validate(array $input): array
     {
         $errors = [];
-
         if ((int) ($input['category_id'] ?? 0) <= 0) {
             $errors['category_id'] = 'Veuillez choisir une catégorie.';
         }
-
-        $name = (string) ($input['name'] ?? '');
-        if ($name === '') {
+        if ((string) ($input['name'] ?? '') === '') {
             $errors['name'] = 'Le libellé du trajet est obligatoire.';
         }
 
         $departure = (string) ($input['departure_city'] ?? '');
+        $arrival = (string) ($input['arrival_city'] ?? '');
         if ($departure === '') {
             $errors['departure_city'] = 'La ville de départ est obligatoire.';
         }
-
-        $arrival = (string) ($input['arrival_city'] ?? '');
         if ($arrival === '') {
-            $errors['arrival_city'] = 'La ville d\'arrivée est obligatoire.';
+            $errors['arrival_city'] = 'La ville d’arrivée est obligatoire.';
         } elseif (mb_strtolower($departure) === mb_strtolower($arrival)) {
-            $errors['arrival_city'] = 'La ville d\'arrivée doit être différente du départ.';
+            $errors['arrival_city'] = 'La ville d’arrivée doit être différente du départ.';
         }
 
-        $price = (int) ($input['unit_price'] ?? -1);
-        if ($price < 0) {
+        if ((int) ($input['unit_price'] ?? -1) < 0) {
             $errors['unit_price'] = 'Le tarif doit être un entier positif ou nul.';
         }
-
-        $seats = (int) ($input['available_seats'] ?? -1);
-        if ($seats < 0) {
+        if ((int) ($input['available_seats'] ?? -1) < 0) {
             $errors['available_seats'] = 'Le nombre de places doit être positif ou nul.';
+        }
+
+        $departureAt = (string) ($input['departure_at'] ?? '');
+        if ($departureAt !== '') {
+            $parsed = DateTimeImmutable::createFromFormat('!Y-m-d H:i:s', $departureAt);
+            $dateErrors = DateTimeImmutable::getLastErrors();
+            if (
+                $parsed === false
+                || ($dateErrors !== false && ($dateErrors['warning_count'] > 0 || $dateErrors['error_count'] > 0))
+            ) {
+                $errors['departure_at'] = 'La date et l’heure de départ sont invalides.';
+            }
         }
 
         return $errors;
     }
 
+    private function stringValue(mixed $value): string
+    {
+        return is_scalar($value) ? (string) $value : '';
+    }
+
+    /**
+     * @param array<int, array<string, mixed>> $categories
+     * @param array<string, mixed> $trajet
+     * @param array<string, string> $errors
+     */
+    private function renderForm(string $mode, array $categories, array $trajet, array $errors): void
+    {
+        $this->app->render('trajets/form', [
+            'title' => $mode === 'create' ? 'Nouveau trajet' : 'Modifier le trajet',
+            'mode' => $mode,
+            'categories' => $categories,
+            'trajet' => $trajet,
+            'errors' => $errors,
+            'csrfToken' => $this->csrf->get(),
+        ]);
+    }
+
     private function renderNotFound(string $message): void
     {
-        Flight::response()->status(404);
-        Flight::render('errors/404', [
+        $this->app->response()->status(404);
+        $this->app->render('errors/error', [
             'title' => 'Introuvable',
             'message' => $message,
         ]);
     }
 
+    private function renderForbidden(): void
+    {
+        $this->app->response()->status(403);
+        $this->app->render('errors/error', [
+            'title' => 'Requête refusée',
+            'message' => 'Le formulaire a expiré ou son jeton de sécurité est invalide. Rechargez la page.',
+        ]);
+    }
+
     private function setFlash(string $type, string $message): void
     {
-        if (session_status() !== PHP_SESSION_ACTIVE) {
-            session_start();
-        }
-        $_SESSION['flash'] = ['type' => $type, 'message' => $message];
+        $this->session->set('flash', ['type' => $type, 'message' => $message]);
     }
 
     /**
@@ -332,12 +371,16 @@ class TrajetsController
      */
     private function consumeFlash(): ?array
     {
-        if (session_status() !== PHP_SESSION_ACTIVE) {
-            session_start();
-        }
-        $flash = $_SESSION['flash'] ?? null;
-        unset($_SESSION['flash']);
+        $flash = $this->session->get('flash');
+        $this->session->delete('flash');
 
-        return is_array($flash) ? $flash : null;
+        if (!is_array($flash) || !isset($flash['type'], $flash['message'])) {
+            return null;
+        }
+
+        return [
+            'type' => (string) $flash['type'],
+            'message' => (string) $flash['message'],
+        ];
     }
 }
