@@ -3,6 +3,10 @@
 /** @var array<string, mixed> $trajet */
 $pageTitle = ($trajet['name'] ?? 'Trajet') . ' — Trajets';
 include __DIR__ . '/../header.php';
+$isManager = isset($authUser)
+    && is_array($authUser)
+    && isset($authUser['role'])
+    && in_array($authUser['role'], ['gestionnaire', 'administrateur'], true);
 ?>
 <?php if (!empty($flash)): ?>
     <div class="notice <?= ($flash['type'] ?? '') === 'error' ? 'error' : 'success' ?>"><?= $e($flash['message'] ?? '') ?></div>
@@ -23,8 +27,13 @@ include __DIR__ . '/../header.php';
         <dt>Créé le</dt><dd><?= $e($trajet['created_at'] ?? '—') ?></dd>
     </dl>
     <div class="actions">
-        <a class="button" href="<?= $e($base_url ?? '/') ?>trajets/<?= (int) $trajet['id'] ?>/edit">Modifier</a>
-        <a class="button danger" href="<?= $e($base_url ?? '/') ?>trajets/<?= (int) $trajet['id'] ?>/delete">Supprimer</a>
+        <?php if ($isManager): ?>
+            <a class="button" href="<?= $e($baseUrl) ?>trajets/<?= (int) $trajet['id'] ?>/edit">Modifier</a>
+            <a class="button danger" href="<?= $e($baseUrl) ?>trajets/<?= (int) $trajet['id'] ?>/delete">Supprimer</a>
+        <?php endif; ?>
+        <?php if ((int) $trajet['is_active'] === 1 && (int) $trajet['available_seats'] > 0): ?>
+            <a class="button" href="<?= $e($baseUrl) ?>reservations/create?trajet_id=<?= (int) $trajet['id'] ?>">Réserver ce trajet</a>
+        <?php endif; ?>
     </div>
 </section>
 <?php include __DIR__ . '/../footer.php'; ?>
