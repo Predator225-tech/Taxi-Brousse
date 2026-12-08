@@ -107,12 +107,12 @@
 
 ## Étape 5 : Modèle de données et base SQLite
 
-- [X] Attributs, types, clés et contraintes définis pour chaque entité
-- [X] Schéma du modèle dessiné (image ou fichier ajouté au dépôt)
-- [X] Fichier `schema.sql` écrit
-- [X] Fichier `seed.sql` avec des données de démonstration
-- [X] Base SQLite créée à partir des scripts
-- [X] Connexion PDO fonctionnelle
+- [ ] Attributs, types, clés et contraintes définis pour chaque entité
+- [ ] Schéma du modèle dessiné (image ou fichier ajouté au dépôt)
+- [ ] Fichier `schema.sql` écrit
+- [ ] Fichier `seed.sql` avec des données de démonstration
+- [ ] Base SQLite créée à partir des scripts
+- [ ] Connexion PDO fonctionnelle
 
 **Entités retenues et choix importants (clés, contraintes, suppression logique ou non) :**
 
