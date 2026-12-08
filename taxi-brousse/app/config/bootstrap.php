@@ -10,7 +10,7 @@
  *     → Flight::app()
  *     → config.php (literals) + Config::mergeEnv
  *     → apply flight.* / timezone / CSP nonce
- *     → services.php (Tracy, SimplePdo, Twig, Session, Dice)
+ *     → services.php (Tracy, SimplePdo, PHP View globals, Session, Dice)
  *     → routes.php
  *     → $app->start()
  */
@@ -67,18 +67,18 @@ $app->set('flight.views.extension', '.php');
 $app->set('flight.content_length', false);
 // Harden: do not allow X-HTTP-Method-Override / _method spoofing unless you need it
 $app->set('flight.allow_method_override', false);
-// Harden: keep native View templates inside flight.views.path (Twig has its own loader root).
+// Harden: keep native View templates inside flight.views.path.
 // Harmless on older core that ignores the key; applied when flightphp/core supports it.
 $app->set('flight.views.restrict_to_path', true);
 
-// CSP nonce per request (used by SecurityHeadersMiddleware + Twig globals)
+// CSP nonce per request (used by SecurityHeadersMiddleware + PHP view globals)
 $nonce = bin2hex(random_bytes(16));
 $app->set('csp_nonce', $nonce);
 
 // Expose project root for commands/services that need filesystem paths
 $app->set('app.project_root', $projectRoot);
 
-// Services: Tracy, DB, Twig, Session, Dice + container handler
+// Services: Tracy, DB, PHP view globals, Session, Dice + container handler
 require __DIR__ . $ds . 'services.php';
 
 $router = $app->router();

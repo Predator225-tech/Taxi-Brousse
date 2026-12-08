@@ -23,8 +23,6 @@ use flight\debug\tracy\TracyExtensionLoader;
 use flight\Engine;
 use flight\Session;
 use Tracy\Debugger;
-use Twig\Environment;
-use Twig\Loader\FilesystemLoader;
 
 // Runway loads config.php then services.php for config:get/set. No Engine yet.
 if (!isset($app) || !($app instanceof Engine) || !($config instanceof Config)) {
@@ -63,19 +61,11 @@ if (DatabaseFactory::isEnabled($config)) {
     });
 }
 // ---------------------------------------------------------------------------
-// Twig views
+// Native PHP views
 // ---------------------------------------------------------------------------
-$twig = new Environment(
-    new FilesystemLoader($projectRoot . $ds . 'app' . $ds . 'views'),
-    [
-        'autoescape' => 'html',
-        'cache' => $config->isDebug() ? false : $projectRoot . $ds . 'app' . $ds . 'cache' . $ds . 'twig',
-        'debug' => $config->isDebug(),
-    ]
-);
-$twig->addGlobal('csp_nonce', $nonce);
-$twig->addGlobal('app_env', $config->env());
-$twig->addGlobal('base_url', $config->baseUrl());
+$app->view()->set('csp_nonce', $nonce);
+$app->view()->set('app_env', $config->env());
+$app->view()->set('base_url', $config->baseUrl());
 
 // ---------------------------------------------------------------------------
 // Session (flightphp/session)
@@ -126,15 +116,6 @@ if ($db instanceof SimplePdo) {
 
 $app->registerContainerHandler(function ($class, $params) use ($container) {
     return $container->create($class, $params);
-});
-
-// Route controller rendering through Twig rather than Flight's PHP view engine.
-$app->map('render', function (string $template, ?array $data = null) use ($app, $twig): void {
-    if (substr($template, -5) !== '.twig') {
-        $template .= '.twig';
-    }
-
-    $app->response()->write($twig->render($template, $data ?? []));
 });
 
 // Helper for non-route code: $app->make(SomeClass::class)

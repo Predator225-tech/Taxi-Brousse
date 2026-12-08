@@ -141,7 +141,7 @@
 
 **Choix techniques justifiés (organisation du code, gestion des erreurs, validation) :**
 
-Les routes `/clients` délèguent les actions à `ClientsController`, tandis que les requêtes SQL préparées sont regroupées dans le modèle `Customers`. La liste permet la recherche et la pagination; la validation côté serveur impose un nom complet non vide et renvoie le formulaire avec un statut 422 en cas d’erreur. La suppression est logique (`is_deleted`) pour conserver les réservations liées. Les vues Twig échappent le contenu, et les formulaires de création, modification et suppression vérifient un jeton CSRF; la suppression passe par une page de confirmation dédiée.
+Les routes `/clients` délèguent les actions à `ClientsController`, tandis que les requêtes SQL préparées sont regroupées dans le modèle `Customers`. La liste permet la recherche et la pagination; la validation côté serveur impose un nom complet non vide et renvoie le formulaire avec un statut 422 en cas d’erreur. La suppression est logique (`is_deleted`) pour conserver les réservations liées. Les vues PHP échappent chaque valeur dynamique avec `htmlspecialchars`, et les formulaires de création, modification et suppression vérifient un jeton CSRF; la suppression passe par une page de confirmation dédiée.
 
 ---
 

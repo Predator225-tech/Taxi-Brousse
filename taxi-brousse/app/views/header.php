@@ -1,10 +1,17 @@
+<?php
+$e = static function ($value): string {
+    return htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+};
+$pageTitle = $pageTitle ?? $title ?? 'Taxi-Brousse';
+$baseUrl = $base_url ?? '/';
+?>
 <!doctype html>
 <html lang="fr">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{% block title %}Taxi-Brousse{% endblock %}</title>
-    <style nonce="{{ csp_nonce }}">
+    <title><?= $e($pageTitle) ?></title>
+    <style nonce="<?= $e($csp_nonce ?? '') ?>">
         :root {
             color-scheme: light;
             --bg: #f3f6fa;
@@ -42,6 +49,7 @@
         form.filters { display: flex; flex-wrap: wrap; gap: .6rem; align-items: end; }
         label { display: block; font-weight: 600; margin-bottom: .25rem; }
         input, select, textarea { width: 100%; max-width: 100%; border: 1px solid #b9c5d5; border-radius: .4rem; padding: .62rem .7rem; font: inherit; color: var(--text); background: #fff; }
+        input[type="checkbox"] { width: auto; }
         textarea { min-height: 6rem; resize: vertical; }
         .field { margin-bottom: 1rem; }
         .field small, .error { display: block; color: var(--danger); margin-top: .2rem; }
@@ -72,18 +80,12 @@
 <body>
 <header>
     <div class="nav">
-        <a class="brand" href="{{ base_url }}">Taxi-Brousse</a>
+        <a class="brand" href="<?= $e($baseUrl) ?>">Taxi-Brousse</a>
         <nav aria-label="Navigation principale">
-            <a href="{{ base_url }}">Accueil</a>
-            <a href="{{ base_url }}clients">Clients</a>
-            <a href="{{ base_url }}trajets">Trajets</a>
-            <a href="{{ base_url }}posts">Posts</a>
+            <a href="<?= $e($baseUrl) ?>">Accueil</a>
+            <a href="<?= $e($baseUrl) ?>clients">Clients</a>
+            <a href="<?= $e($baseUrl) ?>trajets">Trajets</a>
         </nav>
     </div>
 </header>
 <main>
-    {% block body %}{% endblock %}
-</main>
-<footer>Taxi-Brousse · Environnement {{ app_env }}</footer>
-</body>
-</html>

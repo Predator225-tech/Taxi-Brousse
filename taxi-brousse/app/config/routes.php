@@ -11,7 +11,6 @@
 use App\Controller\ClientsController;
 use App\Controller\TrajetsController;
 use App\Controller\HomeController;
-use App\Controller\PostController;
 use App\Middleware\SecurityHeadersMiddleware;
 use App\Utils\DatabaseFactory;
 use flight\net\Router;
@@ -49,13 +48,5 @@ $router->group('', function (Router $router) use ($config, $app) {
         $router->get('/trajets/@id:[0-9]+/delete', [TrajetsController::class, 'deleteConfirm']);
         $router->post('/trajets/@id:[0-9]+/delete', [TrajetsController::class, 'delete']);
 
-        // Posts demo requires SimplePdo (PostController). Skip when DB is disabled.
-        $router->get('/posts', [PostController::class, 'index']);
-        $router->get('/posts/@id:[0-9]+', [PostController::class, 'show']);
-
-        $router->group('/api', function (Router $router) {
-            $router->get('/posts', [PostController::class, 'apiIndex']);
-            $router->get('/posts/@id:[0-9]+', [PostController::class, 'apiShow']);
-        });
     }
 }, [SecurityHeadersMiddleware::class]);

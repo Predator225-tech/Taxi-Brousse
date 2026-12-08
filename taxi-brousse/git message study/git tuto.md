@@ -10,7 +10,7 @@ type(portée): description courte à l'impératif
 
 - **`feat`** : nouvelle fonctionnalité
 - **`fix`** : correction d'un bug
-- **`refactor`** : changement technique qui garde le même résultat (ex. passer de Twig à PHP natif)
+- **`refactor`** : changement technique qui garde le même résultat (ex. remplacer un moteur de templates par PHP natif)
 - **`chore`** : maintenance (ex. mise à jour de dépendances)
 - **`docs`** : documentation
 
