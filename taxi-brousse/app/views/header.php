@@ -83,8 +83,17 @@ $baseUrl = $base_url ?? '/';
         <a class="brand" href="<?= $e($baseUrl) ?>">Taxi-Brousse</a>
         <nav aria-label="Navigation principale">
             <a href="<?= $e($baseUrl) ?>">Accueil</a>
-            <a href="<?= $e($baseUrl) ?>clients">Clients</a>
+            <?php if (isset($authUser) && is_array($authUser) && isset($authUser['role']) && in_array($authUser['role'], ['gestionnaire', 'administrateur'], true)): ?>
+                <a href="<?= $e($baseUrl) ?>clients">Clients</a>
+            <?php endif; ?>
             <a href="<?= $e($baseUrl) ?>trajets">Trajets</a>
+            <?php if (isset($authUser) && is_array($authUser)): ?>
+                <span class="muted"><?= $e($authUser['full_name']) ?> (<?= $e($authUser['role']) ?>)</span>
+                <a href="<?= $e($baseUrl) ?>logout">Se déconnecter</a>
+            <?php else: ?>
+                <a href="<?= $e($baseUrl) ?>login">Se connecter</a>
+                <a href="<?= $e($baseUrl) ?>register">Inscription</a>
+            <?php endif; ?>
         </nav>
     </div>
 </header>
