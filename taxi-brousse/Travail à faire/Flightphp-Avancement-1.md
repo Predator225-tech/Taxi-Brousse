@@ -29,7 +29,7 @@
 | 4 | Cahier des charges lu et note de recherche commencée | Terminé | … |
 | 5 | Modèle de données et base SQLite | Terminé | … |
 | 6 | Première entité de bout en bout (clients) | À faire | … |
-| 7 | Authentification et rôles | À faire | … |
+| 7 | Authentification et rôles | En cours | … |
 | 8 | Maquettes et retours visuels | À faire | … |
 | 9 | Jalon de fin de séance | À faire | … |
 
@@ -37,10 +37,10 @@
 
 ## Étape 1 : Organisation du binôme
 
-- [ ] Contexte et nom du projet choisis
-- [ ] Dépôt Git partagé créé, les deux membres y ont accès
-- [ ] `.gitignore` en place (au minimum `vendor/`)
-- [ ] Règles de travail écrites (branches, messages de commit)
+- [x] Contexte et nom du projet choisis
+- [x] Dépôt Git partagé créé, les deux membres y ont accès
+- [x] `.gitignore` en place (au minimum `vendor/`)
+- [x] Règles de travail écrites (branches, messages de commit)
 
 **Répartition du travail pour cette étape :** …
 
@@ -50,10 +50,10 @@
 
 ## Étape 2 : Environnement
 
-- [ ] PHP installé (version : …)
-- [ ] Composer installé (version : …)
-- [ ] Extension `pdo_sqlite` présente (vérifiée avec `php -m`)
-- [ ] Environnement identique ou comparable chez les deux membres
+- [x] PHP installé (version : …)
+- [x] Composer installé (version : …)
+- [x] Extension `pdo_sqlite` présente (vérifiée avec `php -m`)
+- [x] Environnement identique ou comparable chez les deux membres
 
 **Difficultés rencontrées et solutions trouvées :** …
 
@@ -61,56 +61,64 @@
 
 ## Étape 3 : Premier « Hello » avec Flight
 
-- [ ] FlightPHP installé
-- [ ] Une première route répond dans le navigateur
-- [ ] Choix de départ : minimal / squelette (barrer la mention inutile)
-- [ ] Le rôle de chaque dossier ou fichier principal est compris
+- [x] FlightPHP installé
+- [x] Une première route répond dans le navigateur
+- [x] Choix de départ : minimal / squelette (barrer la mention inutile)
+- [x] Le rôle de chaque dossier ou fichier principal est compris
 
 **Explication, en 3 lignes, du chemin parcouru par une requête (navigateur, route, réponse) :**
 
-…
+… Interaction sur l'affichage du navigateur qui appel par defaut le root'/''. la requete va dans le route qui appel le controller et utilise le model. Le modele cree la vue selon les donnees qu'il a.
 
 ---
 
 ## Étape 4 : Cahier des charges et note de recherche
 
-- [ ] Cahier des charges lu par les deux membres
-- [ ] Rôles et droits de chaque rôle définis (tableau ci-dessous)
-- [ ] Réponses aux pistes de recherche commencées
+- [x] Cahier des charges lu par les deux membres
+- [x] Rôles et droits de chaque rôle définis (tableau ci-dessous)
+- [x] Réponses aux pistes de recherche commencées
 
 **Droits par rôle :**
 
 | Action | Visiteur | Utilisateur | Gestionnaire | Administrateur |
 |---|---|---|---|---|
-| … | … | … | … | … |
+| Inscription, connexion, déconnexion | Oui | Oui | Oui | Oui |
+| Consulter la page d'accueil et les tarifs publics | Oui | Oui | Oui | Oui |
+| Modifier son propre profil et mot de passe | Non | Oui | Oui | Oui |
+| Lister, consulter et créer un voyageur (client) | Non | Oui | Oui | Oui |
+| Modifier ou supprimer un voyageur (client) | Non | Non | Oui | Oui |
+| Saisir et consulter une réservation | Non | Oui | Oui | Oui |
+| Annuler ou supprimer une réservation | Non | Non | Oui | Oui |
+| Gérer les lignes, trajets et tarifs | Non | Non | Oui | Oui |
+| Consulter le tableau de bord (indicateurs clés) | Non | Non | Oui | Oui |
+| Gérer les comptes utilisateurs et attribuer les rôles | Non | Non | Non | Oui |
 
 **Pistes de recherche traitées :**
 
 | Piste | Réponse en 3 à 5 lignes | Source consultée |
 |---|---|---|
-| … | … | … |
+| Comment stocker un mot de passe en sécurité ? Session ou jeton : quelle différence ? | Un mot de passe ne doit jamais être stocké en clair : on utilise `password_hash()` (bcrypt ou Argon2id) à l'inscription et `password_verify()` à la connexion. Une session conserve l'identité côté serveur avec un cookie `HttpOnly`, tandis qu'un jeton (ex. JWT) est stocké côté client, surtout utile pour des API sans état. | PHP Manual (`password_hash`) & OWASP Password Storage Cheat Sheet |
+| Authentification et autorisation : quelle différence ? Où vérifier les droits ? | L'authentification vérifie l'identité de l'utilisateur (« qui est-il ? »), alors que l'autorisation vérifie ses permissions (« que peut-il faire ? » selon son rôle). Les droits doivent toujours être vérifiés côté serveur (dans un middleware ou un contrôleur), car les masquages côté client (HTML/JS) sont faciles à contourner. | OWASP Authorization Cheat Sheet |
+| Que désigne une route ? Comment traiter une adresse inexistante ? | Une route associe une méthode HTTP (`GET`, `POST`) et un chemin URL (ex. `/reservations`) à un contrôleur. Lorsqu'aucune route ne correspond à l'URL demandée, l'application doit retourner un statut HTTP `404 Not Found` avec une page claire proposant de revenir à l'accueil. | Documentation officielle Flight PHP (Routing) & MDN HTTP 404 |
+| Pagination côté client ou côté serveur ? Comment trier et filtrer sans tout charger ? | La pagination côté serveur est préférable dès que le volume de données augmente, car elle évite de charger toute la base en mémoire. On combine les clauses SQL `WHERE` (recherche/filtres), `ORDER BY` (tri) et `LIMIT / OFFSET` (pagination) via des requêtes préparées PDO pour ne récupérer que les lignes utiles. | Documentation SQLite (`SELECT`) & PHP PDO |
+| Contraste minimal et taille de zone tactile (accessibilité) | Pour garantir la lisibilité du texte normal, le ratio de contraste minimal recommandé est de `4.5:1` (`3:1` pour les grands textes). Pour les boutons et liens sur écran tactile, une taille minimale de `44×44 px` (WCAG) à `48×48 dp` (Material Design) réduit les erreurs de saisie. | W3C WCAG 2.1 (1.4.3 Contrast & 2.5.5 Target Size) |
 
 ---
 
 ## Étape 5 : Modèle de données et base SQLite
 
-- [x] Attributs, types, clés et contraintes définis pour chaque entité
-- [x] Schéma du modèle dessiné (image ou fichier ajouté au dépôt)
-- [X] Fichier `schema.sql` écrit
-- [X] Fichier `seed.sql` avec des données de démonstration
-- [X] Base SQLite créée à partir des scripts
-- [x] Connexion PDO fonctionnelle
+- [ ] Attributs, types, clés et contraintes définis pour chaque entité
+- [ ] Schéma du modèle dessiné (image ou fichier ajouté au dépôt)
+- [ ] Fichier `schema.sql` écrit
+- [ ] Fichier `seed.sql` avec des données de démonstration
+- [ ] Base SQLite créée à partir des scripts
+- [ ] Connexion PDO fonctionnelle
 
 **Entités retenues et choix importants (clés, contraintes, suppression logique ou non) :**
 
-- `users` : comptes et rôles (`utilisateur`, `gestionnaire`, `administrateur`), avec email unique et désactivation via `is_active`.
-- `customers` : clients, avec suppression logique via `is_deleted`.
-- `categories` et `products` : catégories et trajets. Les catégories et codes de trajet sont uniques; les prix et places disponibles sont contrôlés par des contraintes `CHECK`. Un trajet peut être désactivé avec `is_active`.
-- `orders` et `order_lines` : commandes et lignes de réservation. Les statuts, quantités et montants sont contraints; une commande peut être marquée supprimée via `deleted_at`.
-- `audit_logs` : journal des actions, lié à un utilisateur lorsque celui-ci existe.
-- Chaque entité possède une clé primaire entière auto-incrémentée. Les clés étrangères protègent les relations : suppression restreinte pour les clients, utilisateurs, catégories et trajets liés; suppression en cascade des lignes d’une commande; utilisateur du journal mis à `NULL` s’il est supprimé.
+…
 
-**Difficultés rencontrées :** Au premier lancement, l’absence de `vendor/autoload.php` empêchait l’application d’atteindre la connexion à la base. Après installation des dépendances, la connexion PDO SQLite au fichier configuré a été vérifiée avec une requête `SELECT 1`.
+**Difficultés rencontrées :** …
 
 ---
 
@@ -118,13 +126,13 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Liste | [fait ] |08/12/2026 | 3994|
-| Pagination | [fait ] | 08/12/2026 | … |
-| Détail | [fait ] | 08/12/2026 | … |
-| Page 404 pour un identifiant inexistant | [ fait] | 08/12/2026| … |
-| Formulaire de création avec validation côté serveur | [fait ] | 08/12/2026 | … |
-| Modification | [ fait] | 08/12/2026 | … |
-| Suppression avec confirmation | [ fait ] | 08/12/2026 | … |
+| Liste | [ ] | … | … |
+| Pagination | [ ] | … | … |
+| Détail | [ ] | … | … |
+| Page 404 pour un identifiant inexistant | [ ] | … | … |
+| Formulaire de création avec validation côté serveur | [ ] | … | … |
+| Modification | [ ] | … | … |
+| Suppression avec confirmation | [ ] | … | … |
 
 **Choix techniques justifiés (organisation du code, gestion des erreurs, validation) :**
 
