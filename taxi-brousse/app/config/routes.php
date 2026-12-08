@@ -8,9 +8,13 @@
  * @var \App\Utils\Config $config
  */
 
+use App\Controller\AuthController;
 use App\Controller\ClientsController;
 use App\Controller\TrajetsController;
 use App\Controller\HomeController;
+use App\Middleware\AdminMiddleware;
+use App\Middleware\AuthMiddleware;
+use App\Middleware\ManagerMiddleware;
 use App\Middleware\SecurityHeadersMiddleware;
 use App\Utils\DatabaseFactory;
 use flight\net\Router;
@@ -28,25 +32,49 @@ $router->group('', function (Router $router) use ($config, $app) {
             ]);
         });
 
-        // Clients
-        $router->get('/clients', [ClientsController::class, 'index']);
-        $router->get('/clients/create', [ClientsController::class, 'createForm']);
-        $router->post('/clients', [ClientsController::class, 'store']);
-        $router->get('/clients/@id:[0-9]+', [ClientsController::class, 'show']);
-        $router->get('/clients/@id:[0-9]+/edit', [ClientsController::class, 'editForm']);
-        $router->post('/clients/@id:[0-9]+', [ClientsController::class, 'update']);
-        $router->get('/clients/@id:[0-9]+/delete', [ClientsController::class, 'deleteConfirm']);
-        $router->post('/clients/@id:[0-9]+/delete', [ClientsController::class, 'delete']);
+        // Authentification
+        $router->get('/register', [AuthController::class, 'showRegister']);
+        $router->post('/register', [AuthController::class, 'register']);
+        $router->get('/login', [AuthController::class, 'showLogin']);
+        $router->post('/login', [AuthController::class, 'login']);
+        $router->get('/logout', [AuthController::class, 'logout']);
 
-        // Routes des trajets
+        // Consultation publique des trajets et tarifs (Visiteur + tous les rôles)
         $router->get('/trajets', [TrajetsController::class, 'index']);
-        $router->get('/trajets/create', [TrajetsController::class, 'createForm']);
-        $router->post('/trajets', [TrajetsController::class, 'store']);
         $router->get('/trajets/@id:[0-9]+', [TrajetsController::class, 'show']);
-        $router->get('/trajets/@id:[0-9]+/edit', [TrajetsController::class, 'editForm']);
-        $router->post('/trajets/@id:[0-9]+', [TrajetsController::class, 'update']);
-        $router->get('/trajets/@id:[0-9]+/delete', [TrajetsController::class, 'deleteConfirm']);
-        $router->post('/trajets/@id:[0-9]+/delete', [TrajetsController::class, 'delete']);
+
+        // Routes réservées aux utilisateurs connectés (utilisateur, gestionnaire, administrateur)
+        $router->group('', function (Router $router) {
+            // Clients : lister, consulter et créer
+            $router->get('/clients', [ClientsController::class, 'index']);
+            $router->get('/clients/create', [ClientsController::class, 'createForm']);
+            $router->post('/clients', [ClientsController::class, 'store']);
+            $router->get('/clients/@id:[0-9]+', [ClientsController::class, 'show']);
+        }, [AuthMiddleware::class]);
+
+        // Routes réservées au gestionnaire et à l'administrateur
+        $router->group('', function (Router $router) {
+            // Clients : modifier et supprimer
+            $router->get('/clients/@id:[0-9]+/edit', [ClientsController::class, 'editForm']);
+            $router->post('/clients/@id:[0-9]+', [ClientsController::class, 'update']);
+            $router->get('/clients/@id:[0-9]+/delete', [ClientsController::class, 'deleteConfirm']);
+            $router->post('/clients/@id:[0-9]+/delete', [ClientsController::class, 'delete']);
+
+            // Trajets : créer, modifier et supprimer
+            $router->get('/trajets/create', [TrajetsController::class, 'createForm']);
+            $router->post('/trajets', [TrajetsController::class, 'store']);
+            $router->get('/trajets/@id:[0-9]+/edit', [TrajetsController::class, 'editForm']);
+            $router->post('/trajets/@id:[0-9]+', [TrajetsController::class, 'update']);
+            $router->get('/trajets/@id:[0-9]+/delete', [TrajetsController::class, 'deleteConfirm']);
+            $router->post('/trajets/@id:[0-9]+/delete', [TrajetsController::class, 'delete']);
+        }, [AuthMiddleware::class, ManagerMiddleware::class]);
+
+        // Routes réservées à l'administrateur uniquement
+        $router->group('/admin', function (Router $router) use ($app) {
+            $router->get('', function () use ($app) {
+                $app->response()->write('Espace administrateur');
+            });
+        }, [AuthMiddleware::class, AdminMiddleware::class]);
 
     }
 }, [SecurityHeadersMiddleware::class]);
