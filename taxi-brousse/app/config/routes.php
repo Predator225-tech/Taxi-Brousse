@@ -10,8 +10,9 @@
 
 use App\Controller\AuthController;
 use App\Controller\ClientsController;
-use App\Controller\TrajetsController;
 use App\Controller\HomeController;
+use App\Controller\ReservationsController;
+use App\Controller\TrajetsController;
 use App\Middleware\AdminMiddleware;
 use App\Middleware\AuthMiddleware;
 use App\Middleware\ManagerMiddleware;
@@ -50,6 +51,11 @@ $router->group('', function (Router $router) use ($config, $app) {
             $router->get('/clients/create', [ClientsController::class, 'createForm']);
             $router->post('/clients', [ClientsController::class, 'store']);
             $router->get('/clients/@id:[0-9]+', [ClientsController::class, 'show']);
+
+            // Réservations : lister et créer
+            $router->get('/reservations', [ReservationsController::class, 'index']);
+            $router->get('/reservations/create', [ReservationsController::class, 'createForm']);
+            $router->post('/reservations', [ReservationsController::class, 'store']);
         }, [AuthMiddleware::class]);
 
         // Routes réservées au gestionnaire et à l'administrateur
