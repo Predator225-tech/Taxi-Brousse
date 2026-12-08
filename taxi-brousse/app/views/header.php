@@ -88,6 +88,7 @@ $baseUrl = $base_url ?? '/';
             <?php endif; ?>
             <a href="<?= $e($baseUrl) ?>trajets">Trajets</a>
             <?php if (isset($authUser) && is_array($authUser)): ?>
+                <a href="<?= $e($baseUrl) ?>reservations">Réservations</a>
                 <span class="muted"><?= $e($authUser['full_name']) ?> (<?= $e($authUser['role']) ?>)</span>
                 <a href="<?= $e($baseUrl) ?>logout">Se déconnecter</a>
             <?php else: ?>
