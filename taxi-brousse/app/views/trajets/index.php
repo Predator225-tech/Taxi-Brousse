@@ -6,10 +6,18 @@ $items = $pagination['items'] ?? [];
 $totalPages = (int) ($pagination['total_pages'] ?? 1);
 $currentPage = (int) ($pagination['page'] ?? 1);
 include __DIR__ . '/../header.php';
+$isManager = isset($authUser)
+    && is_array($authUser)
+    && isset($authUser['role'])
+    && in_array($authUser['role'], ['gestionnaire', 'administrateur'], true);
 ?>
 <div class="toolbar">
     <div><h1>Trajets &amp; Billetterie</h1><p class="muted"><?= (int) ($pagination['total'] ?? 0) ?> trajet(s)</p></div>
-    <a class="button" href="<?= $e($base_url ?? '/') ?>trajets/create">Nouveau trajet</a>
+    <?php if ($isManager): ?>
+        <a class="button" href="<?= $e($baseUrl) ?>trajets/create">Nouveau trajet</a>
+    <?php else: ?>
+        <a class="button" href="<?= $e($baseUrl) ?>reservations/create">Réserver un trajet</a>
+    <?php endif; ?>
 </div>
 <?php if (!empty($flash)): ?>
     <div class="notice <?= ($flash['type'] ?? '') === 'error' ? 'error' : 'success' ?>"><?= $e($flash['message'] ?? '') ?></div>
@@ -49,17 +57,24 @@ include __DIR__ . '/../header.php';
     <?php else: ?>
         <div class="table-wrap">
             <table>
-                <thead><tr><th>Trajet</th><th>Départ</th><th>Arrivée</th><th>Départ prévu</th><th>Tarif</th><th>Places</th><th>Statut</th></tr></thead>
+                <thead><tr><th>Trajet</th><th>Départ</th><th>Arrivée</th><th>Départ prévu</th><th>Tarif</th><th>Places</th><th>Statut</th><th>Action</th></tr></thead>
                 <tbody>
                 <?php foreach ($items as $trajet): ?>
                     <tr>
-                        <td><a href="<?= $e($base_url ?? '/') ?>trajets/<?= (int) $trajet['id'] ?>"><strong><?= $e($trajet['name']) ?></strong></a><br><span class="meta"><?= $e($trajet['code'] ?? 'Sans code') ?> · <?= $e($trajet['category_name'] ?? 'Sans catégorie') ?></span></td>
+                        <td><a href="<?= $e($baseUrl) ?>trajets/<?= (int) $trajet['id'] ?>"><strong><?= $e($trajet['name']) ?></strong></a><br><span class="meta"><?= $e($trajet['code'] ?? 'Sans code') ?> · <?= $e($trajet['category_name'] ?? 'Sans catégorie') ?></span></td>
                         <td><?= $e($trajet['departure_city']) ?></td>
                         <td><?= $e($trajet['arrival_city']) ?></td>
                         <td><?= $e($trajet['departure_at'] ?? '—') ?></td>
                         <td><?= number_format((float) $trajet['unit_price'], 0, ',', ' ') ?> Ar</td>
                         <td><?= (int) $trajet['available_seats'] ?></td>
                         <td><?php if ((int) $trajet['is_active'] === 1): ?><span class="badge success">Actif</span><?php else: ?><span class="badge">Inactif</span><?php endif; ?></td>
+                        <td>
+                            <?php if ((int) $trajet['is_active'] === 1 && (int) $trajet['available_seats'] > 0): ?>
+                                <a class="button" href="<?= $e($baseUrl) ?>reservations/create?trajet_id=<?= (int) $trajet['id'] ?>">Réserver</a>
+                            <?php else: ?>
+                                <span class="muted">Indisponible</span>
+                            <?php endif; ?>
+                        </td>
                     </tr>
                 <?php endforeach; ?>
                 </tbody>

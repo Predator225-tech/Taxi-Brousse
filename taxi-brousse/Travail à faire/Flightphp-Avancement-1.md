@@ -107,12 +107,12 @@
 
 ## Étape 5 : Modèle de données et base SQLite
 
-- [X] Attributs, types, clés et contraintes définis pour chaque entité
-- [X] Schéma du modèle dessiné (image ou fichier ajouté au dépôt)
-- [X] Fichier `schema.sql` écrit
-- [X] Fichier `seed.sql` avec des données de démonstration
-- [X] Base SQLite créée à partir des scripts
-- [X] Connexion PDO fonctionnelle
+- [x] Attributs, types, clés et contraintes définis pour chaque entité
+- [x] Schéma du modèle dessiné (image ou fichier ajouté au dépôt)
+- [x] Fichier `schema.sql` écrit
+- [x] Fichier `seed.sql` avec des données de démonstration
+- [x] Base SQLite créée à partir des scripts
+- [x] Connexion PDO fonctionnelle
 
 **Entités retenues et choix importants (clés, contraintes, suppression logique ou non) :**
 
@@ -149,15 +149,16 @@ Les routes `/clients` délèguent les actions à `ClientsController`, tandis que
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Inscription | [ ] | … | … |
-| Connexion avec mot de passe haché | [ ] | … | … |
-| Déconnexion | [ ] | … | … |
-| Protection des pages selon le rôle | [ ] | … | … |
-| Contrôle des droits sur chaque route | [ ] | … | … |
+| Inscription | [x] | 08/12/2026 | ETU 4140 |
+| Connexion avec mot de passe haché | [x] | 08/12/2026 | ETU 4140 |
+| Déconnexion | [x] | 08/12/2026 | ETU 2 |
+| Protection des pages selon le rôle | [x] | 08/12/2026 | ETU 4140 |
+| Contrôle des droits sur chaque route | [x] | 08/12/2026 | ETU 4140 |
 
 **Test de sécurité réalisé (exemple : changer l'identifiant dans l'adresse) et résultat :**
 
-…
+1. **Visiteur vers une route protégée (`/posts` ou `/clients`) :** sans session active, `AuthMiddleware` bloque l'accès et redirige automatiquement vers `/login`.
+2. **Utilisateur standard (`utilisateur`) vers une route administrateur (`/admin`) :** en tapant directement `/admin` dans la barre d'adresse, `AdminMiddleware` bloque la requête et renvoie une erreur HTTP `403 Accès interdit : rôle administrateur requis.`.
 
 ---
 
