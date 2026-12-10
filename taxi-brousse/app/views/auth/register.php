@@ -1,24 +1,46 @@
 <?php
 $pageTitle = 'Inscription — Taxi-Brousse';
-$actionBase = '/';
-if (isset($base_url)) {
-    $actionBase = $base_url;
-}
 include __DIR__ . '/../header.php';
 ?>
-<div class="card">
-    <h1>Inscription</h1>
-    <?php if (!empty($error)): ?>
-        <p style="color:#ff6b6b;"><?= $e($error) ?></p>
-    <?php endif; ?>
-    <form method="post" action="<?= $e($actionBase) ?>register">
-        <p><label>Nom complet<br><input type="text" name="full_name" required></label></p>
-        <p><label>Email<br><input type="email" name="email" required></label></p>
-        <p><label>Téléphone<br><input type="text" name="phone"></label></p>
-        <p><label>CIN / Identifiant<br><input type="text" name="cin_or_id"></label></p>
-        <p><label>Adresse<br><input type="text" name="address"></label></p>
-        <p><label>Mot de passe<br><input type="password" name="password" required></label></p>
-        <button type="submit">Créer mon compte</button>
-    </form>
+<div class="auth-wrapper">
+    <section class="card auth-card">
+        <h1>Inscription</h1>
+        <p class="muted">Créez votre compte voyageur pour réserver vos trajets Taxi-Brousse.</p>
+
+        <?php if (!empty($error)): ?>
+            <div class="notice error"><?= $e($error) ?></div>
+        <?php endif; ?>
+
+        <form method="post" action="<?= $e($baseUrl) ?>register">
+            <div class="field">
+                <label for="full_name">Nom complet</label>
+                <input id="full_name" type="text" name="full_name" placeholder="Ex: Rakoto Jean" required>
+            </div>
+            <div class="field">
+                <label for="email">Email</label>
+                <input id="email" type="email" name="email" placeholder="exemple@mail.com" required>
+            </div>
+            <div class="field">
+                <label for="phone">Téléphone (optionnel)</label>
+                <input id="phone" type="text" name="phone" placeholder="Ex: 034 00 000 00">
+            </div>
+            <div class="field">
+                <label for="cin_or_id">CIN / Identifiant (optionnel)</label>
+                <input id="cin_or_id" type="text" name="cin_or_id" placeholder="Ex: 101 234 567 890">
+            </div>
+            <div class="field">
+                <label for="address">Adresse (optionnel)</label>
+                <input id="address" type="text" name="address" placeholder="Ex: Analakely, Antananarivo">
+            </div>
+            <div class="field">
+                <label for="password">Mot de passe</label>
+                <input id="password" type="password" name="password" required>
+            </div>
+            <div class="actions">
+                <button type="submit">Créer mon compte</button>
+                <a class="button secondary" href="<?= $e($baseUrl) ?>login">Déjà inscrit ?</a>
+            </div>
+        </form>
+    </section>
 </div>
 <?php include __DIR__ . '/../footer.php'; ?>
