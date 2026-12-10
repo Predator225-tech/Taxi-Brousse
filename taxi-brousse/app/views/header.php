@@ -2,8 +2,29 @@
 $e = static function ($value): string {
     return htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 };
-$pageTitle = $pageTitle ?? $title ?? 'Taxi-Brousse';
-$baseUrl = $base_url ?? '/';
+$pageTitle = 'Taxi-Brousse';
+if (isset($title)) {
+    $pageTitle = (string) $title;
+}
+$baseUrl = '/';
+if (isset($base_url)) {
+    $baseUrl = (string) $base_url;
+}
+$cspNonce = '';
+if (isset($csp_nonce)) {
+    $cspNonce = (string) $csp_nonce;
+}
+$currentPath = '/';
+if (isset($_SERVER['REQUEST_URI'])) {
+    $parsedPath = parse_url((string) $_SERVER['REQUEST_URI'], PHP_URL_PATH);
+    if (is_string($parsedPath) && $parsedPath !== '') {
+        $currentPath = $parsedPath;
+    }
+}
+$isManagerNav = isset($authUser)
+    && is_array($authUser)
+    && isset($authUser['role'])
+    && in_array($authUser['role'], ['gestionnaire', 'administrateur'], true);
 ?>
 <!doctype html>
 <html lang="fr">
@@ -11,89 +32,499 @@ $baseUrl = $base_url ?? '/';
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><?= $e($pageTitle) ?></title>
-    <style nonce="<?= $e($csp_nonce ?? '') ?>">
+    <style nonce="<?= $e($cspNonce) ?>">
         :root {
             color-scheme: light;
-            --bg: #f3f6fa;
-            --panel: #fff;
-            --text: #172033;
-            --muted: #64748b;
+            /* Palette officielle Taxi-Brousse */
+            --navy: #10233f;
+            --navy-light: #18345c;
             --accent: #1457c5;
+            --accent-hover: #0e449e;
+            --accent-soft: #e8f0fe;
+            --bg: #f3f6fa;
+            --panel: #ffffff;
+            --text: #172033;
+            --muted: #52627a;
             --border: #dce3ed;
             --danger: #b42318;
+            --danger-hover: #8f1c13;
             --success: #067647;
+            /* Grille 8 points (8px) */
+            --space-1: 8px;
+            --space-2: 16px;
+            --space-3: 24px;
+            --space-4: 32px;
+            --space-5: 40px;
+            --space-6: 48px;
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+            --shadow-sm: 0 2px 8px rgba(16, 35, 63, 0.06);
+            --shadow-md: 0 8px 24px rgba(16, 35, 63, 0.10);
+            --transition: 0.2s ease;
         }
         * { box-sizing: border-box; }
-        body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.5 system-ui, sans-serif; }
-        a { color: var(--accent); text-decoration: none; }
+        html, body { height: 100%; }
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            background: var(--bg);
+            color: var(--text);
+            font: 16px/1.5 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+        a {
+            color: var(--accent);
+            text-decoration: none;
+            transition: color var(--transition), background-color var(--transition), transform var(--transition);
+        }
         a:hover { text-decoration: underline; }
-        header { background: #10233f; color: #fff; }
-        .nav { max-width: 1160px; margin: auto; padding: 1rem 1.25rem; display: flex; flex-wrap: wrap; align-items: center; gap: 1.25rem; }
-        .brand { color: #fff; font-weight: 750; margin-right: auto; }
-        nav { display: flex; gap: 1rem; }
-        nav a { color: #e5edfb; }
-        main { width: min(1160px, 100%); margin: 2rem auto; padding: 0 1.25rem; }
-        h1 { margin: 0 0 1rem; font-size: clamp(1.6rem, 3vw, 2.2rem); }
-        h2 { margin-top: 0; }
-        .card { background: var(--panel); border: 1px solid var(--border); border-radius: .8rem; padding: 1.35rem; margin-bottom: 1rem; box-shadow: 0 2px 8px #10233f0a; }
-        .toolbar, .actions, .pagination { display: flex; flex-wrap: wrap; align-items: center; gap: .65rem; }
-        .toolbar { justify-content: space-between; margin-bottom: 1rem; }
-        .actions { margin-top: 1rem; }
+        a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+            outline: 3px solid rgba(20, 87, 197, 0.35);
+            outline-offset: 2px;
+        }
+
+        /* Header & Navigation */
+        header {
+            background: linear-gradient(135deg, var(--navy) 0%, var(--navy-light) 100%);
+            color: #ffffff;
+            border-bottom: 3px solid var(--accent);
+            box-shadow: var(--shadow-sm);
+            position: sticky;
+            top: 0;
+            z-index: 20;
+        }
+        .nav {
+            max-width: 1160px;
+            margin: 0 auto;
+            padding: var(--space-2) var(--space-3);
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: var(--space-2);
+        }
+        .brand {
+            color: #ffffff;
+            font-weight: 800;
+            font-size: 1.2rem;
+            letter-spacing: 0.01em;
+            display: inline-flex;
+            align-items: center;
+            gap: var(--space-1);
+        }
+        .brand:hover { text-decoration: none; opacity: 0.92; }
+        .brand-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 32px;
+            height: 32px;
+            border-radius: var(--radius-sm);
+            background: var(--accent);
+            color: #ffffff;
+            font-size: 0.95rem;
+            font-weight: 800;
+        }
+        nav {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: var(--space-1);
+        }
+        nav a {
+            color: #e5edfb;
+            padding: var(--space-1) var(--space-2);
+            min-height: 40px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: var(--radius-sm);
+            font-weight: 500;
+        }
+        nav a:hover {
+            background: rgba(255, 255, 255, 0.12);
+            color: #ffffff;
+            text-decoration: none;
+        }
+        nav a.active {
+            background: var(--accent);
+            color: #ffffff;
+        }
+        .nav-user {
+            color: #cbd8ec;
+            font-size: 0.875rem;
+            padding: var(--space-1) var(--space-2);
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.08);
+            display: inline-flex;
+            align-items: center;
+        }
+        .nav-cta {
+            background: var(--accent);
+            color: #ffffff;
+            font-weight: 600;
+        }
+        .nav-cta:hover {
+            background: var(--accent-hover);
+            color: #ffffff;
+        }
+
+        /* Layout principal */
+        main {
+            flex: 1;
+            width: min(1160px, 100%);
+            margin: 0 auto;
+            padding: var(--space-4) var(--space-3);
+            display: flex;
+            flex-direction: column;
+        }
+        h1 {
+            margin: 0 0 var(--space-2);
+            font-size: clamp(1.5rem, 3vw, 2.1rem);
+            line-height: 1.25;
+            color: var(--navy);
+        }
+        h2 {
+            margin: 0 0 var(--space-2);
+            font-size: 1.25rem;
+            color: var(--navy);
+        }
+        p { margin: 0 0 var(--space-2); }
+
+        /* Cartes & Composants */
+        .card {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: var(--space-3);
+            margin-bottom: var(--space-3);
+            box-shadow: var(--shadow-sm);
+            transition: box-shadow var(--transition), transform var(--transition);
+        }
+        .card.interactive:hover {
+            box-shadow: var(--shadow-md);
+            transform: translateY(-2px);
+        }
+        .auth-wrapper {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: var(--space-2) 0;
+        }
+        .auth-card {
+            width: min(480px, 100%);
+            margin-bottom: 0;
+            padding: var(--space-4);
+            box-shadow: var(--shadow-md);
+        }
+        .form-shell {
+            width: min(760px, 100%);
+            margin: 0 auto;
+        }
+        .form-section {
+            padding-top: var(--space-2);
+            margin-top: var(--space-2);
+            border-top: 1px solid var(--border);
+        }
+        .form-section:first-of-type {
+            padding-top: 0;
+            margin-top: 0;
+            border-top: 0;
+        }
+        .form-section-title {
+            font-size: 0.9rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--accent);
+            margin: 0 0 var(--space-2);
+        }
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: var(--space-2);
+        }
+
+        /* Hero & Grille Taxi-Brousse */
+        .hero {
+            background: linear-gradient(135deg, var(--navy) 0%, var(--accent) 100%);
+            color: #ffffff;
+            border: 0;
+            border-radius: var(--radius-lg);
+            padding: var(--space-5) var(--space-4);
+            margin-bottom: var(--space-3);
+            box-shadow: var(--shadow-md);
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        .hero h1 {
+            color: #ffffff;
+            margin-bottom: var(--space-2);
+        }
+        .hero p {
+            color: #e5edfb;
+            max-width: 640px;
+            margin-bottom: var(--space-3);
+        }
+        .hero .actions {
+            justify-content: center;
+            margin-top: 0;
+        }
+        .hero .button {
+            background: #ffffff;
+            color: var(--navy);
+            font-weight: 700;
+        }
+        .hero .button:hover {
+            background: var(--accent-soft);
+            color: var(--navy);
+        }
+        .hero .button.secondary {
+            background: rgba(255, 255, 255, 0.16);
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.35);
+        }
+        .hero .button.secondary:hover {
+            background: rgba(255, 255, 255, 0.28);
+            color: #ffffff;
+        }
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: var(--space-3);
+            margin-bottom: var(--space-3);
+        }
+        .feature-card {
+            margin-bottom: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: var(--space-2);
+        }
+        .feature-tag {
+            display: inline-flex;
+            align-items: center;
+            padding: 4px var(--space-2);
+            border-radius: 999px;
+            background: var(--accent-soft);
+            color: var(--accent);
+            font-size: 0.8rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        /* Barre d'outils, actions, pagination */
+        .toolbar, .actions, .pagination {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: var(--space-2);
+        }
+        .toolbar {
+            justify-content: space-between;
+            margin-bottom: var(--space-3);
+        }
+        .actions { margin-top: var(--space-3); }
         .muted, .meta { color: var(--muted); }
-        .meta { font-size: .9rem; }
-        .button, button { display: inline-block; border: 0; border-radius: .45rem; padding: .62rem .9rem; background: var(--accent); color: #fff; font: inherit; cursor: pointer; }
-        .button:hover, button:hover { color: #fff; background: #0e449e; text-decoration: none; }
-        .button.secondary { background: #e8eef7; color: var(--text); }
+        .meta { font-size: 0.9rem; }
+
+        /* Boutons accessibles (>= 44px tactile) */
+        .button, button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: var(--space-1);
+            min-height: 44px;
+            border: 0;
+            border-radius: var(--radius-sm);
+            padding: var(--space-1) var(--space-3);
+            background: var(--accent);
+            color: #ffffff;
+            font: inherit;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color var(--transition), transform var(--transition), box-shadow var(--transition);
+        }
+        .button:hover, button:hover {
+            color: #ffffff;
+            background: var(--accent-hover);
+            text-decoration: none;
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-sm);
+        }
+        .button:active, button:active { transform: translateY(0); }
+        .button.secondary {
+            background: #e8eef7;
+            color: var(--navy);
+        }
+        .button.secondary:hover {
+            background: #d7e2f2;
+            color: var(--navy);
+        }
         .button.danger, button.danger { background: var(--danger); }
-        .button.danger:hover, button.danger:hover { background: #8f1c13; }
-        form.filters { display: flex; flex-wrap: wrap; gap: .6rem; align-items: end; }
-        label { display: block; font-weight: 600; margin-bottom: .25rem; }
-        input, select, textarea { width: 100%; max-width: 100%; border: 1px solid #b9c5d5; border-radius: .4rem; padding: .62rem .7rem; font: inherit; color: var(--text); background: #fff; }
-        input[type="checkbox"] { width: auto; }
-        textarea { min-height: 6rem; resize: vertical; }
-        .field { margin-bottom: 1rem; }
-        .field small, .error { display: block; color: var(--danger); margin-top: .2rem; }
-        .filter-field { min-width: 10rem; }
-        .filter-field.search { flex: 1 1 16rem; }
+        .button.danger:hover, button.danger:hover { background: var(--danger-hover); }
+
+        /* Formulaires */
+        form.filters {
+            display: flex;
+            flex-wrap: wrap;
+            gap: var(--space-2);
+            align-items: flex-end;
+        }
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: var(--space-1);
+            color: var(--navy);
+        }
+        input, select, textarea {
+            width: 100%;
+            max-width: 100%;
+            min-height: 44px;
+            border: 1px solid #b9c5d5;
+            border-radius: var(--radius-sm);
+            padding: var(--space-1) var(--space-2);
+            font: inherit;
+            color: var(--text);
+            background: #ffffff;
+            transition: border-color var(--transition), box-shadow var(--transition);
+        }
+        input:hover, select:hover, textarea:hover { border-color: var(--accent); }
+        input[readonly] {
+            background: var(--bg);
+            color: var(--muted);
+            cursor: not-allowed;
+        }
+        input[type="checkbox"] { width: auto; min-height: auto; }
+        textarea { min-height: 96px; resize: vertical; padding-top: var(--space-2); }
+        .field { margin-bottom: var(--space-2); }
+        .field small, .error { display: block; color: var(--danger); margin-top: 4px; }
+        .filter-field { min-width: 160px; }
+        .filter-field.search { flex: 1 1 256px; }
+
+        /* Listes de définition */
+        dl {
+            display: grid;
+            grid-template-columns: minmax(140px, 220px) 1fr;
+            gap: var(--space-1) var(--space-3);
+            margin: 0;
+        }
+        dt { font-weight: 600; color: var(--muted); padding: var(--space-1) 0; }
+        dd { margin: 0; padding: var(--space-1) 0; border-bottom: 1px solid var(--border); }
+
+        /* Tableaux interactifs */
         .table-wrap { overflow-x: auto; }
         table { width: 100%; border-collapse: collapse; }
-        th, td { padding: .75rem; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
-        th { white-space: nowrap; color: var(--muted); font-size: .9rem; }
-        .badge { display: inline-block; border-radius: 999px; padding: .15rem .55rem; background: #e8eef7; font-size: .85rem; }
+        th, td {
+            padding: var(--space-2);
+            border-bottom: 1px solid var(--border);
+            text-align: left;
+            vertical-align: middle;
+        }
+        th {
+            white-space: nowrap;
+            color: var(--navy);
+            background: var(--bg);
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+        }
+        tbody tr { transition: background-color var(--transition); }
+        tbody tr:hover { background: #f8fbff; }
+
+        /* Badges & Notices */
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 999px;
+            padding: 4px 12px;
+            background: #e8eef7;
+            color: var(--navy);
+            font-size: 0.82rem;
+            font-weight: 600;
+        }
         .badge.success { background: #dcfae6; color: var(--success); }
         .badge.danger { background: #fee4e2; color: var(--danger); }
-        .notice { border-radius: .5rem; padding: .8rem 1rem; margin-bottom: 1rem; background: #eff6ff; }
-        .notice.success { background: #dcfae6; color: #05603a; }
-        .notice.error { background: #fee4e2; color: #912018; }
-        .pagination { justify-content: center; margin-top: 1rem; }
-        .pagination .current { font-weight: 700; }
-        .empty { color: var(--muted); padding: 1rem 0; }
-        footer { max-width: 1160px; margin: 2rem auto; padding: 0 1.25rem; color: var(--muted); font-size: .9rem; }
+        .notice {
+            border-radius: var(--radius-sm);
+            padding: var(--space-2);
+            margin-bottom: var(--space-3);
+            background: var(--accent-soft);
+            color: var(--navy);
+            border-left: 4px solid var(--accent);
+            font-weight: 500;
+        }
+        .notice.success { background: #dcfae6; color: #05603a; border-left-color: var(--success); }
+        .notice.error { background: #fee4e2; color: #912018; border-left-color: var(--danger); }
+
+        .pagination { justify-content: center; margin-top: var(--space-3); }
+        .pagination .current { font-weight: 700; color: var(--navy); }
+        .empty {
+            color: var(--muted);
+            padding: var(--space-4) var(--space-2);
+            text-align: center;
+        }
+
+        /* Footer */
+        footer {
+            width: 100%;
+            background: var(--panel);
+            border-top: 1px solid var(--border);
+            padding: var(--space-3);
+            color: var(--muted);
+            font-size: 0.9rem;
+            text-align: center;
+        }
+
+        /* Responsive Mobile & Tablette */
+        @media (max-width: 900px) {
+            .grid-3 { grid-template-columns: 1fr; }
+        }
         @media (max-width: 640px) {
-            .nav { gap: .75rem; }
-            nav { width: 100%; }
-            main { margin-top: 1rem; }
-            .card { padding: 1rem; }
+            .nav { padding: var(--space-2); gap: var(--space-1); }
+            nav { width: 100%; justify-content: flex-start; }
+            main { padding: var(--space-3) var(--space-2); }
+            .card { padding: var(--space-2); }
+            .auth-card { padding: var(--space-3); }
+            .hero { padding: var(--space-4) var(--space-2); }
+            dl { grid-template-columns: 1fr; }
+            dd { padding-top: 0; margin-bottom: var(--space-1); }
+            .toolbar { flex-direction: column; align-items: stretch; }
+            .toolbar .button { width: 100%; }
+            .form-grid { grid-template-columns: 1fr; }
         }
     </style>
 </head>
 <body>
 <header>
     <div class="nav">
-        <a class="brand" href="<?= $e($baseUrl) ?>">Taxi-Brousse</a>
+        <a class="brand" href="<?= $e($baseUrl) ?>">
+            <span class="brand-badge" aria-hidden="true">TB</span>
+            <span>Taxi-Brousse</span>
+        </a>
         <nav aria-label="Navigation principale">
-            <a href="<?= $e($baseUrl) ?>">Accueil</a>
-            <?php if (isset($authUser) && is_array($authUser) && isset($authUser['role']) && in_array($authUser['role'], ['gestionnaire', 'administrateur'], true)): ?>
-                <a href="<?= $e($baseUrl) ?>clients">Clients</a>
+            <a class="<?= $currentPath === '/' ? 'active' : '' ?>" href="<?= $e($baseUrl) ?>">Accueil</a>
+            <?php if ($isManagerNav): ?>
+                <a class="<?= strpos($currentPath, '/clients') === 0 ? 'active' : '' ?>" href="<?= $e($baseUrl) ?>clients">Clients</a>
             <?php endif; ?>
-            <a href="<?= $e($baseUrl) ?>trajets">Trajets</a>
+            <a class="<?= strpos($currentPath, '/trajets') === 0 ? 'active' : '' ?>" href="<?= $e($baseUrl) ?>trajets">Trajets</a>
             <?php if (isset($authUser) && is_array($authUser)): ?>
-                <a href="<?= $e($baseUrl) ?>reservations">Réservations</a>
-                <span class="muted"><?= $e($authUser['full_name']) ?> (<?= $e($authUser['role']) ?>)</span>
+                <a class="<?= strpos($currentPath, '/reservations') === 0 ? 'active' : '' ?>" href="<?= $e($baseUrl) ?>reservations">Réservations</a>
+                <span class="nav-user"><?= $e($authUser['full_name']) ?> · <?= $e($authUser['role']) ?></span>
                 <a href="<?= $e($baseUrl) ?>logout">Se déconnecter</a>
             <?php else: ?>
-                <a href="<?= $e($baseUrl) ?>login">Se connecter</a>
-                <a href="<?= $e($baseUrl) ?>register">Inscription</a>
+                <a class="<?= $currentPath === '/login' ? 'active' : '' ?>" href="<?= $e($baseUrl) ?>login">Se connecter</a>
+                <a class="nav-cta" href="<?= $e($baseUrl) ?>register">Inscription</a>
             <?php endif; ?>
         </nav>
     </div>
