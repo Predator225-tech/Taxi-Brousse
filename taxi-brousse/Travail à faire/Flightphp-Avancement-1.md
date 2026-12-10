@@ -23,15 +23,15 @@
 
 | # | Étape | Statut | Date de fin |
 |---|---|---|---|
-| 1 | Organisation du binôme | Terminé | … |
-| 2 | Environnement installé | Terminé | … |
-| 3 | Premier « Hello » avec Flight | Terminé | … |
-| 4 | Cahier des charges lu et note de recherche commencée | Terminé | … |
-| 5 | Modèle de données et base SQLite | Terminé | … |
-| 6 | Première entité de bout en bout (clients) | À faire | … |
-| 7 | Authentification et rôles | En cours | … |
-| 8 | Maquettes et retours visuels | À faire | … |
-| 9 | Jalon de fin de séance | À faire | … |
+| 1 | Organisation du binôme | Terminé | 07/12/2026 |
+| 2 | Environnement installé | Terminé | 07/12/2026 |
+| 3 | Premier « Hello » avec Flight | Terminé | 07/12/2026 |
+| 4 | Cahier des charges lu et note de recherche commencée | Terminé | 07/12/2026 |
+| 5 | Modèle de données et base SQLite | Terminé | 07/12/2026 |
+| 6 | Première entité de bout en bout (clients) | Terminé  | 07/12/2026 |
+| 7 | Authentification et rôles | Terminé  | 07/12/2026 |
+| 8 | Maquettes et retours visuels | Terminé  | 10/12/2026 |
+| 9 | Jalon de fin de séance | Terminé  | 10/12/2026 |
 
 ---
 
@@ -169,6 +169,7 @@ Les routes `/clients` délèguent les actions à `ClientsController`, tandis que
 - [x] Indicateur de chargement ou retour après une action (retour visuel après action via message flash)
 
 **Décisions de design prises (couleurs, polices, composants) :** Palette bleu nuit (`#10233f`) et bleu accent (`#1457c5`), fond gris clair (`#f3f6fa`), panneaux blancs, typographie système sans-serif, cartes et boutons réutilisables avec une mise en page responsive. Les retours de succès et d'erreur utilisent des messages flash; aucun indicateur de chargement dédié n'est implémenté. Aucun croquis ou maquette des écrans n'a encore été ajouté au dépôt.
+Les espacements suivront les 8 points grids, les composants seront bien centrer verticalement et horonzitalement. L aspect en generale suivra le style moderne et interactif pour suivre l'ambiance Taxi-brousse durant l utilisation. L'aspect responsive pour mobile et ordinateur seront prises en comptes
 
 ---
 
