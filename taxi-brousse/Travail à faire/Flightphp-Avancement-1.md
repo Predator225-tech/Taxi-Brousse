@@ -174,13 +174,13 @@ Les routes `/clients` délèguent les actions à `ClientsController`, tandis que
 
 ## Étape 9 : Jalon de fin de séance
 
-- [ ] Dépôt Git propre, avec un historique de commits lisible
-- [ ] `README` expliquant comment installer et lancer le projet
-- [ ] Base SQLite créée par script
-- [ ] Liste des clients affichée depuis la base
+- [x] Dépôt Git propre, avec un historique de commits lisible
+- [x] `README` expliquant comment installer et lancer le projet
+- [x] Base SQLite créée par script
+- [x] Liste des clients affichée depuis la base
 
 **Adresse du dernier commit : …**
-
+0900b1b5f3b639038732dd7c171c6b55b4c32cc2
 ---
 
 ## Journal de séance
@@ -189,7 +189,9 @@ Une ligne par séance de travail.
 
 | Date | Durée | Réalisé | Reste à faire | Blocages |
 |---|---|---|---|---|
-| … | … | … | … | … |
+| 08/12/2026 | ≈ 3 h 34 (08:53–12:27) | Initialisation de Taxi-Brousse, configuration PHP/Flight et SQLite, définition du schéma et des données de démonstration; début du suivi du projet. | Terminer les fonctionnalités métier et l'interface. | Dépendances PHP manquantes au premier lancement; corrigées après installation. |
+| 08/12/2026 | ≈ 2 h 58 (14:21–17:19) | CRUD clients et trajets, vues PHP natives, améliorations UI/UX, authentification et rôles, puis premières fonctionnalités de réservation. | Ajouter les maquettes/croquis et poursuivre les fonctionnalités non encore couvertes, notamment le tableau de bord et la gestion des comptes. | Adaptation de Twig vers PHP native et corrections d'erreurs; ajustements effectués. |
+| 10/12/2026 | Durée indéterminée (fusion enregistrée à 08:50) | Fusion des branches `main`; mise à jour du journal et du jalon de fin de séance. | Vérifier le projet après fusion et compléter les éléments de suivi restants. | Conflit de fusion Git signalé; fusion enregistrée. |
 
 ---
 
@@ -197,8 +199,8 @@ Une ligne par séance de travail.
 
 | Membre | Principales contributions |
 |---|---|
-| Membre 1 | … |
-| Membre 2 | … |
+| ETU003994 | Etape 1 , Etape 2 , Etape 5, Etape 6 |
+| ETU004140 | Etape 3 , Etape 4 , Etape 7 , Etape 8 , Etape 9 |
 
 ---
 
@@ -208,11 +210,16 @@ Une ligne par séance de travail.
 …
 
 **Difficultés rencontrées :** …
+- Conflit merge github 
+- Transformation de l environnement flight twig en php native
 
-**Points réussis :** …
 
-**Difficultés principales du projet :** …
+**Points réussis :** Une application FlightPHP reliée à SQLite a été mise en place avec des vues PHP natives. Le projet comprend la gestion des clients et des trajets, l'inscription et la connexion, la protection des routes par rôle ainsi que les premières fonctionnalités de réservation.
 
-**Notions apprises sur les fondamentaux du web (routes, données envoyées, accès à la base) :** …
+**Difficultés principales du projet :** L'adaptation de l'environnement initial Twig vers des vues PHP natives, la configuration des dépendances et de SQLite, ainsi que la résolution d'un conflit de fusion Git. Ces difficultés ont nécessité des ajustements de configuration, des corrections de la base et la fusion des branches.
 
-**Points à reprendre avec l'enseignant :** …
+**Notions apprises sur les fondamentaux du web (routes, données envoyées, accès à la base) :** Une route associe une URL et une méthode HTTP (`GET` ou `POST`) à une action de contrôleur. Les formulaires transmettent des données qui doivent être validées côté serveur; les contrôleurs s'appuient sur les modèles et PDO pour accéder à SQLite. Le projet met aussi en pratique les sessions, les mots de passe hachés, les middlewares de rôles, l'échappement des valeurs affichées et les jetons CSRF.
+
+**Points à reprendre avec l'enseignant :**
+- Apprendre à prévenir et résoudre les conflits Git (branches, fusion et résolution des fichiers concernés).
+- Revoir les tests d'accès selon les rôles et les fonctionnalités restant à préciser ou compléter, notamment les maquettes, le tableau de bord et la gestion des comptes.
