@@ -1,4 +1,9 @@
 <?php
+/** @var \Closure(mixed): string $e */
+/** @var string $baseUrl */
+/** @var array<int, array<string, mixed>> $trajets */
+/** @var int $selectedTrajetId */
+/** @var int $selectedStatusId */
 $pageTitle = 'Réserver un trajet — Taxi-Brousse';
 include __DIR__ . '/../header.php';
 
@@ -27,32 +32,49 @@ if (isset($authUser) && is_array($authUser) && isset($authUser['full_name'])) {
             <div class="notice error"><?= $e($error) ?></div>
         <?php endif; ?>
 
+        <?php if ($selectedTrajet === null): ?>
+            <form method="get" action="<?= $e($baseUrl) ?>reservations/create">
+                <div class="field">
+                    <label for="choose-product">Trajet</label>
+                    <select id="choose-product" name="trajet_id" required>
+                        <option value="">-- Choisir un trajet --</option>
+                        <?php foreach ($trajets as $trajet): ?>
+                            <option value="<?= (int) $trajet['id'] ?>">
+                                <?= $e($trajet['name']) ?> (à partir de <?= number_format((float) $trajet['unit_price'], 0, ',', ' ') ?> Ar)
+                            </option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
+                <button type="submit">Choisir ce trajet</button>
+            </form>
+        <?php elseif (empty($selectedTrajet['tarifs'])): ?>
+            <div class="notice error">Aucun tarif par catégorie n’est configuré pour ce trajet. Contactez un gestionnaire.</div>
+            <a class="button secondary" href="<?= $e($baseUrl) ?>reservations/create">Choisir un autre trajet</a>
+        <?php else: ?>
+            <p class="meta">
+                Trajet choisi : <strong><?= $e($selectedTrajet['name']) ?></strong>
+                · <a href="<?= $e($baseUrl) ?>reservations/create">Changer de trajet</a>
+            </p>
+        <?php endif; ?>
+
+        <?php if ($selectedTrajet !== null && !empty($selectedTrajet['tarifs'])): ?>
         <form method="post" action="<?= $e($baseUrl) ?>reservations">
             <div class="form-section">
-                <p class="form-section-title">1. Trajet et places</p>
+                <p class="form-section-title">1. Catégorie et places</p>
 
                 <div class="field">
-                    <label for="product_id">Trajet</label>
-                    <?php if ($selectedTrajet !== null): ?>
-                        <input type="hidden" name="product_id" value="<?= (int) $selectedTrajet['id'] ?>">
-                        <input
-                            id="product_id"
-                            type="text"
-                            value="<?= $e($selectedTrajet['name']) ?> (<?= number_format((float) $selectedTrajet['unit_price'], 0, ',', ' ') ?> Ar · <?= (int) $selectedTrajet['available_seats'] ?> place(s))"
-                            readonly
-                        >
-                    <?php else: ?>
-                        <select id="product_id" name="product_id" required>
-                            <option value="">-- Choisir un trajet --</option>
-                            <?php foreach ($trajets as $trajet): ?>
-                                <option value="<?= (int) $trajet['id'] ?>">
-                                    <?= $e($trajet['name']) ?>
-                                    (<?= number_format((float) $trajet['unit_price'], 0, ',', ' ') ?> Ar · <?= (int) $trajet['available_seats'] ?> place(s))
-                                </option>
-                            <?php endforeach; ?>
-                        </select>
-                    <?php endif; ?>
+                    <input type="hidden" name="product_id" value="<?= (int) $selectedTrajet['id'] ?>">
+                    <label for="status_voiture_id">Catégorie de voiture et tarif</label>
+                    <select id="status_voiture_id" name="status_voiture_id" required>
+                        <option value="">-- Choisir une catégorie --</option>
+                        <?php foreach ($selectedTrajet['tarifs'] as $tarif): ?>
+                            <option value="<?= (int) $tarif['status_voiture_id'] ?>" <?= (int) $selectedStatusId === (int) $tarif['status_voiture_id'] ? 'selected' : '' ?>>
+                                <?= $e($tarif['status_voiture_nom']) ?> — <?= number_format((float) $tarif['prix'], 0, ',', ' ') ?> Ar
+                            </option>
+                        <?php endforeach; ?>
+                    </select>
                 </div>
+                <p class="meta"><?= (int) $selectedTrajet['available_seats'] ?> place(s) disponible(s) sur ce trajet.</p>
 
                 <div class="form-grid">
                     <div class="field">
@@ -127,6 +149,7 @@ if (isset($authUser) && is_array($authUser) && isset($authUser['full_name'])) {
                 <a class="button secondary" href="<?= $e($baseUrl) ?>trajets">Annuler</a>
             </div>
         </form>
+        <?php endif; ?>
     </section>
 </div>
 <?php include __DIR__ . '/../footer.php'; ?>

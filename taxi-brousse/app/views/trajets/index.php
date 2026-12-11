@@ -57,7 +57,7 @@ $isManager = isset($authUser)
     <?php else: ?>
         <div class="table-wrap">
             <table>
-                <thead><tr><th>Trajet</th><th>Départ</th><th>Arrivée</th><th>Départ prévu</th><th>Tarif</th><th>Places</th><th>Statut</th><th>Action</th></tr></thead>
+                <thead><tr><th>Trajet</th><th>Départ</th><th>Arrivée</th><th>Départ prévu</th><th>À partir de</th><th>Places</th><th>Statut</th><th>Action</th></tr></thead>
                 <tbody>
                 <?php foreach ($items as $trajet): ?>
                     <tr>

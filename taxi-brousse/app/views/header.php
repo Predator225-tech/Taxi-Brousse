@@ -25,6 +25,10 @@ $isManagerNav = isset($authUser)
     && is_array($authUser)
     && isset($authUser['role'])
     && in_array($authUser['role'], ['gestionnaire', 'administrateur'], true);
+$isAdminNav = isset($authUser)
+    && is_array($authUser)
+    && isset($authUser['role'])
+    && $authUser['role'] === 'administrateur';
 ?>
 <!doctype html>
 <html lang="fr">
@@ -410,6 +414,17 @@ $isManagerNav = isset($authUser)
         .field small, .error { display: block; color: var(--danger); margin-top: 4px; }
         .filter-field { min-width: 160px; }
         .filter-field.search { flex: 1 1 256px; }
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
+        }
 
         /* Listes de définition */
         dl {
@@ -516,6 +531,9 @@ $isManagerNav = isset($authUser)
             <a class="<?= $currentPath === '/' ? 'active' : '' ?>" href="<?= $e($baseUrl) ?>">Accueil</a>
             <?php if ($isManagerNav): ?>
                 <a class="<?= strpos($currentPath, '/clients') === 0 ? 'active' : '' ?>" href="<?= $e($baseUrl) ?>clients">Clients</a>
+            <?php endif; ?>
+            <?php if ($isAdminNav): ?>
+                <a class="<?= strpos($currentPath, '/admin') === 0 ? 'active' : '' ?>" href="<?= $e($baseUrl) ?>admin/voitures">Administration</a>
             <?php endif; ?>
             <a class="<?= strpos($currentPath, '/trajets') === 0 ? 'active' : '' ?>" href="<?= $e($baseUrl) ?>trajets">Trajets</a>
             <?php if (isset($authUser) && is_array($authUser)): ?>
