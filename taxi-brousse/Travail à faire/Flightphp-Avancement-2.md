@@ -61,7 +61,7 @@
 
 **Choix de modélisation justifiés (clés étrangères, contraintes sur le prix et le stock) :**
 
-…
+Dans le contexte Taxi-Brousse, un `Product` correspond à un trajet programmé : départ, arrivée, date et heure. Le stock correspond aux places disponibles (`available_seats`) et la catégorie du trajet (`categories`) est distincte de la catégorie du véhicule (`status_voiture`). Le tarif réellement facturé dépend du trajet et de la catégorie du véhicule (`tarifs_trajet`); le prix et la catégorie choisis sont conservés dans la ligne de réservation. La consultation des trajets et de leur détail est publique, tandis que la création et la modification sont réservées au gestionnaire et à l'administrateur.
 
 ---
 
