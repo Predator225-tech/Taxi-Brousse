@@ -8,13 +8,13 @@
 
 | Champ | Valeur |
 |---|---|
-| Membre 1 (user git) | … |
+| Membre 1 (user git) | Predator225-tech |
 | ETU 1 (numéro étudiant du membre 1) | ETU003994 |
-| Membre 2 (user git) | … |
+| Membre 2 (user git) | HaryMiarina |
 | ETU 2 (numéro étudiant du membre 2) |ETU004140  |
-| Contexte choisi (gargote, papeterie, autre) | … |
-| Nom du projet | … |
-| Adresse du dépôt Git | … |
+| Contexte choisi (gargote, papeterie, autre) | Taxi-brousse|
+| Nom du projet | Taxi-Brousse |
+| Adresse du dépôt Git | git@github.com:Predator225-tech/Taxi-Brousse.git |
 
 **Légende des statuts :** `À faire` · `En cours` · `Terminé` · `Bloqué`
 

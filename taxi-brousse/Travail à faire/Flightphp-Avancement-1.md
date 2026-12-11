@@ -7,9 +7,9 @@
 
 | Champ | Valeur |
 |---|---|
-| Membre 1 (usergit) | … |
+| Membre 1 (usergit) | Predator225-tech |
 | ETU 1 (numéro étudiant du membre 1) | 3994 |
-| Membre 2 (usergit) | … |
+| Membre 2 (usergit) | HaryMiarina |
 | ETU 2 (numéro étudiant du membre 2) | 4140 |
 | Contexte choisi (gargote, papeterie, autre) | Taxi-Brousse |
 | Nom du projet | Taxi-Brousse |
