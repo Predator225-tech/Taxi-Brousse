@@ -36,16 +36,16 @@
 
 | # | Étape | Statut | Date de fin |
 |---|---|---|---|
-| 1 | Produits et catégories | À faire | … |
-| 2 | Commandes et lignes de commande | À faire | … |
-| 3 | Tri, recherche et filtres | À faire | … |
-| 4 | Formulaires complets | À faire | … |
-| 5 | Suppression logique et suppression définitive | À faire | … |
-| 6 | Tableau de bord | À faire | … |
-| 7 | Profil et paramètres | À faire | … |
-| 8 | Navigation et retours à l'utilisateur | À faire | … |
-| 9 | Design finalisé | À faire | … |
-| 10 | Jalon final et démonstration | À faire | … |
+| 1 | Produits et catégories | en cours | 11/12/2026 |
+| 2 | Commandes et lignes de commande | en cours | 11/12/2026 |
+| 3 | Tri, recherche et filtres | À faire | 11/12/2026 |
+| 4 | Formulaires complets | À faire | 11/12/2026 |
+| 5 | Suppression logique et suppression définitive | À faire | 11/12/2026 |
+| 6 | Tableau de bord | À faire | 11/12/2026 |
+| 7 | Profil et paramètres | À faire | 11/12/2026 |
+| 8 | Navigation et retours à l'utilisateur | À faire | 11/12/2026 |
+| 9 | Design finalisé | À faire | 11/12/2026 |
+| 10 | Jalon final et démonstration | À faire | 11/12/2026 |
 
 ---
 
@@ -53,11 +53,11 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Tables `Category` et `Product` ajoutées au schéma | [ ] | … | … |
-| Liste des produits avec leur catégorie | [ ] | … | … |
-| Détail d'un produit | [ ] | … | … |
-| Création et modification d'un produit (prix, stock, catégorie) | [ ] | … | … |
-| Droits : lecture pour l'utilisateur, écriture pour le gestionnaire | [ ] | … | … |
+| Tables `Category` et `Product` ajoutées au schéma | [ ] | 11/12/2026  | ETU003994 |
+| Liste des produits avec leur catégorie | [ ] | 11/12/2026  | ETU003994 |
+| Détail d'un produit | [ ] | 11/12/2026  | ETU003994 |
+| Création et modification d'un produit (prix, stock, catégorie) | [ ] | 11/12/2026  | ETU003994 |
+| Droits : lecture pour l'utilisateur, écriture pour le gestionnaire | [ ] | 11/12/2026  | ETU003994 |
 
 **Choix de modélisation justifiés (clés étrangères, contraintes sur le prix et le stock) :**
 
@@ -69,14 +69,14 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Tables `Order` et `OrderLine` ajoutées au schéma | [ ] | … | … |
-| Création d'une commande avec plusieurs lignes | [ ] | … | … |
-| Prix unitaire copié dans la ligne (`unit_price`) | [ ] | … | … |
-| Total de la commande recalculé à chaque modification des lignes | [ ] | … | … |
-| Statuts (draft, validated, delivered, cancelled) et changements de statut | [ ] | … | … |
-| Liste et détail d'une commande avec le client et les lignes | [ ] | … | … |
-| Un utilisateur ne modifie que ses propres commandes | [ ] | … | … |
-| Annulation d'une commande par le gestionnaire | [ ] | … | … |
+| Tables `Order` et `OrderLine` ajoutées au schéma | [ ] | 11/12/2026 | ETU003994 |
+| Création d'une commande avec plusieurs lignes | [ ] | 11/12/2026 | ETU003994 |
+| Prix unitaire copié dans la ligne (`unit_price`) | [ ] | 11/12/2026 | ETU003994 |
+| Total de la commande recalculé à chaque modification des lignes | [ ] | 11/12/2026 | ETU003994 |
+| Statuts (draft, validated, delivered, cancelled) et changements de statut | [ ] | 11/12/2026 | ETU003994 |
+| Liste et détail d'une commande avec le client et les lignes | [ ] | 11/12/2026 | ETU003994 |
+| Un utilisateur ne modifie que ses propres commandes | [ ] | 11/12/2026 | ETU003994 |
+| Annulation d'une commande par le gestionnaire | [ ] | 11/12/2026 | ETU003994 |
 
 **Explication en 3 lignes : comment le total d'une commande est calculé et pourquoi le prix unitaire est copié :**
 
@@ -92,11 +92,11 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Tri par colonne sur l'ensemble des données (côté serveur) | [ ] | … | … |
-| Recherche textuelle avec délai de déclenchement | [ ] | … | … |
-| Filtres (statut, date, catégorie) | [ ] | … | … |
-| Paramètres de tri, de recherche et de filtre conservés dans l'adresse | [ ] | … | … |
-| Message clair quand aucun résultat ne correspond | [ ] | … | … |
+| Tri par colonne sur l'ensemble des données (côté serveur) | [ ] | 11/12/2026 | ETU004140 |
+| Recherche textuelle avec délai de déclenchement | [ ] | 11/12/2026 | ETU004140 |
+| Filtres (statut, date, catégorie) | [ ] | 11/12/2026 | ETU004140 |
+| Paramètres de tri, de recherche et de filtre conservés dans l'adresse | [ ] | 11/12/2026 | ETU004140 |
+| Message clair quand aucun résultat ne correspond | [ ] | 11/12/2026 | ETU004140 |
 
 **Explication en 3 lignes : chemin d'un filtre depuis la page jusqu'à la requête SQL :**
 
