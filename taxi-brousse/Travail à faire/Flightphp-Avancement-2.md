@@ -53,15 +53,23 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
+<<<<<<< HEAD
 | Tables `Category` et `Product` ajoutées au schéma | [ ] | 11/12/2026  | ETU003994 |
 | Liste des produits avec leur catégorie | [ ] | 11/12/2026  | ETU003994 |
 | Détail d'un produit | [ ] | 11/12/2026  | ETU003994 |
 | Création et modification d'un produit (prix, stock, catégorie) | [ ] | 11/12/2026  | ETU003994 |
 | Droits : lecture pour l'utilisateur, écriture pour le gestionnaire | [ ] | 11/12/2026  | ETU003994 |
+=======
+| Tables `Category` et `Product` ajoutées au schéma | [X] | 11/10/26 | … |
+| Liste des produits avec leur catégorie | [ ] | … | … |
+| Détail d'un produit | [ ] | … | … |
+| Création et modification d'un produit (prix, stock, catégorie) | [ ] | … | … |
+| Droits : lecture pour l'utilisateur, écriture pour le gestionnaire | [ ] | … | … |
+>>>>>>> 53b2e4c56bbb90122a7bccd1e0339a8df3f333cb
 
 **Choix de modélisation justifiés (clés étrangères, contraintes sur le prix et le stock) :**
 
-…
+Dans le contexte Taxi-Brousse, un `Product` correspond à un trajet programmé : départ, arrivée, date et heure. Le stock correspond aux places disponibles (`available_seats`) et la catégorie du trajet (`categories`) est distincte de la catégorie du véhicule (`status_voiture`). Le tarif réellement facturé dépend du trajet et de la catégorie du véhicule (`tarifs_trajet`); le prix et la catégorie choisis sont conservés dans la ligne de réservation. La consultation des trajets et de leur détail est publique, tandis que la création et la modification sont réservées au gestionnaire et à l'administrateur.
 
 ---
 

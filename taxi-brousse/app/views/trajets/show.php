@@ -1,6 +1,7 @@
 <?php
 /** @var \Closure(mixed): string $e */
 /** @var array<string, mixed> $trajet */
+/** @var array<int, array<string, mixed>> $tarifs */
 $pageTitle = ($trajet['name'] ?? 'Trajet') . ' — Trajets';
 include __DIR__ . '/../header.php';
 $isManager = isset($authUser)
@@ -22,10 +23,22 @@ $isManager = isset($authUser)
         <dt>Arrivée</dt><dd><?= $e($trajet['arrival_city']) ?></dd>
         <dt>Date et heure</dt><dd><?= $e($trajet['departure_at'] ?? 'Non définie') ?></dd>
         <dt>Véhicule</dt><dd><?= $e($trajet['vehicle_plate'] ?? 'Non renseigné') ?></dd>
-        <dt>Tarif</dt><dd><?= number_format((float) $trajet['unit_price'], 0, ',', ' ') ?> Ar</dd>
         <dt>Places disponibles</dt><dd><?= (int) $trajet['available_seats'] ?></dd>
         <dt>Créé le</dt><dd><?= $e($trajet['created_at'] ?? '—') ?></dd>
     </dl>
+</section>
+<section class="card">
+    <h2>Tarifs selon la catégorie</h2>
+    <?php if ($tarifs === []): ?>
+        <p class="empty">Les tarifs par catégorie ne sont pas encore définis pour ce trajet.</p>
+    <?php else: ?>
+        <dl>
+            <?php foreach ($tarifs as $tarif): ?>
+                <dt><?= $e($tarif['status_voiture_nom']) ?></dt>
+                <dd><?= number_format((float) $tarif['prix'], 0, ',', ' ') ?> Ar</dd>
+            <?php endforeach; ?>
+        </dl>
+    <?php endif; ?>
     <div class="actions">
         <?php if ($isManager): ?>
             <a class="button" href="<?= $e($baseUrl) ?>trajets/<?= (int) $trajet['id'] ?>/edit">Modifier</a>

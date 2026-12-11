@@ -29,6 +29,33 @@ CREATE TABLE IF NOT EXISTS categories (
     description TEXT
 );
 
+CREATE TABLE IF NOT EXISTS status_voiture (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    nom TEXT NOT NULL UNIQUE
+        CHECK (nom IN ('Premium', 'Classe', 'Standard')),
+    prix INTEGER NOT NULL DEFAULT 0 CHECK (prix >= 0)
+);
+
+CREATE TABLE IF NOT EXISTS voitures (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    numero_immatriculation TEXT NOT NULL UNIQUE,
+    modele TEXT NOT NULL,
+    marque TEXT NOT NULL,
+    places INTEGER NOT NULL CHECK (places > 0),
+    id_statut INTEGER NOT NULL,
+    created_at TEXT NOT NULL DEFAULT (datetime('now')),
+    FOREIGN KEY (id_statut) REFERENCES status_voiture(id) ON DELETE RESTRICT
+);
+
+CREATE TABLE IF NOT EXISTS disponibilite_voiture (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    id_voiture INTEGER NOT NULL,
+    date_heure TEXT NOT NULL,
+    disponible INTEGER NOT NULL DEFAULT 1 CHECK (disponible IN (0, 1)),
+    UNIQUE (id_voiture, date_heure),
+    FOREIGN KEY (id_voiture) REFERENCES voitures(id) ON DELETE CASCADE
+);
+
 CREATE TABLE IF NOT EXISTS products (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     category_id INTEGER NOT NULL,
@@ -43,6 +70,15 @@ CREATE TABLE IF NOT EXISTS products (
     is_active INTEGER NOT NULL DEFAULT 1 CHECK (is_active IN (0, 1)),
     created_at TEXT NOT NULL DEFAULT (datetime('now')),
     FOREIGN KEY (category_id) REFERENCES categories(id) ON DELETE RESTRICT
+);
+
+CREATE TABLE IF NOT EXISTS tarifs_trajet (
+    product_id INTEGER NOT NULL,
+    status_voiture_id INTEGER NOT NULL,
+    prix INTEGER NOT NULL CHECK (prix >= 0),
+    PRIMARY KEY (product_id, status_voiture_id),
+    FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE CASCADE,
+    FOREIGN KEY (status_voiture_id) REFERENCES status_voiture(id) ON DELETE RESTRICT
 );
 
 CREATE TABLE IF NOT EXISTS orders (
@@ -63,12 +99,14 @@ CREATE TABLE IF NOT EXISTS order_lines (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     order_id INTEGER NOT NULL,
     product_id INTEGER NOT NULL,
+    status_voiture_id INTEGER,
     seat_number TEXT,
     quantity INTEGER NOT NULL CHECK (quantity > 0),
     unit_price INTEGER NOT NULL CHECK (unit_price >= 0),
     line_total INTEGER NOT NULL CHECK (line_total >= 0),
     FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE CASCADE,
-    FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE RESTRICT
+    FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE RESTRICT,
+    FOREIGN KEY (status_voiture_id) REFERENCES status_voiture(id) ON DELETE RESTRICT
 );
 
 -- 7. Journal des actions (Niveau 3 avancé)
@@ -85,6 +123,9 @@ CREATE TABLE IF NOT EXISTS audit_logs (
 
 CREATE INDEX IF NOT EXISTS idx_products_category_id ON products(category_id);
 CREATE INDEX IF NOT EXISTS idx_products_route ON products(departure_city, arrival_city);
+CREATE INDEX IF NOT EXISTS idx_tarifs_trajet_status ON tarifs_trajet(status_voiture_id);
+CREATE INDEX IF NOT EXISTS idx_voitures_statut ON voitures(id_statut);
+CREATE INDEX IF NOT EXISTS idx_disponibilite_voiture_date ON disponibilite_voiture(id_voiture, date_heure);
 CREATE INDEX IF NOT EXISTS idx_orders_customer_id ON orders(customer_id);
 CREATE INDEX IF NOT EXISTS idx_orders_user_id ON orders(user_id);
 CREATE INDEX IF NOT EXISTS idx_orders_status ON orders(status);

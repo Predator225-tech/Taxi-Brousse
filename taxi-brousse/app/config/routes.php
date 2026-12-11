@@ -13,6 +13,7 @@ use App\Controller\ClientsController;
 use App\Controller\HomeController;
 use App\Controller\ReservationsController;
 use App\Controller\TrajetsController;
+use App\Controller\VoituresController;
 use App\Middleware\AdminMiddleware;
 use App\Middleware\AuthMiddleware;
 use App\Middleware\ManagerMiddleware;
@@ -76,10 +77,21 @@ $router->group('', function (Router $router) use ($config, $app) {
         }, [AuthMiddleware::class, ManagerMiddleware::class]);
 
         // Routes réservées à l'administrateur uniquement
-        $router->group('/admin', function (Router $router) use ($app) {
-            $router->get('', function () use ($app) {
-                $app->response()->write('Espace administrateur');
-            });
+        $router->group('/admin', function (Router $router) {
+            $router->get('', [VoituresController::class, 'index']);
+            $router->get('/voitures', [VoituresController::class, 'index']);
+            $router->get('/voitures/create', [VoituresController::class, 'createForm']);
+            $router->post('/voitures', [VoituresController::class, 'store']);
+            $router->get('/voitures/@id:[0-9]+', [VoituresController::class, 'show']);
+            $router->get('/voitures/@id:[0-9]+/edit', [VoituresController::class, 'editForm']);
+            $router->post('/voitures/@id:[0-9]+', [VoituresController::class, 'update']);
+            $router->get('/voitures/@id:[0-9]+/delete', [VoituresController::class, 'deleteConfirm']);
+            $router->post('/voitures/@id:[0-9]+/delete', [VoituresController::class, 'delete']);
+            $router->post('/voitures/@id:[0-9]+/disponibilites', [VoituresController::class, 'storeAvailability']);
+            $router->post('/voitures/@id:[0-9]+/disponibilites/@availabilityId:[0-9]+', [VoituresController::class, 'updateAvailability']);
+            $router->post('/voitures/@id:[0-9]+/disponibilites/@availabilityId:[0-9]+/delete', [VoituresController::class, 'deleteAvailability']);
+            $router->get('/statuts', [VoituresController::class, 'statuses']);
+            $router->post('/statuts/@id:[0-9]+', [VoituresController::class, 'updateStatusPrice']);
         }, [AuthMiddleware::class, AdminMiddleware::class]);
 
     }

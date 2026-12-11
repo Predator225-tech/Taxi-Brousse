@@ -1,6 +1,7 @@
 <?php
 /** @var \Closure(mixed): string $e */
 /** @var array<int, array<string, mixed>> $categories */
+/** @var array<int, array<string, mixed>> $statutsVoiture */
 /** @var array<string, mixed> $trajet */
 $pageTitle = $title ?? 'Trajet — Taxi-Brousse';
 $action = ($mode ?? 'create') === 'create'
@@ -47,10 +48,22 @@ include __DIR__ . '/../header.php';
             <?php if (isset($errors['departure_at'])): ?><small><?= $e($errors['departure_at']) ?></small><?php endif; ?>
         </div>
         <div class="field"><label for="vehicle_plate">Immatriculation</label><input id="vehicle_plate" name="vehicle_plate" value="<?= $e($trajet['vehicle_plate'] ?? '') ?>"></div>
-        <div class="field">
-            <label for="unit_price">Tarif (Ar) *</label>
-            <input id="unit_price" name="unit_price" type="number" min="0" step="1" value="<?= (int) ($trajet['unit_price'] ?? 0) ?>" required>
-            <?php if (isset($errors['unit_price'])): ?><small><?= $e($errors['unit_price']) ?></small><?php endif; ?>
+        <div class="form-section">
+            <p class="form-section-title">Tarifs par catégorie de voiture</p>
+            <p class="muted">Définissez un prix en ariary pour chacune des catégories. Le tarif Standard reste enregistré comme prix de base du trajet.</p>
+            <?php foreach ($statutsVoiture as $statut): ?>
+                <?php
+                $statusId = (int) $statut['id'];
+                $tariffs = is_array($trajet['tarifs'] ?? null) ? $trajet['tarifs'] : [];
+                $tariffValue = $tariffs[$statusId] ?? '';
+                ?>
+                <div class="field">
+                    <label for="tarif-<?= $statusId ?>"><?= $e($statut['nom']) ?> (Ar) *</label>
+                    <input id="tarif-<?= $statusId ?>" name="tarifs[<?= $statusId ?>]" type="number" min="1" step="1" value="<?= $e($tariffValue) ?>" required>
+                    <?php if (isset($errors['tarifs_' . $statusId])): ?><small><?= $e($errors['tarifs_' . $statusId]) ?></small><?php endif; ?>
+                </div>
+            <?php endforeach; ?>
+            <?php if (isset($errors['tarifs'])): ?><small><?= $e($errors['tarifs']) ?></small><?php endif; ?>
         </div>
         <div class="field">
             <label for="available_seats">Places disponibles *</label>

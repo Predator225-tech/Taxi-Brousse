@@ -84,7 +84,11 @@ class Trajets
 
         $sql = "SELECT p.id, p.category_id, c.name AS category_name, p.code, p.name,
                        p.departure_city, p.arrival_city, p.departure_at, p.vehicle_plate,
-                       p.unit_price, p.available_seats, p.is_active, p.created_at
+                       COALESCE(
+                           (SELECT MIN(tt.prix) FROM tarifs_trajet tt WHERE tt.product_id = p.id),
+                           p.unit_price
+                       ) AS unit_price,
+                       p.available_seats, p.is_active, p.created_at
                 FROM products p
                 LEFT JOIN categories c ON c.id = p.category_id
                 {$whereSql}
@@ -125,7 +129,11 @@ class Trajets
     {
         $sql = 'SELECT p.id, p.category_id, c.name AS category_name, p.code, p.name,
                        p.departure_city, p.arrival_city, p.departure_at, p.vehicle_plate,
-                       p.unit_price, p.available_seats, p.is_active, p.created_at
+                       COALESCE(
+                           (SELECT MIN(tt.prix) FROM tarifs_trajet tt WHERE tt.product_id = p.id),
+                           p.unit_price
+                       ) AS unit_price,
+                       p.available_seats, p.is_active, p.created_at
                 FROM products p
                 LEFT JOIN categories c ON c.id = p.category_id
                 WHERE p.id = :id';
@@ -155,6 +163,36 @@ class Trajets
     }
 
     /**
+     * @return array<int, array<string, mixed>>
+     */
+    public function getVehicleStatuses(): array
+    {
+        $stmt = $this->db->query('SELECT id, nom, prix FROM status_voiture ORDER BY id ASC');
+        if ($stmt === false) {
+            throw new RuntimeException('Failed to retrieve vehicle categories.');
+        }
+
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    /**
+     * @return array<int, array<string, mixed>>
+     */
+    public function getTariffsByProductId(int $productId): array
+    {
+        $stmt = $this->db->prepare(
+            'SELECT s.id AS status_voiture_id, s.nom AS status_voiture_nom, t.prix
+             FROM tarifs_trajet t
+             INNER JOIN status_voiture s ON s.id = t.status_voiture_id
+             WHERE t.product_id = :product_id
+             ORDER BY s.id ASC'
+        );
+        $stmt->execute([':product_id' => $productId]);
+
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    /**
      * Crée un trajet et retourne son ID inséré.
      *
      * @param array<string, mixed> $data
@@ -169,21 +207,39 @@ class Trajets
                     :departure_at, :vehicle_plate, :unit_price, :available_seats, :is_active
                 )';
 
-        $stmt = $this->db->prepare($sql);
-        $stmt->execute([
-            ':category_id' => (int) $data['category_id'],
-            ':code' => $this->nullableString($data['code'] ?? null),
-            ':name' => trim((string) $data['name']),
-            ':departure_city' => trim((string) $data['departure_city']),
-            ':arrival_city' => trim((string) $data['arrival_city']),
-            ':departure_at' => $this->nullableString($data['departure_at'] ?? null),
-            ':vehicle_plate' => $this->nullableString($data['vehicle_plate'] ?? null),
-            ':unit_price' => (int) $data['unit_price'],
-            ':available_seats' => (int) $data['available_seats'],
-            ':is_active' => isset($data['is_active']) ? (int) (bool) $data['is_active'] : 1,
-        ]);
+        $ownsTransaction = !$this->db->inTransaction();
+        if ($ownsTransaction) {
+            $this->db->beginTransaction();
+        }
 
-        return (int) $this->db->lastInsertId();
+        try {
+            $stmt = $this->db->prepare($sql);
+            $stmt->execute([
+                ':category_id' => (int) $data['category_id'],
+                ':code' => $this->nullableString($data['code'] ?? null),
+                ':name' => trim((string) $data['name']),
+                ':departure_city' => trim((string) $data['departure_city']),
+                ':arrival_city' => trim((string) $data['arrival_city']),
+                ':departure_at' => $this->nullableString($data['departure_at'] ?? null),
+                ':vehicle_plate' => $this->nullableString($data['vehicle_plate'] ?? null),
+                ':unit_price' => (int) $data['unit_price'],
+                ':available_seats' => (int) $data['available_seats'],
+                ':is_active' => isset($data['is_active']) ? (int) (bool) $data['is_active'] : 1,
+            ]);
+
+            $id = (int) $this->db->lastInsertId();
+            $this->saveTariffs($id, $data['tarifs'] ?? []);
+            if ($ownsTransaction) {
+                $this->db->commit();
+            }
+
+            return $id;
+        } catch (\Throwable $exception) {
+            if ($ownsTransaction && $this->db->inTransaction()) {
+                $this->db->rollBack();
+            }
+            throw $exception;
+        }
     }
 
     /**
@@ -206,22 +262,38 @@ class Trajets
                     is_active = :is_active
                 WHERE id = :id';
 
-        $stmt = $this->db->prepare($sql);
-        $stmt->execute([
-            ':id' => $id,
-            ':category_id' => (int) $data['category_id'],
-            ':code' => $this->nullableString($data['code'] ?? null),
-            ':name' => trim((string) $data['name']),
-            ':departure_city' => trim((string) $data['departure_city']),
-            ':arrival_city' => trim((string) $data['arrival_city']),
-            ':departure_at' => $this->nullableString($data['departure_at'] ?? null),
-            ':vehicle_plate' => $this->nullableString($data['vehicle_plate'] ?? null),
-            ':unit_price' => (int) $data['unit_price'],
-            ':available_seats' => (int) $data['available_seats'],
-            ':is_active' => isset($data['is_active']) ? (int) (bool) $data['is_active'] : 1,
-        ]);
+        $ownsTransaction = !$this->db->inTransaction();
+        if ($ownsTransaction) {
+            $this->db->beginTransaction();
+        }
 
-        return $stmt->rowCount() > 0;
+        try {
+            $stmt = $this->db->prepare($sql);
+            $stmt->execute([
+                ':id' => $id,
+                ':category_id' => (int) $data['category_id'],
+                ':code' => $this->nullableString($data['code'] ?? null),
+                ':name' => trim((string) $data['name']),
+                ':departure_city' => trim((string) $data['departure_city']),
+                ':arrival_city' => trim((string) $data['arrival_city']),
+                ':departure_at' => $this->nullableString($data['departure_at'] ?? null),
+                ':vehicle_plate' => $this->nullableString($data['vehicle_plate'] ?? null),
+                ':unit_price' => (int) $data['unit_price'],
+                ':available_seats' => (int) $data['available_seats'],
+                ':is_active' => isset($data['is_active']) ? (int) (bool) $data['is_active'] : 1,
+            ]);
+            $this->saveTariffs($id, $data['tarifs'] ?? []);
+            if ($ownsTransaction) {
+                $this->db->commit();
+            }
+
+            return $stmt->rowCount() > 0 || $this->findById($id) !== null;
+        } catch (\Throwable $exception) {
+            if ($ownsTransaction && $this->db->inTransaction()) {
+                $this->db->rollBack();
+            }
+            throw $exception;
+        }
     }
 
     /**
@@ -264,5 +336,26 @@ class Trajets
         }
         $trimmed = trim((string) $value);
         return $trimmed !== '' ? $trimmed : null;
+    }
+
+    /**
+     * @param array<int|string, int> $tariffs
+     */
+    private function saveTariffs(int $productId, array $tariffs): void
+    {
+        $delete = $this->db->prepare('DELETE FROM tarifs_trajet WHERE product_id = :product_id');
+        $delete->execute([':product_id' => $productId]);
+
+        $insert = $this->db->prepare(
+            'INSERT INTO tarifs_trajet (product_id, status_voiture_id, prix)
+             VALUES (:product_id, :status_voiture_id, :prix)'
+        );
+        foreach ($tariffs as $statusId => $price) {
+            $insert->execute([
+                ':product_id' => $productId,
+                ':status_voiture_id' => (int) $statusId,
+                ':prix' => $price,
+            ]);
+        }
     }
 }

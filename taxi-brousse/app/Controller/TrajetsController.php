@@ -91,6 +91,7 @@ class TrajetsController
         $this->app->render('trajets/show', [
             'title' => 'Trajet — ' . $trajet['name'],
             'trajet' => $trajet,
+            'tarifs' => $this->trajets->getTariffsByProductId($id),
             'hasOrderLines' => $this->trajets->hasOrderLines($id),
             'csrfToken' => $this->csrf->get(),
             'flash' => $this->consumeFlash(),
@@ -100,6 +101,10 @@ class TrajetsController
     public function createForm(): void
     {
         $categories = $this->trajets->getCategories();
+        $tarifs = [];
+        foreach ($this->trajets->getVehicleStatuses() as $status) {
+            $tarifs[(int) $status['id']] = '';
+        }
         $this->renderForm('create', $categories, [
             'id' => null,
             'category_id' => $categories[0]['id'] ?? 1,
@@ -110,6 +115,7 @@ class TrajetsController
             'departure_at' => '',
             'vehicle_plate' => '',
             'unit_price' => 0,
+            'tarifs' => $tarifs,
             'available_seats' => 15,
             'is_active' => 1,
         ], []);
@@ -152,6 +158,10 @@ class TrajetsController
             return;
         }
 
+        $trajet['tarifs'] = [];
+        foreach ($this->trajets->getTariffsByProductId($id) as $tarif) {
+            $trajet['tarifs'][(int) $tarif['status_voiture_id']] = (int) $tarif['prix'];
+        }
         $this->renderForm('edit', $this->trajets->getCategories(), $trajet, []);
     }
 
@@ -256,6 +266,19 @@ class TrajetsController
             }
         }
 
+        $tariffData = is_array($data['tarifs'] ?? null) ? $data['tarifs'] : [];
+        $tarifs = [];
+        $unitPrice = -1;
+        foreach ($this->trajets->getVehicleStatuses() as $status) {
+            $statusId = (int) $status['id'];
+            $rawPrice = $tariffData[$statusId] ?? null;
+            $price = filter_var($rawPrice, FILTER_VALIDATE_INT);
+            $tarifs[$statusId] = $price !== false ? (int) $price : -1;
+            if ($status['nom'] === 'Standard') {
+                $unitPrice = $tarifs[$statusId];
+            }
+        }
+
         return [
             'category_id' => (int) $this->stringValue($data['category_id'] ?? '0'),
             'code' => trim($this->stringValue($data['code'] ?? '')),
@@ -264,9 +287,8 @@ class TrajetsController
             'arrival_city' => trim($this->stringValue($data['arrival_city'] ?? '')),
             'departure_at' => $departureAt,
             'vehicle_plate' => trim($this->stringValue($data['vehicle_plate'] ?? '')),
-            'unit_price' => filter_var($data['unit_price'] ?? 0, FILTER_VALIDATE_INT) !== false
-                ? (int) $data['unit_price']
-                : -1,
+            'unit_price' => $unitPrice,
+            'tarifs' => $tarifs,
             'available_seats' => filter_var($data['available_seats'] ?? 0, FILTER_VALIDATE_INT) !== false
                 ? (int) $data['available_seats']
                 : -1,
@@ -299,8 +321,14 @@ class TrajetsController
             $errors['arrival_city'] = 'La ville d’arrivée doit être différente du départ.';
         }
 
-        if ((int) ($input['unit_price'] ?? -1) < 0) {
-            $errors['unit_price'] = 'Le tarif doit être un entier positif ou nul.';
+        foreach ($this->trajets->getVehicleStatuses() as $status) {
+            $statusId = (int) $status['id'];
+            if (!isset($input['tarifs'][$statusId]) || (int) $input['tarifs'][$statusId] <= 0) {
+                $errors['tarifs_' . $statusId] = 'Indiquez un tarif supérieur à zéro pour cette catégorie.';
+            }
+        }
+        if ((int) ($input['unit_price'] ?? -1) <= 0) {
+            $errors['tarifs'] = 'Le tarif Standard du trajet est obligatoire.';
         }
         if ((int) ($input['available_seats'] ?? -1) < 0) {
             $errors['available_seats'] = 'Le nombre de places doit être positif ou nul.';
@@ -337,6 +365,7 @@ class TrajetsController
             'title' => $mode === 'create' ? 'Nouveau trajet' : 'Modifier le trajet',
             'mode' => $mode,
             'categories' => $categories,
+            'statutsVoiture' => $this->trajets->getVehicleStatuses(),
             'trajet' => $trajet,
             'errors' => $errors,
             'csrfToken' => $this->csrf->get(),

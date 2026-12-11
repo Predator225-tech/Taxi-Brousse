@@ -36,6 +36,9 @@ include __DIR__ . '/../header.php';
                         <td>
                             <?php if (isset($res['trajet_name'])): ?>
                                 <strong><?= $e($res['trajet_name']) ?></strong>
+                                <?php if (!empty($res['status_voiture_nom'])): ?>
+                                    <br><span class="meta"><?= $e($res['status_voiture_nom']) ?></span>
+                                <?php endif; ?>
                             <?php else: ?>
                                 —
                             <?php endif; ?>
