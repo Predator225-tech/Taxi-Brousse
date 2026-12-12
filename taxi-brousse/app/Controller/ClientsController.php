@@ -236,11 +236,24 @@ class ClientsController
      */
     private function validate(array $input): array
     {
+        $errors = [];
         if ($input['full_name'] === '') {
-            return ['full_name' => 'Le nom complet est obligatoire.'];
+            $errors['full_name'] = 'Le nom complet est obligatoire.';
+        } elseif (strlen($input['full_name']) > 150) {
+            $errors['full_name'] = 'Le nom complet ne peut pas dépasser 150 caractères.';
         }
 
-        return [];
+        foreach ([
+            'phone' => ['Téléphone', 32],
+            'cin_or_id' => ['CIN / Identifiant', 64],
+            'address' => ['Adresse', 255],
+        ] as $field => [$label, $maximum]) {
+            if (strlen($input[$field]) > $maximum) {
+                $errors[$field] = $label . ' ne peut pas dépasser ' . $maximum . ' caractères.';
+            }
+        }
+
+        return $errors;
     }
 
     private function stringValue(mixed $value): string

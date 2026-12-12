@@ -42,6 +42,24 @@ class VoituresController
     public function show(int|string $id): void
     {
         $id = (int) $id;
+        $this->renderShow($id, [], [], [], [], $this->consumeFlash());
+    }
+
+    /**
+     * @param array<int, array<string, mixed>> $availabilityValues
+     * @param array<int, array<string, string>> $availabilityErrors
+     * @param array<string, mixed> $newAvailabilityValues
+     * @param array<string, string> $newAvailabilityErrors
+     * @param array{type: string, message: string}|null $flash
+     */
+    private function renderShow(
+        int $id,
+        array $availabilityValues,
+        array $availabilityErrors,
+        array $newAvailabilityValues,
+        array $newAvailabilityErrors,
+        ?array $flash
+    ): void {
         $voiture = $id > 0 ? $this->voitures->findById($id) : null;
         if ($voiture === null) {
             $this->renderNotFound('Voiture introuvable.');
@@ -53,7 +71,11 @@ class VoituresController
             'voiture' => $voiture,
             'disponibilites' => $this->voitures->getAvailability($id),
             'csrfToken' => $this->csrf->get(),
-            'flash' => $this->consumeFlash(),
+            'flash' => $flash,
+            'availabilityValues' => $availabilityValues,
+            'availabilityErrors' => $availabilityErrors,
+            'newAvailabilityValues' => $newAvailabilityValues,
+            'newAvailabilityErrors' => $newAvailabilityErrors,
         ]);
     }
 
@@ -194,10 +216,14 @@ class VoituresController
         }
 
         $input = $this->extractAvailabilityInput($data);
-        $error = $this->validateAvailability($input);
-        if ($error !== null) {
-            $this->setFlash('error', $error);
-            $this->app->redirect('/admin/voitures/' . $id);
+        $errors = $this->validateAvailability($input);
+        $formValues = [
+            'date_heure' => $this->stringValue($data['date_heure'] ?? ''),
+            'disponible' => $input['disponible'],
+        ];
+        if ($errors !== []) {
+            $this->app->response()->status(422);
+            $this->renderShow($id, [], [], $formValues, $errors, null);
             return;
         }
 
@@ -206,7 +232,11 @@ class VoituresController
             $this->setFlash('success', 'Créneau de disponibilité ajouté.');
         } catch (PDOException $exception) {
             error_log('VoituresController::storeAvailability error #' . $id . ': ' . $exception->getMessage());
-            $this->setFlash('error', 'Ce créneau existe déjà ou n’a pas pu être enregistré.');
+            $this->app->response()->status(422);
+            $this->renderShow($id, [], [], $formValues, [
+                'date_heure' => 'Ce créneau existe déjà ou n’a pas pu être enregistré.',
+            ], null);
+            return;
         }
         $this->app->redirect('/admin/voitures/' . $id);
     }
@@ -232,10 +262,14 @@ class VoituresController
         }
 
         $input = $this->extractAvailabilityInput($data);
-        $error = $this->validateAvailability($input);
-        if ($error !== null) {
-            $this->setFlash('error', $error);
-            $this->app->redirect('/admin/voitures/' . $id);
+        $errors = $this->validateAvailability($input);
+        $formValues = [
+            'date_heure' => $this->stringValue($data['date_heure'] ?? ''),
+            'disponible' => $input['disponible'],
+        ];
+        if ($errors !== []) {
+            $this->app->response()->status(422);
+            $this->renderShow($id, [$availabilityId => $formValues], [$availabilityId => $errors], [], [], null);
             return;
         }
 
@@ -244,7 +278,11 @@ class VoituresController
             $this->setFlash('success', 'Disponibilité mise à jour.');
         } catch (PDOException $exception) {
             error_log('VoituresController::updateAvailability error #' . $availabilityId . ': ' . $exception->getMessage());
-            $this->setFlash('error', 'Ce créneau existe déjà ou n’a pas pu être modifié.');
+            $this->app->response()->status(422);
+            $this->renderShow($id, [$availabilityId => $formValues], [
+                $availabilityId => ['date_heure' => 'Ce créneau existe déjà ou n’a pas pu être modifié.'],
+            ], [], [], null);
+            return;
         }
         $this->app->redirect('/admin/voitures/' . $id);
     }
@@ -270,11 +308,23 @@ class VoituresController
 
     public function statuses(): void
     {
+        $this->renderStatuses([], [], $this->consumeFlash());
+    }
+
+    /**
+     * @param array<int, string> $priceValues
+     * @param array<int, string> $errors
+     * @param array{type: string, message: string}|null $flash
+     */
+    private function renderStatuses(array $priceValues, array $errors, ?array $flash): void
+    {
         $this->app->render('admin/voitures/statuses', [
             'title' => 'Catégories et tarifs',
             'statuts' => $this->voitures->getStatuses(),
             'csrfToken' => $this->csrf->get(),
-            'flash' => $this->consumeFlash(),
+            'flash' => $flash,
+            'priceValues' => $priceValues,
+            'errors' => $errors,
         ]);
     }
 
@@ -290,8 +340,12 @@ class VoituresController
         $rawPrice = $this->stringValue($data['prix'] ?? '');
         $price = filter_var($rawPrice, FILTER_VALIDATE_INT);
         if ($id <= 0 || $price === false || $price < 0) {
-            $this->setFlash('error', 'Le prix doit être un nombre entier positif ou nul.');
-            $this->app->redirect('/admin/statuts');
+            $this->app->response()->status(422);
+            $this->renderStatuses(
+                [$id => $rawPrice],
+                [$id => 'Le prix doit être un nombre entier positif ou nul.'],
+                null
+            );
             return;
         }
 
@@ -410,17 +464,19 @@ class VoituresController
 
     /**
      * @param array{date_heure: string, disponible: int} $input
+     * @return array<string, string>
      */
-    private function validateAvailability(array $input): ?string
+    private function validateAvailability(array $input): array
     {
+        $errors = [];
         if ($input['date_heure'] === '') {
-            return 'La date et l’heure du créneau sont invalides.';
+            $errors['date_heure'] = 'La date et l’heure du créneau sont invalides.';
         }
         if (!in_array($input['disponible'], [0, 1], true)) {
-            return 'Veuillez indiquer si la voiture est disponible.';
+            $errors['disponible'] = 'Veuillez indiquer si la voiture est disponible.';
         }
 
-        return null;
+        return $errors;
     }
 
     private function stringValue(mixed $value): string

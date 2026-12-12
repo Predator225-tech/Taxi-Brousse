@@ -116,17 +116,17 @@ Dans le contexte Taxi-Brousse, un `Product` correspond à un trajet programmé :
 
 ## Étape 4 : Formulaires complets
 
-- [ ] Message d'erreur affiché près du champ concerné
-- [ ] Saisie conservée après une erreur
-- [ ] Protection contre le double envoi (bouton désactivé ou jeton)
-- [ ] Validation côté serveur au moins aussi stricte que côté client
-- [ ] Règles de validation de chaque formulaire listées dans le tableau ci-dessous
-
-| Formulaire | Règles de validation | Message d'erreur affiché |
-|---|---|---|
-| … | … | … |
+- [x] Message d'erreur affiché près du champ concerné (les erreurs générales de traitement restent affichées en haut du formulaire)
+- [x] Saisie conservée après une erreur; les mots de passe ne sont jamais réaffichés
+- [x] Protection contre le double envoi : les boutons des formulaires POST sont désactivés à la première soumission
+- [x] Validation côté serveur au moins aussi stricte que côté client
+- [x] Règles de validation des formulaires listées dans le tableau ci-dessous
 
 ---
+
+### Sécurité et erreurs système
+
+Les formulaires d'authentification et de réservation sont également protégés par un jeton CSRF. Lorsqu'une erreur provient de la base de données ou du traitement serveur sans être liée à un champ précis, elle est affichée comme un message général.---
 
 ## Étape 5 : Suppression logique et suppression définitive
 

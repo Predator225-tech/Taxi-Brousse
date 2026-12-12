@@ -5,6 +5,8 @@
 /** @var int $selectedTrajetId */
 /** @var int $selectedStatusId */
 $pageTitle = 'Réserver un trajet — Taxi-Brousse';
+$formValues = is_array($formValues ?? null) ? $formValues : [];
+$errors = is_array($errors ?? null) ? $errors : [];
 include __DIR__ . '/../header.php';
 
 $selectedTrajet = null;
@@ -28,8 +30,8 @@ if (isset($authUser) && is_array($authUser) && isset($authUser['full_name'])) {
         <h1>Réserver un trajet</h1>
         <p class="muted">Sélectionnez votre trajet et complétez les détails de votre réservation.</p>
 
-        <?php if (!empty($error)): ?>
-            <div class="notice error"><?= $e($error) ?></div>
+        <?php if (isset($errors['global'])): ?>
+            <div class="notice error"><?= $e($errors['global']) ?></div>
         <?php endif; ?>
 
         <?php if ($selectedTrajet === null): ?>
@@ -39,11 +41,12 @@ if (isset($authUser) && is_array($authUser) && isset($authUser['full_name'])) {
                     <select id="choose-product" name="trajet_id" required>
                         <option value="">-- Choisir un trajet --</option>
                         <?php foreach ($trajets as $trajet): ?>
-                            <option value="<?= (int) $trajet['id'] ?>">
+                            <option value="<?= (int) $trajet['id'] ?>" <?= (int) ($formValues['product_id'] ?? 0) === (int) $trajet['id'] ? 'selected' : '' ?>>
                                 <?= $e($trajet['name']) ?> (à partir de <?= number_format((float) $trajet['unit_price'], 0, ',', ' ') ?> Ar)
                             </option>
                         <?php endforeach; ?>
                     </select>
+                    <?php if (isset($errors['product_id'])): ?><small><?= $e($errors['product_id']) ?></small><?php endif; ?>
                 </div>
                 <button type="submit">Choisir ce trajet</button>
             </form>
@@ -59,6 +62,7 @@ if (isset($authUser) && is_array($authUser) && isset($authUser['full_name'])) {
 
         <?php if ($selectedTrajet !== null && !empty($selectedTrajet['tarifs'])): ?>
         <form method="post" action="<?= $e($baseUrl) ?>reservations">
+            <input type="hidden" name="_csrf_token" value="<?= $e($csrfToken ?? '') ?>">
             <div class="form-section">
                 <p class="form-section-title">1. Catégorie et places</p>
 
@@ -73,18 +77,21 @@ if (isset($authUser) && is_array($authUser) && isset($authUser['full_name'])) {
                             </option>
                         <?php endforeach; ?>
                     </select>
+                    <?php if (isset($errors['status_voiture_id'])): ?><small><?= $e($errors['status_voiture_id']) ?></small><?php endif; ?>
                 </div>
                 <p class="meta"><?= (int) $selectedTrajet['available_seats'] ?> place(s) disponible(s) sur ce trajet.</p>
 
                 <div class="form-grid">
                     <div class="field">
                         <label for="quantity">Nombre de places</label>
-                        <input id="quantity" type="number" name="quantity" min="1" value="1" required>
+                        <input id="quantity" type="number" name="quantity" min="1" step="1" value="<?= $e($formValues['quantity'] ?? 1) ?>" required>
+                        <?php if (isset($errors['quantity'])): ?><small><?= $e($errors['quantity']) ?></small><?php endif; ?>
                     </div>
 
                     <div class="field">
                         <label for="seat_number">Numéro de siège (optionnel)</label>
-                        <input id="seat_number" type="text" name="seat_number" list="seat-suggestions" placeholder="Ex: A1">
+                        <input id="seat_number" type="text" name="seat_number" value="<?= $e($formValues['seat_number'] ?? '') ?>" maxlength="16" list="seat-suggestions" placeholder="Ex: A1">
+                        <?php if (isset($errors['seat_number'])): ?><small><?= $e($errors['seat_number']) ?></small><?php endif; ?>
                         <?php if (isset($seatSuggestions) && is_array($seatSuggestions)): ?>
                             <datalist id="seat-suggestions">
                                 <?php foreach ($seatSuggestions as $seat): ?>
@@ -105,9 +112,11 @@ if (isset($authUser) && is_array($authUser) && isset($authUser['full_name'])) {
                         id="customer_name"
                         type="text"
                         name="customer_name"
-                        value="<?= $e($prefilledName) ?>"
+                        value="<?= $e($formValues['customer_name'] ?? $prefilledName) ?>"
+                        maxlength="150"
                         <?= $prefilledName !== '' ? 'readonly' : 'required' ?>
                     >
+                    <?php if (isset($errors['customer_name'])): ?><small><?= $e($errors['customer_name']) ?></small><?php endif; ?>
                 </div>
 
                 <div class="form-grid">
@@ -117,9 +126,11 @@ if (isset($authUser) && is_array($authUser) && isset($authUser['full_name'])) {
                             id="customer_phone"
                             type="text"
                             name="customer_phone"
-                            value="<?= isset($defaultPhone) ? $e($defaultPhone) : '' ?>"
+                            value="<?= $e($formValues['customer_phone'] ?? ($defaultPhone ?? '')) ?>"
+                            maxlength="32"
                             placeholder="Ex: 034 00 000 00"
                         >
+                        <?php if (isset($errors['customer_phone'])): ?><small><?= $e($errors['customer_phone']) ?></small><?php endif; ?>
                     </div>
 
                     <div class="field">
@@ -128,9 +139,11 @@ if (isset($authUser) && is_array($authUser) && isset($authUser['full_name'])) {
                             id="customer_cin"
                             type="text"
                             name="customer_cin"
-                            value="<?= isset($defaultCin) ? $e($defaultCin) : '' ?>"
+                            value="<?= $e($formValues['customer_cin'] ?? ($defaultCin ?? '')) ?>"
+                            maxlength="64"
                             placeholder="Ex: 101 234 567 890"
                         >
+                        <?php if (isset($errors['customer_cin'])): ?><small><?= $e($errors['customer_cin']) ?></small><?php endif; ?>
                     </div>
                 </div>
             </div>
@@ -140,7 +153,8 @@ if (isset($authUser) && is_array($authUser) && isset($authUser['full_name'])) {
 
                 <div class="field">
                     <label for="notes">Notes (optionnel)</label>
-                    <textarea id="notes" name="notes" placeholder="Bagages, point de ramassage, remarques..."></textarea>
+                    <textarea id="notes" name="notes" maxlength="1000" placeholder="Bagages, point de ramassage, remarques..."><?= $e($formValues['notes'] ?? '') ?></textarea>
+                    <?php if (isset($errors['notes'])): ?><small><?= $e($errors['notes']) ?></small><?php endif; ?>
                 </div>
             </div>
 

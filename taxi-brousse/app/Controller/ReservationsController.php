@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Controller;
 
 use App\Model\Customers;
+use App\Utils\CsrfToken;
 use flight\Engine;
 use flight\Session;
 use flight\database\SimplePdo;
@@ -16,12 +17,14 @@ class ReservationsController
     private Engine $app;
     private SimplePdo $db;
     private Session $session;
+    private CsrfToken $csrf;
 
-    public function __construct(Engine $app, SimplePdo $db, Session $session)
+    public function __construct(Engine $app, SimplePdo $db, Session $session, CsrfToken $csrf)
     {
         $this->app = $app;
         $this->db = $db;
         $this->session = $session;
+        $this->csrf = $csrf;
     }
 
     public function index(): void
@@ -67,51 +70,50 @@ class ReservationsController
         }
 
         $selectedStatusId = isset($query['status_voiture_id']) ? (int) $query['status_voiture_id'] : 0;
-        $this->renderCreateForm($selectedTrajetId, '', $selectedStatusId);
+        $this->renderCreateForm($selectedTrajetId, ['status_voiture_id' => $selectedStatusId], []);
     }
 
     public function store(): void
     {
-        $data = $this->app->request()->data;
+        $data = $this->app->request()->data->getData();
+        $values = [
+            'customer_name' => trim($this->stringValue($data['customer_name'] ?? '')),
+            'customer_phone' => trim($this->stringValue($data['customer_phone'] ?? '')),
+            'customer_cin' => trim($this->stringValue($data['customer_cin'] ?? '')),
+            'product_id' => filter_var($data['product_id'] ?? null, FILTER_VALIDATE_INT) !== false
+                ? (int) $data['product_id']
+                : 0,
+            'status_voiture_id' => filter_var($data['status_voiture_id'] ?? null, FILTER_VALIDATE_INT) !== false
+                ? (int) $data['status_voiture_id']
+                : 0,
+            'quantity' => filter_var($data['quantity'] ?? null, FILTER_VALIDATE_INT) !== false
+                ? (int) $data['quantity']
+                : 0,
+            'seat_number' => trim($this->stringValue($data['seat_number'] ?? '')),
+            'notes' => trim($this->stringValue($data['notes'] ?? '')),
+        ];
+        $productId = $values['product_id'];
+        $statusVoitureId = $values['status_voiture_id'];
+        $quantity = $values['quantity'];
 
-        $customerName = '';
-        $customerPhone = '';
-        $customerCin = '';
-        $productId = 0;
-        $statusVoitureId = 0;
-        $quantity = 1;
-        $seatNumber = '';
-        $notes = '';
-
-        if (isset($data['customer_name'])) {
-            $customerName = trim((string) $data['customer_name']);
-        }
-        if (isset($data['customer_phone'])) {
-            $customerPhone = trim((string) $data['customer_phone']);
-        }
-        if (isset($data['customer_cin'])) {
-            $customerCin = trim((string) $data['customer_cin']);
-        }
-        if (isset($data['product_id'])) {
-            $productId = (int) $data['product_id'];
-        }
-        if (isset($data['status_voiture_id'])) {
-            $statusVoitureId = (int) $data['status_voiture_id'];
-        }
-        if (isset($data['quantity'])) {
-            $quantity = (int) $data['quantity'];
-        }
-        if (isset($data['seat_number'])) {
-            $seatNumber = trim((string) $data['seat_number']);
-        }
-        if (isset($data['notes'])) {
-            $notes = trim((string) $data['notes']);
-        }
-
-        if ($customerName === '' || $productId <= 0 || $statusVoitureId <= 0 || $quantity <= 0) {
-            $this->renderCreateForm($productId, 'Veuillez saisir le voyageur, le trajet, la catégorie de voiture et au moins 1 place.', $statusVoitureId);
+        if (!$this->csrf->isValid($data['_csrf_token'] ?? null)) {
+            $this->app->response()->status(403);
+            $this->renderCreateForm($productId, $values, ['global' => 'Le formulaire a expiré. Rechargez la page.']);
             return;
         }
+
+        $errors = $this->validateReservation($values);
+        if ($errors !== []) {
+            $this->app->response()->status(422);
+            $this->renderCreateForm($productId, $values, $errors);
+            return;
+        }
+
+        $customerName = $values['customer_name'];
+        $customerPhone = $values['customer_phone'];
+        $customerCin = $values['customer_cin'];
+        $seatNumber = $values['seat_number'];
+        $notes = $values['notes'];
 
         if ($customerPhone === '' || $customerCin === '') {
             $fallback = $this->findLoggedInCustomerInfo();
@@ -136,12 +138,18 @@ class ReservationsController
         $trajet = $stmtTrajet->fetch(PDO::FETCH_ASSOC);
 
         if (!$trajet) {
-            $this->renderCreateForm($productId, 'Trajet inactif ou tarif indisponible pour cette catégorie de voiture.', $statusVoitureId);
+            $this->app->response()->status(422);
+            $this->renderCreateForm($productId, $values, [
+                'status_voiture_id' => 'Le trajet est inactif ou le tarif choisi est indisponible.',
+            ]);
             return;
         }
 
         if ((int) $trajet['available_seats'] < $quantity) {
-            $this->renderCreateForm($productId, 'Pas assez de places disponibles pour ce trajet.', $statusVoitureId);
+            $this->app->response()->status(422);
+            $this->renderCreateForm($productId, $values, [
+                'quantity' => 'Le nombre de places dépasse les disponibilités de ce trajet.',
+            ]);
             return;
         }
 
@@ -204,14 +212,21 @@ class ReservationsController
             if ($this->db->inTransaction()) {
                 $this->db->rollBack();
             }
-            $this->renderCreateForm($productId, 'Erreur lors de la réservation.', $statusVoitureId);
+            $this->app->response()->status(500);
+            $this->renderCreateForm($productId, $values, [
+                'global' => 'Erreur lors de la réservation. Vos saisies ont été conservées.',
+            ]);
             return;
         }
 
         $this->app->redirect('/reservations');
     }
 
-    private function renderCreateForm(int $selectedTrajetId, string $error, int $selectedStatusId = 0): void
+    /**
+     * @param array<string, mixed> $values
+     * @param array<string, string> $errors
+     */
+    private function renderCreateForm(int $selectedTrajetId, array $values, array $errors): void
     {
         $trajetsStmt = $this->db->query(
             'SELECT p.id, p.name, p.departure_city, p.arrival_city, p.departure_at,
@@ -228,6 +243,16 @@ class ReservationsController
             throw new RuntimeException('Failed to retrieve available trips.');
         }
         $trajets = $trajetsStmt->fetchAll(PDO::FETCH_ASSOC);
+        $selectedTripIsAvailable = false;
+        foreach ($trajets as $trajet) {
+            if ((int) $trajet['id'] === $selectedTrajetId) {
+                $selectedTripIsAvailable = true;
+                break;
+            }
+        }
+        if ($selectedTrajetId > 0 && !$selectedTripIsAvailable) {
+            $errors['product_id'] = 'Veuillez choisir un trajet disponible.';
+        }
 
         foreach ($trajets as &$trajet) {
             $tariffStmt = $this->db->prepare(
@@ -245,15 +270,58 @@ class ReservationsController
         $customerInfo = $this->findLoggedInCustomerInfo();
         $seatSuggestions = $this->buildSeatSuggestions($selectedTrajetId, $trajets);
 
+        $values['product_id'] = $selectedTrajetId;
         $this->app->render('reservations/create', [
             'trajets' => $trajets,
             'selectedTrajetId' => $selectedTrajetId,
-            'selectedStatusId' => $selectedStatusId,
+            'selectedStatusId' => (int) ($values['status_voiture_id'] ?? 0),
+            'formValues' => $values,
+            'errors' => $errors,
             'defaultPhone' => $customerInfo['phone'],
             'defaultCin' => $customerInfo['cin_or_id'],
             'seatSuggestions' => $seatSuggestions,
-            'error' => $error,
+            'csrfToken' => $this->csrf->get(),
         ]);
+    }
+
+    /**
+     * @param array<string, mixed> $values
+     * @return array<string, string>
+     */
+    private function validateReservation(array $values): array
+    {
+        $errors = [];
+        if ($values['customer_name'] === '') {
+            $errors['customer_name'] = 'Le nom du voyageur est obligatoire.';
+        } elseif (strlen($values['customer_name']) > 150) {
+            $errors['customer_name'] = 'Le nom du voyageur ne peut pas dépasser 150 caractères.';
+        }
+        if ($values['product_id'] <= 0) {
+            $errors['product_id'] = 'Veuillez choisir un trajet.';
+        }
+        if ($values['status_voiture_id'] <= 0) {
+            $errors['status_voiture_id'] = 'Veuillez choisir une catégorie de voiture.';
+        }
+        if ($values['quantity'] < 1) {
+            $errors['quantity'] = 'Le nombre de places doit être un entier supérieur ou égal à 1.';
+        }
+        foreach ([
+            'customer_phone' => ['Téléphone', 32],
+            'customer_cin' => ['CIN / Identifiant', 64],
+            'seat_number' => ['Numéro de siège', 16],
+            'notes' => ['Remarques', 1000],
+        ] as $field => [$label, $maximum]) {
+            if (strlen($values[$field]) > $maximum) {
+                $errors[$field] = $label . ' ne peut pas dépasser ' . $maximum . ' caractères.';
+            }
+        }
+
+        return $errors;
+    }
+
+    private function stringValue(mixed $value): string
+    {
+        return is_scalar($value) ? (string) $value : '';
     }
 
     /**

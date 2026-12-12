@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Unit;
 
 use App\Controller\ReservationsController;
+use App\Utils\CsrfToken;
 use flight\database\SimplePdo;
 use flight\Engine;
 use flight\net\Request;
@@ -21,9 +22,11 @@ class ReservationsTariffTest extends TestCase
             'test_session_id' => bin2hex(random_bytes(16)),
         ]);
         $session->set('user', ['id' => 1, 'full_name' => 'Voyageur Test']);
+        $csrf = new CsrfToken($session);
 
         $request = new Request();
         $request->data = new Collection([
+            '_csrf_token' => $csrf->get(),
             'customer_name' => 'Voyageur Test',
             'customer_phone' => '0340000000',
             'customer_cin' => 'TEST-1',
@@ -122,7 +125,7 @@ class ReservationsTariffTest extends TestCase
             )"
         );
 
-        $controller = new ReservationsController($app, $db, $session);
+        $controller = new ReservationsController($app, $db, $session, $csrf);
         $controller->store();
 
         $lineStatement = $db->query('SELECT status_voiture_id, unit_price, line_total FROM order_lines');
@@ -137,5 +140,85 @@ class ReservationsTariffTest extends TestCase
         $seatsStatement = $db->query('SELECT available_seats FROM products WHERE id = 1');
         $this->assertNotFalse($seatsStatement);
         $this->assertSame(8, (int) $seatsStatement->fetchColumn());
+    }
+
+    public function testInvalidQuantityShowsFieldErrorAndKeepsReservationValues(): void
+    {
+        $session = new Session([
+            'test_mode' => true,
+            'test_session_id' => bin2hex(random_bytes(16)),
+        ]);
+        $csrf = new CsrfToken($session);
+        $request = new Request();
+        $request->data = new Collection([
+            '_csrf_token' => $csrf->get(),
+            'customer_name' => 'Voyageur Test',
+            'product_id' => '1',
+            'status_voiture_id' => '2',
+            'quantity' => '0',
+            'seat_number' => 'A1',
+            'notes' => 'Fenêtre',
+        ]);
+
+        $response = $this->getMockBuilder(\flight\net\Response::class)
+            ->disableOriginalConstructor()
+            ->onlyMethods(['status'])
+            ->getMock();
+        $response->expects($this->once())->method('status')->with(422);
+
+        $app = $this->getMockBuilder(Engine::class)
+            ->disableOriginalConstructor()
+            ->addMethods(['request', 'render', 'response'])
+            ->getMock();
+        $app->method('request')->willReturn($request);
+        $app->method('response')->willReturn($response);
+        $app->expects($this->once())
+            ->method('render')
+            ->with(
+                'reservations/create',
+                $this->callback(static function (array $data): bool {
+                    return $data['errors']['quantity'] === 'Le nombre de places doit être un entier supérieur ou égal à 1.'
+                        && $data['formValues']['customer_name'] === 'Voyageur Test'
+                        && $data['formValues']['seat_number'] === 'A1'
+                        && $data['formValues']['notes'] === 'Fenêtre';
+                })
+            );
+
+        $db = new SimplePdo('sqlite::memory:');
+        $db->exec(
+            "CREATE TABLE products (
+                id INTEGER PRIMARY KEY,
+                name TEXT NOT NULL,
+                departure_city TEXT NOT NULL,
+                arrival_city TEXT NOT NULL,
+                departure_at TEXT,
+                unit_price INTEGER NOT NULL,
+                available_seats INTEGER NOT NULL,
+                is_active INTEGER NOT NULL
+            );
+            CREATE TABLE tarifs_trajet (
+                product_id INTEGER NOT NULL,
+                status_voiture_id INTEGER NOT NULL,
+                prix INTEGER NOT NULL
+            );
+            CREATE TABLE status_voiture (
+                id INTEGER PRIMARY KEY,
+                nom TEXT NOT NULL,
+                prix INTEGER NOT NULL
+            );
+            CREATE TABLE orders (
+                id INTEGER PRIMARY KEY,
+                status TEXT NOT NULL,
+                deleted_at TEXT
+            );
+            CREATE TABLE order_lines (
+                product_id INTEGER NOT NULL,
+                seat_number TEXT,
+                order_id INTEGER NOT NULL
+            )"
+        );
+
+        $controller = new ReservationsController($app, $db, $session, $csrf);
+        $controller->store();
     }
 }
