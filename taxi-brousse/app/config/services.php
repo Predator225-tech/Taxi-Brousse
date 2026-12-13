@@ -17,6 +17,7 @@
 use App\Utils\Config;
 use App\Utils\CsrfToken;
 use App\Utils\DatabaseFactory;
+use App\Utils\Translator;
 use Dice\Dice;
 use flight\database\SimplePdo;
 use flight\debug\tracy\TracyExtensionLoader;
@@ -85,7 +86,34 @@ if (PHP_SAPI === 'cli') {
 $session = new Session($sessionOptions);
 $csrfToken = new CsrfToken($session);
 
-$app->view()->set('authUser', $session->get('user'));
+$authUser = $session->get('user');
+$app->view()->set('authUser', $authUser);
+
+// Préférences utilisateur (langue fr/en et notifications) chargées depuis SQLite
+$userLang = 'fr';
+$userNotifications = 1;
+if (is_array($authUser) && isset($authUser['id']) && $db instanceof SimplePdo) {
+    try {
+        $prefStmt = $db->prepare('SELECT language, notifications_enabled FROM user_preferences WHERE user_id = :uid');
+        $prefStmt->execute([':uid' => (int) $authUser['id']]);
+        $prefRow = $prefStmt->fetch(\PDO::FETCH_ASSOC);
+        if ($prefRow) {
+            if (isset($prefRow['language']) && in_array((string) $prefRow['language'], ['fr', 'en'], true)) {
+                $userLang = (string) $prefRow['language'];
+            }
+            if (isset($prefRow['notifications_enabled'])) {
+                $userNotifications = (int) $prefRow['notifications_enabled'];
+            }
+        }
+    } catch (\Throwable $e) {
+        // Fallback fr par défaut si la table n'existe pas encore
+    }
+}
+$app->view()->set('userLang', $userLang);
+$app->view()->set('userNotifications', $userNotifications);
+$app->view()->set('t', static function (string $key) use ($userLang): string {
+    return Translator::translate($userLang, $key);
+});
 
 // ---------------------------------------------------------------------------
 // Dice + Engine substitutions (required — see Flight DI docs)

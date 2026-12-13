@@ -181,6 +181,45 @@ class ProfileController
         $this->renderProfile($user, '', 'Mot de passe modifié avec succès.');
     }
 
+    public function updatePreferences(): void
+    {
+        $user = $this->findCurrentUser();
+        if (!$user) {
+            $this->app->redirect('/login');
+            return;
+        }
+
+        $data = $this->app->request()->data;
+        $token = isset($data['_csrf_token']) ? (string) $data['_csrf_token'] : null;
+        if (!$this->csrf->isValid($token)) {
+            $this->app->halt(403, 'Jeton CSRF invalide.');
+            return;
+        }
+
+        $language = isset($data['language']) ? trim((string) $data['language']) : 'fr';
+        if (!in_array($language, ['fr', 'en'], true)) {
+            $language = 'fr';
+        }
+        $notifications = isset($data['notifications_enabled']) && (string) $data['notifications_enabled'] === '1' ? 1 : 0;
+
+        $stmt = $this->db->prepare(
+            "INSERT INTO user_preferences (user_id, language, notifications_enabled, updated_at)
+             VALUES (:uid, :lang, :notif, datetime('now'))
+             ON CONFLICT(user_id) DO UPDATE SET
+                 language = excluded.language,
+                 notifications_enabled = excluded.notifications_enabled,
+                 updated_at = datetime('now')"
+        );
+        $stmt->execute([
+            ':uid' => (int) $user['id'],
+            ':lang' => $language,
+            ':notif' => $notifications,
+        ]);
+
+        $this->session->set('profile_flash', 'Préférences enregistrées (' . strtoupper($language) . ').');
+        $this->app->redirect('/profile');
+    }
+
     private function findCurrentUser(): ?array
     {
         $authUser = $this->session->get('user');
@@ -207,8 +246,17 @@ class ProfileController
             $this->session->delete('demo_verify_url');
         }
 
+        $stmtPref = $this->db->prepare('SELECT language, notifications_enabled FROM user_preferences WHERE user_id = :uid');
+        $stmtPref->execute([':uid' => (int) $user['id']]);
+        $prefRow = $stmtPref->fetch(PDO::FETCH_ASSOC);
+        $prefs = [
+            'language' => ($prefRow && isset($prefRow['language'])) ? (string) $prefRow['language'] : 'fr',
+            'notifications_enabled' => ($prefRow && isset($prefRow['notifications_enabled'])) ? (int) $prefRow['notifications_enabled'] : 1,
+        ];
+
         $this->app->render('profile/index', [
             'user' => $user,
+            'prefs' => $prefs,
             'csrfToken' => $this->csrf->get(),
             'error' => $error,
             'success' => $success,

@@ -82,6 +82,33 @@ include __DIR__ . '/../header.php';
                 <button type="submit">Mettre à jour le mot de passe</button>
             </form>
         </div>
+
+        <div class="form-section">
+            <p class="form-section-title">3. Préférences (langue et notifications)</p>
+            <form method="post" action="<?= $e($baseUrl) ?>profile/preferences">
+                <input type="hidden" name="_csrf_token" value="<?= $e($csrfToken) ?>">
+                <div class="field">
+                    <label for="language">Langue de l’interface</label>
+                    <select id="language" name="language">
+                        <option value="fr" <?= (isset($prefs['language']) && $prefs['language'] === 'fr') ? 'selected' : '' ?>>Français (FR)</option>
+                        <option value="en" <?= (isset($prefs['language']) && $prefs['language'] === 'en') ? 'selected' : '' ?>>English (EN)</option>
+                    </select>
+                </div>
+                <div class="checkbox-row">
+                    <label class="checkbox-label" for="notifications_enabled">
+                        <input
+                            id="notifications_enabled"
+                            type="checkbox"
+                            name="notifications_enabled"
+                            value="1"
+                            <?= (!isset($prefs['notifications_enabled']) || (int) $prefs['notifications_enabled'] === 1) ? 'checked' : '' ?>
+                        >
+                        <span>Activer les notifications (e-mails simulés et alertes)</span>
+                    </label>
+                </div>
+                <button type="submit">Enregistrer mes préférences</button>
+            </form>
+        </div>
     </section>
 </div>
 <?php include __DIR__ . '/../footer.php'; ?>
