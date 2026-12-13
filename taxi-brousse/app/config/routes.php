@@ -22,6 +22,7 @@ use App\Utils\DatabaseFactory;
 use flight\net\Router;
 use App\Controller\ProfileController;
 use App\Controller\AdminUsersController;
+use App\Controller\AuditController;
 use App\Controller\DashboardController;
 use App\Controller\DisponibilitesController;
 
@@ -48,6 +49,7 @@ $router->group('', function (Router $router) use ($config, $app) {
         $router->post('/forgot-password', [AuthController::class, 'forgotPassword']);
         $router->get('/reset-password', [AuthController::class, 'showResetPassword']);
         $router->post('/reset-password', [AuthController::class, 'resetPassword']);
+        $router->get('/verify-email', [AuthController::class, 'verifyEmail']);
 
         // Consultation publique des trajets et tarifs (Visiteur + tous les rôles)
         $router->get('/trajets', [TrajetsController::class, 'index']);
@@ -73,6 +75,7 @@ $router->group('', function (Router $router) use ($config, $app) {
             $router->get('/profile', [ProfileController::class, 'index']);
             $router->post('/profile', [ProfileController::class, 'updateInfo']);
             $router->post('/profile/password', [ProfileController::class, 'updatePassword']);
+            $router->post('/resend-verification', [AuthController::class, 'resendVerification']);
 
         }, [AuthMiddleware::class]);
 
@@ -124,6 +127,7 @@ $router->group('', function (Router $router) use ($config, $app) {
             $router->post('/utilisateurs', [AdminUsersController::class, 'store']);
             $router->post('/utilisateurs/@id:[0-9]+/role', [AdminUsersController::class, 'updateRole']);
             $router->post('/disponibilites/@id:[0-9]+/toggle', [DisponibilitesController::class, 'toggleAdmin']);
+            $router->get('/journal', [AuditController::class, 'index']);
             $router->post('/reservations/@id:[0-9]+/force-delete', [ReservationsController::class, 'forceDelete']);
         }, [AuthMiddleware::class, AdminMiddleware::class]);
 

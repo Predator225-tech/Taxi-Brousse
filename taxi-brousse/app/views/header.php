@@ -738,6 +738,7 @@ $isAdminNav = isset($authUser)
             <?php if ($isAdminNav): ?>
                 <a class="<?= strpos($currentPath, '/admin/voitures') === 0 ? 'active' : '' ?>" href="<?= $e($baseUrl) ?>admin/voitures">Administration</a>
                 <a class="<?= strpos($currentPath, '/admin/utilisateurs') === 0 ? 'active' : '' ?>" href="<?= $e($baseUrl) ?>admin/utilisateurs">Comptes</a>
+                <a class="<?= strpos($currentPath, '/admin/journal') === 0 ? 'active' : '' ?>" href="<?= $e($baseUrl) ?>admin/journal">Journal</a>
             <?php endif; ?>
             <a class="<?= strpos($currentPath, '/trajets') === 0 ? 'active' : '' ?>" href="<?= $e($baseUrl) ?>trajets">Trajets</a>
             <?php if (isset($authUser) && is_array($authUser)): ?>
