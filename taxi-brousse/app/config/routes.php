@@ -20,6 +20,7 @@ use App\Middleware\ManagerMiddleware;
 use App\Middleware\SecurityHeadersMiddleware;
 use App\Utils\DatabaseFactory;
 use flight\net\Router;
+use App\Controller\ProfileController;
 
 $router->group('', function (Router $router) use ($config, $app) {
     $router->get('/', [HomeController::class, 'index']);
@@ -60,6 +61,11 @@ $router->group('', function (Router $router) use ($config, $app) {
             $router->post('/reservations', [ReservationsController::class, 'store']);
             $router->get('/reservations/@id:[0-9]+', [ReservationsController::class, 'show']);
             $router->post('/reservations/@id:[0-9]+/lines', [ReservationsController::class, 'addLine']);
+
+            // Profil utilisateur
+            $router->get('/profile', [ProfileController::class, 'index']);
+            $router->post('/profile', [ProfileController::class, 'updateInfo']);
+            $router->post('/profile/password', [ProfileController::class, 'updatePassword']);
 
         }, [AuthMiddleware::class]);
 
