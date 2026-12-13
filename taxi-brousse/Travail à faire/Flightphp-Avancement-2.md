@@ -29,23 +29,30 @@
 - [x] Le `README` permet de lancer le projet
 
 **Points du niveau 1 encore fragiles à corriger avant de continuer :** …
-
+l'affichage du mot de passe quand on se connecte au login
+la case a cocher se souvenir du mot de passe.
+le mot de passe oublier.
+visuelle de choix de place reelle comme dans un plan de voiture pour l interaction utilisateur
+ajouter le droit de role de valider le creneau disponible  pour l administrateur et d'envoyer la remettre a disponible la voiture apres le voyage pour le gestionnaire.
+dans le cote admin:
+changer les roles des utilisateurs et assurer quel les logiques suivent la logique deja faite
+afficher la categorie des utilisateurs dans le tableau utilisateur dans l onglet clients et  changer son par utilisateurs
 ---
 
 ## Vue d'ensemble
 
 | # | Étape | Statut | Date de fin |
 |---|---|---|---|
-| 1 | Produits et catégories | Terminer | 11/12/2026 |
-| 2 | Commandes et lignes de commande | en cours | 11/12/2026 |
-| 3 | Tri, recherche et filtres | À faire | 11/12/2026 |
-| 4 | Formulaires complets | À faire | 11/12/2026 |
-| 5 | Suppression logique et suppression définitive | À faire | 11/12/2026 |
-| 6 | Tableau de bord | À faire | 11/12/2026 |
-| 7 | Profil et paramètres | À faire | 11/12/2026 |
-| 8 | Navigation et retours à l'utilisateur | À faire | 11/12/2026 |
-| 9 | Design finalisé | À faire | 11/12/2026 |
-| 10 | Jalon final et démonstration | À faire | 11/12/2026 |
+| 1 | Produits et catégories | Terminé | 11/12/2026 |
+| 2 | Commandes et lignes de commande | En cours | … |
+| 3 | Tri, recherche et filtres | En cours | … |
+| 4 | Formulaires complets | Terminé | 13/12/2026 |
+| 5 | Suppression logique et suppression définitive | En cours | … |
+| 6 | Tableau de bord | À faire | … |
+| 7 | Profil et paramètres | À faire | … |
+| 8 | Navigation et retours à l'utilisateur | En cours | … |
+| 9 | Design finalisé | En cours | … |
+| 10 | Jalon final et démonstration | À faire | … |
 
 ---
 
@@ -53,19 +60,11 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-<<<<<<< HEAD
-| Tables `Category` et `Product` ajoutées au schéma | [ ] | 11/12/2026  | ETU003994 |
-| Liste des produits avec leur catégorie | [ ] | 11/12/2026  | ETU003994 |
-| Détail d'un produit | [ ] | 11/12/2026  | ETU003994 |
-| Création et modification d'un produit (prix, stock, catégorie) | [ ] | 11/12/2026  | ETU003994 |
-| Droits : lecture pour l'utilisateur, écriture pour le gestionnaire | [ ] | 11/12/2026  | ETU003994 |
-=======
-| Tables `Category` et `Product` ajoutées au schéma | [X] | 11/10/26 | … |
-| Liste des produits avec leur catégorie | [ ] | … | … |
-| Détail d'un produit | [ ] | … | … |
-| Création et modification d'un produit (prix, stock, catégorie) | [ ] | … | … |
-| Droits : lecture pour l'utilisateur, écriture pour le gestionnaire | [ ] | … | … |
->>>>>>> 53b2e4c56bbb90122a7bccd1e0339a8df3f333cb
+| Tables `Category` et `Product` ajoutées au schéma | [x] | 11/12/2026 | ETU003994 |
+| Liste des produits avec leur catégorie | [x] | 11/12/2026 | ETU003994 |
+| Détail d'un produit | [x] | 11/12/2026 | ETU003994 |
+| Création et modification d'un produit (prix, stock, catégorie) | [x] | 11/12/2026 | ETU003994 |
+| Droits : lecture pour l'utilisateur, écriture pour le gestionnaire | [x] | 11/12/2026 | Les deux |
 
 **Choix de modélisation justifiés (clés étrangères, contraintes sur le prix et le stock) :**
 
@@ -77,18 +76,18 @@ Dans le contexte Taxi-Brousse, un `Product` correspond à un trajet programmé :
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Tables `Order` et `OrderLine` ajoutées au schéma | [ ] | 11/12/2026 | ETU003994 |
-| Création d'une commande avec plusieurs lignes | [ ] | 11/12/2026 | ETU003994 |
-| Prix unitaire copié dans la ligne (`unit_price`) | [ ] | 11/12/2026 | ETU003994 |
-| Total de la commande recalculé à chaque modification des lignes | [ ] | 11/12/2026 | ETU003994 |
-| Statuts (draft, validated, delivered, cancelled) et changements de statut | [ ] | 11/12/2026 | ETU003994 |
-| Liste et détail d'une commande avec le client et les lignes | [ ] | 11/12/2026 | ETU003994 |
-| Un utilisateur ne modifie que ses propres commandes | [ ] | 11/12/2026 | ETU003994 |
-| Annulation d'une commande par le gestionnaire | [ ] | 11/12/2026 | ETU003994 |
+| Tables `Order` et `OrderLine` ajoutées au schéma | [x] | 11/12/2026 | ETU003994 |
+| Création d'une commande avec plusieurs lignes | [ ] | … | … |
+| Prix unitaire copié dans la ligne (`unit_price`) | [x] | 11/12/2026 | Les deux |
+| Total de la commande recalculé à chaque modification des lignes | [ ] | … | … |
+| Statuts (draft, validated, delivered, cancelled) et changements de statut | [ ] | … | … |
+| Liste et détail d'une commande avec le client et les lignes | [ ] | … | … |
+| Un utilisateur ne modifie que ses propres commandes | [ ] | … | … |
+| Annulation d'une commande par le gestionnaire | [ ] | … | … |
 
 **Explication en 3 lignes : comment le total d'une commande est calculé et pourquoi le prix unitaire est copié :**
 
-…
+Le montant de chaque ligne (`line_total`) est calculé côté serveur en multipliant `unit_price` par `quantity`, puis le `total_amount` de la commande (`orders`) correspond à la somme de ses lignes (`order_lines`). Copier le prix unitaire (`unit_price`) au moment de la réservation permet de figer l'historique comptable : si le tarif du trajet ou de la catégorie de voiture change plus tard, les anciennes réservations gardent le prix réellement payé.
 
 **Test réalisé pour vérifier la règle des droits (exemple : un utilisateur ouvre la commande d'un autre) et résultat :**
 
@@ -100,11 +99,11 @@ Dans le contexte Taxi-Brousse, un `Product` correspond à un trajet programmé :
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Tri par colonne sur l'ensemble des données (côté serveur) | [ ] | 11/12/2026 | ETU004140 |
-| Recherche textuelle avec délai de déclenchement | [ ] | 11/12/2026 | ETU004140 |
-| Filtres (statut, date, catégorie) | [ ] | 11/12/2026 | ETU004140 |
-| Paramètres de tri, de recherche et de filtre conservés dans l'adresse | [ ] | 11/12/2026 | ETU004140 |
-| Message clair quand aucun résultat ne correspond | [ ] | 11/12/2026 | ETU004140 |
+| Tri par colonne sur l'ensemble des données (côté serveur) | [ ] | … | ETU004140 |
+| Recherche textuelle avec délai de déclenchement | [ ] | … | ETU004140 |
+| Filtres (statut, date, catégorie) | [ ] | … | ETU004140 |
+| Paramètres de tri, de recherche et de filtre conservés dans l'adresse | [x] | 11/12/2026 | Les deux |
+| Message clair quand aucun résultat ne correspond | [x] | 11/12/2026 | Les deux |
 
 **Explication en 3 lignes : chemin d'un filtre depuis la page jusqu'à la requête SQL :**
 
@@ -132,7 +131,7 @@ Les formulaires d'authentification et de réservation sont également protégés
 
 - [ ] Champ `deleted_at` présent sur les entités concernées
 - [ ] La suppression normale remplit `deleted_at` au lieu d'effacer la ligne
-- [ ] Les listes et les recherches ignorent les lignes supprimées
+- [x] Les listes et les recherches ignorent les lignes supprimées
 - [ ] Suppression définitive réservée à l'administrateur
 - [ ] Règle appliquée aux données liées (blocage, cascade ou autre) documentée
 
@@ -178,9 +177,9 @@ Les formulaires d'authentification et de réservation sont également protégés
 
 - [ ] Fil d'Ariane sur les écrans de détail et de formulaire
 - [ ] Retour arrière et rafraîchissement sans perte de contexte
-- [ ] Message de succès et d'erreur après chaque action
+- [x] Message de succès et d'erreur après chaque action
 - [ ] Indicateur de chargement ou retour visuel après une action
-- [ ] État « liste vide » avec consigne
+- [x] État « liste vide » avec consigne
 - [ ] Aucune trace technique affichée à l'utilisateur
 - [ ] Messages accompagnés d'un texte ou d'une icône, pas seulement de la couleur
 
@@ -191,9 +190,9 @@ Les formulaires d'authentification et de réservation sont également protégés
 ## Étape 9 : Design finalisé
 
 - [ ] Charte d'une page (logo, couleur principale, couleur d'accent, ton des messages)
-- [ ] Composants cohérents (trois niveaux de boutons au maximum, champs et tableaux homogènes)
+- [x] Composants cohérents (trois niveaux de boutons au maximum, champs et tableaux homogènes)
 - [ ] Contraste du texte vérifié avec un outil (valeur mesurée : …)
-- [ ] Affichage correct sur téléphone
+- [x] Affichage correct sur téléphone
 - [ ] Parcours « prendre une commande » testé auprès d'au moins une personne extérieure au binôme
 
 **Remarques de la personne qui a testé et corrections apportées :**
