@@ -656,7 +656,7 @@ $isAdminNav = isset($authUser)
             <a class="<?= strpos($currentPath, '/trajets') === 0 ? 'active' : '' ?>" href="<?= $e($baseUrl) ?>trajets">Trajets</a>
             <?php if (isset($authUser) && is_array($authUser)): ?>
                 <a class="<?= strpos($currentPath, '/reservations') === 0 ? 'active' : '' ?>" href="<?= $e($baseUrl) ?>reservations">Réservations</a>
-                <span class="nav-user"><?= $e($authUser['full_name']) ?> · <?= $e($authUser['role']) ?></span>
+                <a class="nav-user <?= strpos($currentPath, '/profile') === 0 ? 'active' : '' ?>" href="<?= $e($baseUrl) ?>profile"><?= $e($authUser['full_name']) ?> · <?= $e($authUser['role']) ?></a>
                 <a href="<?= $e($baseUrl) ?>logout">Se déconnecter</a>
             <?php else: ?>
                 <a class="<?= $currentPath === '/login' ? 'active' : '' ?>" href="<?= $e($baseUrl) ?>login">Se connecter</a>
