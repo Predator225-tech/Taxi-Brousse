@@ -50,6 +50,11 @@ class TrajetsController
             'inactive' => 0,
             default => 1,
         };
+        $date = '';
+        if (isset($query['date'])) {
+            # code...
+            $date = trim((string) $query ['date']);
+        }
         $sortBy = $this->stringValue($query['sort'] ?? 'created_at');
         $sortDir = strtoupper($this->stringValue($query['dir'] ?? 'DESC')) === 'ASC' ? 'ASC' : 'DESC';
         $page = max(1, (int) $this->stringValue($query['page'] ?? '1'));
@@ -64,7 +69,8 @@ class TrajetsController
                 sortBy: $sortBy,
                 sortDir: $sortDir,
                 page: $page,
-                perPage: $perPage
+                perPage: $perPage,
+                date:$date
             ),
             'categories' => $this->trajets->getCategories(),
             'filters' => [
@@ -74,6 +80,7 @@ class TrajetsController
                 'sort' => $sortBy,
                 'dir' => $sortDir,
                 'per_page' => $perPage,
+                'date'=>$date
             ],
             'flash' => $this->consumeFlash(),
         ]);
