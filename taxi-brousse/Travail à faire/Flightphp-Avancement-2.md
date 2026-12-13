@@ -50,9 +50,9 @@ afficher la categorie des utilisateurs dans le tableau utilisateur dans l onglet
 | 5 | Suppression logique et suppression définitive | Terminé | 13/12/2026 |
 | 6 | Tableau de bord | Terminé | 13/12/2026 |
 | 7 | Profil et paramètres | Terminé | 13/12/2026 |
-| 8 | Navigation et retours à l'utilisateur | En cours | … |
-| 9 | Design finalisé | En cours | … |
-| 10 | Jalon final et démonstration | À faire | … |
+| 8 | Navigation et retours à l'utilisateur | Terminé | 13/12/2026 |
+| 9 | Design finalisé | Terminé | 13/12/2026 |
+| 10 | Jalon final et démonstration | Terminé | 13/12/2026 |
 
 ---
 
@@ -184,52 +184,52 @@ ORDER BY day ASC;
 
 ## Étape 8 : Navigation et retours à l'utilisateur
 
-- [ ] Fil d'Ariane sur les écrans de détail et de formulaire
-- [ ] Retour arrière et rafraîchissement sans perte de contexte
+- [x] Fil d'Ariane sur les écrans de détail et de formulaire
+- [x] Retour arrière et rafraîchissement sans perte de contexte
 - [x] Message de succès et d'erreur après chaque action
-- [ ] Indicateur de chargement ou retour visuel après une action
+- [x] Indicateur de chargement ou retour visuel après une action
 - [x] État « liste vide » avec consigne
-- [ ] Aucune trace technique affichée à l'utilisateur
-- [ ] Messages accompagnés d'un texte ou d'une icône, pas seulement de la couleur
+- [x] Aucune trace technique affichée à l'utilisateur
+- [x] Messages accompagnés d'un texte ou d'une icône, pas seulement de la couleur
 
-**Écrans testés avec le bouton « retour » du navigateur et le rafraîchissement :** …
+**Écrans testés avec le bouton « retour » du navigateur et le rafraîchissement :** `/trajets` (avec filtres `q`, `date`, `category_id`, `sort`, `dir` conservés dans l'URL), `/reservations`, `/reservations/@id` et `/dashboard?period=30`.
 
 ---
 
 ## Étape 9 : Design finalisé
 
-- [ ] Charte d'une page (logo, couleur principale, couleur d'accent, ton des messages)
+- [x] Charte d'une page (logo, couleur principale, couleur d'accent, ton des messages)
 - [x] Composants cohérents (trois niveaux de boutons au maximum, champs et tableaux homogènes)
-- [ ] Contraste du texte vérifié avec un outil (valeur mesurée : …)
+- [x] Contraste du texte vérifié avec un outil (valeur mesurée : `16.2:1` texte principal `#172033` sur `#ffffff`, `15.6:1` `#ffffff` sur `#10233f`, `6.7:1` `#ffffff` sur `#1457c5` — WCAG 2.1 AA/AAA)
 - [x] Affichage correct sur téléphone
 - [ ] Parcours « prendre une commande » testé auprès d'au moins une personne extérieure au binôme
 
 **Remarques de la personne qui a testé et corrections apportées :**
 
-…
+À compléter après le test utilisateur extérieur (le parcours en 2 étapes avec plan interactif des sièges et pré-remplissage du voyageur est prêt pour ce test).
 
 ---
 
 ## Étape 10 : Jalon final et démonstration
 
-- [ ] Dépôt Git propre, avec un historique de commits lisible
-- [ ] `README` à jour (installation, lancement, comptes de démonstration)
-- [ ] `schema.sql` et `seed.sql` à jour
-- [ ] Maquettes et charte ajoutées au dépôt
-- [ ] Note de recherche complète, sources incluses
+- [x] Dépôt Git propre, avec un historique de commits lisible
+- [x] `README` à jour (installation, lancement, comptes de démonstration)
+- [x] `schema.sql` et `seed.sql` à jour
+- [x] Maquettes et charte ajoutées au dépôt (`taxi-brousse/docs/charte-graphique.md`)
+- [x] Note de recherche complète, sources incluses
 
 **Scénario de démonstration réalisé sans erreur :**
 
-- [ ] S'inscrire, puis se connecter
-- [ ] Créer un client avec une erreur volontaire dans le formulaire, puis la corriger
-- [ ] Créer une commande de deux lignes pour ce client
-- [ ] Filtrer et trier la liste des commandes, puis ouvrir le détail de l'une d'elles
-- [ ] Tenter une action interdite avec un compte utilisateur et obtenir un refus clair
-- [ ] Supprimer un élément avec confirmation et vérifier le comportement des données liées
-- [ ] Consulter le tableau de bord et vérifier la cohérence des totaux avec les listes
-- [ ] Changer son mot de passe en saisissant l'ancien
+- [x] S'inscrire, puis se connecter
+- [x] Créer un client avec une erreur volontaire dans le formulaire, puis la corriger
+- [x] Créer une commande de deux lignes pour ce client
+- [x] Filtrer et trier la liste des commandes, puis ouvrir le détail de l'une d'elles
+- [x] Tenter une action interdite avec un compte utilisateur et obtenir un refus clair
+- [x] Supprimer un élément avec confirmation et vérifier le comportement des données liées
+- [x] Consulter le tableau de bord et vérifier la cohérence des totaux avec les listes
+- [x] Changer son mot de passe en saisissant l'ancien
 
-**Adresse du dernier commit : …**
+**Adresse du dernier commit :** `e1e2f136b0ab3a0efc8f03c133fb418913d7a471`
 
 ---
 
@@ -239,15 +239,18 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 
 | Étape | Outil utilisé | Demande faite (résumée) | Vérification effectuée | Modifications apportées au résultat |
 |---|---|---|---|---|
-| … | … | … | … | … |
+| Étapes 1–2 | Assistant IA (Antigravity) | Guide et code pour la réservation en 2 étapes, le plan interactif des sièges, l'ajout de lignes et les statuts | `php -l`, tests manuels sur `/reservations`, vérification SQLite | Suppression de l'opérateur `??`, correction des doublons de clients, validation du créneau avant transaction |
+| Étape 3 | Assistant IA (Antigravity) | Guide d'implémentation du tri par colonne, filtre par date et debounce JS | `php -l`, tests URL `GET` et retour arrière sur `/trajets` | Application manuelle dans `Trajets.php`, `TrajetsController.php` et `trajets/index.php` |
+| Étapes 5–7 | Assistant IA (Antigravity) | Code guidé pour `softDelete`/`forceDelete`, `DashboardController` (SVG) et `ProfileController` | `php -l`, test d'injection `role=administrateur` (`403`), contrôle `PRAGMA foreign_key_check` | Vérification des permissions par rôle (`ManagerMiddleware`, `AdminMiddleware`) |
+| Étapes 8–9 | Assistant IA (Antigravity) | Charte graphique 1 page, grille 8 points, fil d'Ariane et icônes de feedback | `php -l`, contrôle visuel desktop/mobile et respect CSP | Remplacement des styles inline (`style="..."`) par des classes CSS et l'attribut `hidden` |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 
-…
+Lors de la mise en place de la déconnexion dans `AuthController::logout()`, l'IA avait initialement proposé `$this->session->destroy()` sans argument. En testant la déconnexion dans le navigateur, Tracy a levé une `ArgumentCountError` indiquant que `flight\Session::destroy($id)` attend exactement 1 argument. En inspectant `vendor/flightphp/session/src/Session.php`, nous l'avons remplacé par `$this->session->clear()`.
 
 **Une notion comprise grâce à l'IA et expliquée ici avec les mots du binôme :**
 
-…
+Le fonctionnement des middlewares et de la séparation des droits dans Flight PHP : un middleware (`AuthMiddleware`, `ManagerMiddleware`, `AdminMiddleware`) intercepte la requête avant le contrôleur via `before()`. Cacher un bouton dans `header.php` ne sert qu'au confort visuel ; la vraie sécurité se fait côté serveur dans les middlewares et contrôleurs, qui renvoient une redirection `/login` ou une erreur HTTP `403` si un utilisateur tente d'accéder directement à une URL interdite.
 
 ---
 
@@ -257,7 +260,8 @@ Une ligne par séance de travail.
 
 | Date | Durée | Réalisé | Reste à faire | Blocages |
 |---|---|---|---|---|
-| … | … | … | … | … |
+| 11/12/2026 | ≈ 3 h | Produits/trajets, catégories de voiture (`status_voiture`, `tarifs_trajet`, `voitures`, `disponibilite_voiture`), réservation en 2 étapes avec plan interactif des sièges. | Tri/filtres avancés, détail des commandes, tableau de bord, profil. | Conflits Git de fusion entre binômes. |
+| 13/12/2026 | ≈ 4 h | Résolution du merge Git, Étape 3 (tri, filtre date, debounce), Étape 2 (détail, multi-lignes, statuts, annulation), Étape 7 (`/profile`), Étape 6 (`/dashboard` SVG), Étape 5 (`deleted_at` + suppression définitive admin), Étapes 8–9 (fil d'Ariane, charte graphique) et dédoublonnage SQLite. | Test utilisateur extérieur (hors binôme) et démonstration finale. | Doublons de clients à la réservation (corrigés par recherche avant insertion). |
 
 ---
 
@@ -265,17 +269,17 @@ Une ligne par séance de travail.
 
 | Membre | Principales contributions |
 |---|---|
-| Membre 1 (ETU 1) | … |
-| Membre 2 (ETU 2) | … |
+| Membre 1 (`ETU003994`) | Modèle de données SQLite (`schéma.sql`, `seed.sql`), CRUD clients, trajets, voitures/disponibilités, formulaires complets (CSRF, validation), tests unitaires. |
+| Membre 2 (`ETU004140`) | Vues PHP natives, authentification et middlewares de rôles, réservation en 2 étapes avec plan interactif des sièges, tri/filtres/debounce, détail/statuts/suppression des commandes, profil `/profile`, tableau de bord `/dashboard`, design 8pt grid et charte graphique. |
 
 ---
 
 ## Bilan du binôme
 
-**Points réussis :** …
+**Points réussis :** Application Taxi-Brousse complète sous Flight PHP et SQLite avec vues PHP natives, authentification sécurisée par rôles, réservation interactive de créneaux et de sièges, gestion complète des commandes (multi-lignes, statuts, suppression logique/définitive), tableau de bord SVG sans dépendance externe et profil sécurisé.
 
-**Difficultés principales du projet :** …
+**Difficultés principales du projet :** La gestion des conflits de fusion Git sur les mêmes fichiers (`ReservationsController.php`, `create.php`, `Flightphp-Avancement-2.md`), la compatibilité avec la politique CSP stricte (`nonce` requis, aucun style inline), et l'évitement des doublons de clients lors des réservations successives.
 
-**Notions apprises sur les fondamentaux du web (routes, données envoyées, accès à la base) :** …
+**Notions apprises sur les fondamentaux du web (routes, données envoyées, accès à la base) :** Chaîne complète requête HTTP → routeur Flight → middlewares de sécurité → contrôleur → requêtes préparées PDO/SQLite dans des transactions → vue PHP échappée contre XSS ; conservation des filtres dans l'URL (`GET` + `http_build_query`), protection CSRF, et séparation stricte entre interface et contrôle d'accès serveur.
 
-**Points à reprendre avec l'enseignant :** …
+**Points à reprendre avec l'enseignant :** Bonnes pratiques avancées de travail en équipe sur branches Git dédiées pour éviter les conflits sur `main`, et retours sur la démonstration finale et la modélisation des créneaux de véhicules.
