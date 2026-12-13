@@ -47,7 +47,7 @@ afficher la categorie des utilisateurs dans le tableau utilisateur dans l onglet
 | 2 | Commandes et lignes de commande | Terminé | 13/12/2026 |
 | 3 | Tri, recherche et filtres | Terminé | 13/12/2026 |
 | 4 | Formulaires complets | Terminé | 13/12/2026 |
-| 5 | Suppression logique et suppression définitive | En cours | … |
+| 5 | Suppression logique et suppression définitive | Terminé | 13/12/2026 |
 | 6 | Tableau de bord | Terminé | 13/12/2026 |
 | 7 | Profil et paramètres | Terminé | 13/12/2026 |
 | 8 | Navigation et retours à l'utilisateur | En cours | … |
@@ -129,15 +129,16 @@ Les formulaires d'authentification et de réservation sont également protégés
 
 ## Étape 5 : Suppression logique et suppression définitive
 
-- [ ] Champ `deleted_at` présent sur les entités concernées
-- [ ] La suppression normale remplit `deleted_at` au lieu d'effacer la ligne
+- [x] Champ `deleted_at` présent sur les entités concernées
+- [x] La suppression normale remplit `deleted_at` au lieu d'effacer la ligne
 - [x] Les listes et les recherches ignorent les lignes supprimées
-- [ ] Suppression définitive réservée à l'administrateur
-- [ ] Règle appliquée aux données liées (blocage, cascade ou autre) documentée
+- [x] Suppression définitive réservée à l'administrateur
+- [x] Règle appliquée aux données liées (blocage, cascade ou autre) documentée
 
 **Règle choisie pour les données liées et justification :**
 
-…
+- **Clients (`customers`) et Trajets (`products`) → blocage (`ON DELETE RESTRICT`) + suppression logique (`is_deleted` / `is_active`) :** on ne supprime jamais physiquement un client ou un trajet lié à une réservation afin de préserver l'historique comptable des commandes.
+- **Réservations (`orders`) → suppression logique (`deleted_at`) pour le gestionnaire et cascade (`ON DELETE CASCADE`) sur `order_lines` lors d'une suppression définitive réservée à l'administrateur (`POST /admin/reservations/@id/force-delete`) :** une ligne de réservation n'a pas de sens sans sa commande parente, et les places (`available_seats`) sont automatiquement restituées dans la transaction.
 
 ---
 
