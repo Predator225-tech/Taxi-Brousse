@@ -92,6 +92,7 @@ CREATE TABLE IF NOT EXISTS orders (
     order_date TEXT NOT NULL DEFAULT (datetime('now')),
     total_amount INTEGER NOT NULL DEFAULT 0 CHECK (total_amount >= 0),
     notes TEXT,
+    idempotency_key TEXT UNIQUE,
     deleted_at TEXT,
     FOREIGN KEY (customer_id) REFERENCES customers(id) ON DELETE RESTRICT,
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE RESTRICT
@@ -157,6 +158,15 @@ CREATE TABLE IF NOT EXISTS order_status_history (
     created_at TEXT NOT NULL DEFAULT (datetime('now')),
     FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE CASCADE,
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL
+);
+
+-- 11. Préférences utilisateur (langue et notifications)
+CREATE TABLE IF NOT EXISTS user_preferences (
+    user_id INTEGER PRIMARY KEY,
+    language TEXT NOT NULL DEFAULT 'fr' CHECK (language IN ('fr', 'en')),
+    notifications_enabled INTEGER NOT NULL DEFAULT 1 CHECK (notifications_enabled IN (0, 1)),
+    updated_at TEXT NOT NULL DEFAULT (datetime('now')),
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 );
 
 CREATE INDEX IF NOT EXISTS idx_products_category_id ON products(category_id);
