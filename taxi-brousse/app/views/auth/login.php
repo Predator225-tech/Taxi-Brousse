@@ -26,6 +26,13 @@ include __DIR__ . '/../header.php';
                 <input id="password" type="password" name="password" autocomplete="current-password" required>
                 <?php if (isset($errors['password'])): ?><small><?= $e($errors['password']) ?></small><?php endif; ?>
             </div>
+            <div class="checkbox-row">
+                <label class="checkbox-label" for="remember_me">
+                    <input id="remember_me" type="checkbox" name="remember_me" value="1" <?= !empty($rememberMe) ? 'checked' : '' ?>>
+                    <span>Se souvenir de moi</span>
+                </label>
+                <a href="<?= $e($baseUrl) ?>forgot-password">Mot de passe oublié ?</a>
+            </div>
             <div class="actions">
                 <button type="submit">Se connecter</button>
                 <a class="button secondary" href="<?= $e($baseUrl) ?>register">Créer un compte</a>
