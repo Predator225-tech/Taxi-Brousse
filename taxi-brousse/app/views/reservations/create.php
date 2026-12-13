@@ -6,7 +6,6 @@
 /** @var int $selectedTrajetId */
 /** @var int $selectedStatusId */
 $pageTitle = 'Réserver un trajet — Taxi-Brousse';
-include __DIR__ . '/../header.php';
 
 $selectedTrajet = null;
 if (isset($selectedTrajetId) && (int) $selectedTrajetId > 0) {
@@ -18,31 +17,43 @@ if (isset($selectedTrajetId) && (int) $selectedTrajetId > 0) {
     }
 }
 
-$prefilledName = '';
-if (isset($authUser) && is_array($authUser) && isset($authUser['full_name'])) {
-    $prefilledName = (string) $authUser['full_name'];
-}
-
 $initialBannerClass = 'tariff-bg-default';
 $initialTariffLabel = '';
+$pageBackdropClass = 'backdrop-fleet-standard';
 if ($selectedTrajet !== null && !empty($selectedTrajet['tarifs'])) {
     foreach ($selectedTrajet['tarifs'] as $tarifItem) {
         if ((int) $selectedStatusId === (int) $tarifItem['status_voiture_id']) {
             $slug = strtolower((string) $tarifItem['status_voiture_nom']);
             if (in_array($slug, ['standard', 'classe', 'premium'], true)) {
                 $initialBannerClass = 'tariff-bg-' . $slug;
+                $pageBackdropClass = 'backdrop-fleet-' . $slug;
             }
             $initialTariffLabel = (string) $tarifItem['status_voiture_nom'];
             break;
         }
     }
 }
+
+include __DIR__ . '/../header.php';
+
+$prefilledName = '';
+if (isset($authUser) && is_array($authUser) && isset($authUser['full_name'])) {
+    $prefilledName = (string) $authUser['full_name'];
+}
+
 $cityBgMap = [
     'antsirabe' => 'city-bg-antsirabe',
     'toamasina' => 'city-bg-toamasina',
     'mahajanga' => 'city-bg-mahajanga',
     'fianarantsoa' => 'city-bg-fianarantsoa',
     'antananarivo' => 'city-bg-antananarivo',
+];
+$cityBackdropMap = [
+    'antsirabe' => 'backdrop-city-antsirabe',
+    'toamasina' => 'backdrop-city-toamasina',
+    'mahajanga' => 'backdrop-city-mahajanga',
+    'fianarantsoa' => 'backdrop-city-fianarantsoa',
+    'antananarivo' => 'backdrop-city-antananarivo',
 ];
 ?>
 <div class="form-shell">
@@ -83,11 +94,13 @@ $cityBgMap = [
                         <?php
                         $cityKey = isset($trajet['arrival_city']) ? strtolower(trim((string) $trajet['arrival_city'])) : '';
                         $tripCityClass = isset($cityBgMap[$cityKey]) ? $cityBgMap[$cityKey] : 'city-bg-default';
+                        $tripBackdropClass = isset($cityBackdropMap[$cityKey]) ? $cityBackdropMap[$cityKey] : 'backdrop-fleet-standard';
                         ?>
                         <a
                             class="trip-picker-card"
                             href="<?= $e($baseUrl) ?>reservations/create?trajet_id=<?= (int) $trajet['id'] ?>"
                             data-trip-search="<?= $e(strtolower($trajet['name'] . ' ' . $trajet['departure_city'] . ' ' . $trajet['arrival_city'])) ?>"
+                            data-backdrop-class="<?= $e($tripBackdropClass) ?>"
                         >
                             <div class="trip-card-head <?= $e($tripCityClass) ?>">
                                 <span class="trip-picker-route">
@@ -219,10 +232,29 @@ $cityBgMap = [
 
 <script nonce="<?= $e($cspNonce) ?>">
 (function () {
-    // 1. Filtrage instantané des cartes de trajets
+    var pageBackdrop = document.getElementById('page-backdrop');
+    var allBackdropClasses = [
+        'backdrop-city-antsirabe',
+        'backdrop-city-toamasina',
+        'backdrop-city-mahajanga',
+        'backdrop-city-fianarantsoa',
+        'backdrop-city-antananarivo',
+        'backdrop-fleet-standard',
+        'backdrop-fleet-classe',
+        'backdrop-fleet-premium'
+    ];
+    function setPageBackdrop(cls) {
+        if (!pageBackdrop || !cls) {
+            return;
+        }
+        allBackdropClasses.forEach(function (c) { pageBackdrop.classList.remove(c); });
+        pageBackdrop.classList.add(cls);
+    }
+
+    // 1. Filtrage instantané des cartes de trajets + aperçu immersif au survol
     var searchInput = document.getElementById('trip-picker-search');
+    var tripCards = document.querySelectorAll('.trip-picker-card');
     if (searchInput) {
-        var tripCards = document.querySelectorAll('.trip-picker-card');
         searchInput.addEventListener('input', function () {
             var q = searchInput.value.trim().toLowerCase();
             tripCards.forEach(function (card) {
@@ -231,6 +263,14 @@ $cityBgMap = [
             });
         });
     }
+    tripCards.forEach(function (card) {
+        card.addEventListener('mouseenter', function () {
+            setPageBackdrop(card.getAttribute('data-backdrop-class'));
+        });
+        card.addEventListener('focus', function () {
+            setPageBackdrop(card.getAttribute('data-backdrop-class'));
+        });
+    });
 
     // 2. Changement dynamique de l'arrière-plan selon la catégorie de tarif choisie
     var banner = document.getElementById('tariff-hero-banner');
@@ -245,8 +285,10 @@ $cityBgMap = [
             banner.classList.remove('tariff-bg-default', 'tariff-bg-standard', 'tariff-bg-classe', 'tariff-bg-premium');
             if (slug === 'standard' || slug === 'classe' || slug === 'premium') {
                 banner.classList.add('tariff-bg-' + slug);
+                setPageBackdrop('backdrop-fleet-' + slug);
             } else {
                 banner.classList.add('tariff-bg-default');
+                setPageBackdrop('backdrop-fleet-standard');
             }
             if (badge && name !== '') {
                 badge.textContent = ' · Catégorie ' + name;

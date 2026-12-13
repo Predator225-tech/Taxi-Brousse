@@ -7,6 +7,13 @@
 /** @var array<int, string> $takenSeats */
 /** @var array<string, mixed> $booking */
 $pageTitle = 'Choisir créneau et places — Taxi-Brousse';
+$tariffSlug = strtolower((string) $trajet['status_voiture_nom']);
+$bannerClass = in_array($tariffSlug, ['standard', 'classe', 'premium'], true)
+    ? 'tariff-bg-' . $tariffSlug
+    : 'tariff-bg-default';
+$pageBackdropClass = in_array($tariffSlug, ['standard', 'classe', 'premium'], true)
+    ? 'backdrop-fleet-' . $tariffSlug
+    : 'backdrop-fleet-standard';
 include __DIR__ . '/../header.php';
 
 $quantity = (int) $booking['quantity'];
@@ -14,10 +21,6 @@ $unitPrice = (int) $trajet['unit_price'];
 $totalAmount = $unitPrice * $quantity;
 $defaultSlotId = !empty($creneaux) ? (int) $creneaux[0]['id'] : 0;
 $defaultCapacity = !empty($creneaux) ? (int) $creneaux[0]['places'] : 16;
-$tariffSlug = strtolower((string) $trajet['status_voiture_nom']);
-$bannerClass = in_array($tariffSlug, ['standard', 'classe', 'premium'], true)
-    ? 'tariff-bg-' . $tariffSlug
-    : 'tariff-bg-default';
 ?>
 <div class="form-shell">
     <section class="photo-banner immersive-head <?= $e($bannerClass) ?>">
