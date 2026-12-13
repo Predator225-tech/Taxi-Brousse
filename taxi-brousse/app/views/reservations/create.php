@@ -1,6 +1,7 @@
 <?php
 /** @var \Closure(mixed): string $e */
 /** @var string $baseUrl */
+/** @var string $cspNonce */
 /** @var array<int, array<string, mixed>> $trajets */
 /** @var int $selectedTrajetId */
 /** @var int $selectedStatusId */
@@ -21,78 +22,127 @@ $prefilledName = '';
 if (isset($authUser) && is_array($authUser) && isset($authUser['full_name'])) {
     $prefilledName = (string) $authUser['full_name'];
 }
+
+$initialBannerClass = 'tariff-bg-default';
+$initialTariffLabel = '';
+if ($selectedTrajet !== null && !empty($selectedTrajet['tarifs'])) {
+    foreach ($selectedTrajet['tarifs'] as $tarifItem) {
+        if ((int) $selectedStatusId === (int) $tarifItem['status_voiture_id']) {
+            $slug = strtolower((string) $tarifItem['status_voiture_nom']);
+            if (in_array($slug, ['standard', 'classe', 'premium'], true)) {
+                $initialBannerClass = 'tariff-bg-' . $slug;
+            }
+            $initialTariffLabel = (string) $tarifItem['status_voiture_nom'];
+            break;
+        }
+    }
+}
 ?>
 <div class="form-shell">
-    <section class="card">
+    <section id="tariff-hero-banner" class="photo-banner <?= $e($initialBannerClass) ?>">
         <nav class="breadcrumb" aria-label="Fil d'Ariane">
             <a href="<?= $e($baseUrl) ?>">Accueil</a> ›
             <a href="<?= $e($baseUrl) ?>trajets">Trajets</a> ›
             <span>Nouvelle réservation</span>
         </nav>
         <h1>Réserver un trajet</h1>
-        <p class="muted">Étape 1 / 2 : choisissez la catégorie, le nombre de places et les informations du voyageur.</p>
+        <?php if ($selectedTrajet !== null): ?>
+            <p class="meta">
+                Trajet choisi : <strong><?= $e($selectedTrajet['name']) ?></strong>
+                <span id="tariff-banner-badge"><?= $initialTariffLabel !== '' ? ' · Catégorie ' . $e($initialTariffLabel) : '' ?></span>
+                · <a href="<?= $e($baseUrl) ?>reservations/create">Changer de trajet</a>
+            </p>
+        <?php else: ?>
+            <p class="muted">Cliquez directement sur l’itinéraire de votre choix pour commencer votre réservation.</p>
+        <?php endif; ?>
+    </section>
 
+    <section class="card">
         <?php if (!empty($error)): ?>
             <div class="notice error"><?= $e($error) ?></div>
         <?php endif; ?>
 
         <?php if ($selectedTrajet === null): ?>
-            <form method="get" action="<?= $e($baseUrl) ?>reservations/create">
-                <div class="field">
-                    <label for="choose-product">Trajet</label>
-                    <select id="choose-product" name="trajet_id" required>
-                        <option value="">-- Choisir un trajet --</option>
-                        <?php foreach ($trajets as $trajet): ?>
-                            <option value="<?= (int) $trajet['id'] ?>">
+            <div class="field">
+                <label for="trip-picker-search">Filtrer les trajets disponibles</label>
+                <input id="trip-picker-search" type="text" placeholder="Tapez une ville : Antsirabe, Toamasina, Mahajanga...">
+            </div>
+
+            <?php if (empty($trajets)): ?>
+                <p class="empty">Aucun trajet actif avec des places disponibles pour le moment.</p>
+            <?php else: ?>
+                <div class="trip-picker-grid" id="trip-picker-grid">
+                    <?php foreach ($trajets as $trajet): ?>
+                        <a
+                            class="trip-picker-card"
+                            href="<?= $e($baseUrl) ?>reservations/create?trajet_id=<?= (int) $trajet['id'] ?>"
+                            data-trip-search="<?= $e(strtolower($trajet['name'] . ' ' . $trajet['departure_city'] . ' ' . $trajet['arrival_city'])) ?>"
+                        >
+                            <span class="trip-picker-route">
+                                <?= $e($trajet['departure_city']) ?> → <?= $e($trajet['arrival_city']) ?>
+                            </span>
+                            <span class="meta">
                                 <?= $e($trajet['name']) ?>
-                            </option>
-                        <?php endforeach; ?>
-                    </select>
+                                <?php if (!empty($trajet['departure_at'])): ?>
+                                    · <?= $e($trajet['departure_at']) ?>
+                                <?php endif; ?>
+                            </span>
+                            <div class="trip-picker-meta">
+                                <span class="badge success"><?= (int) $trajet['available_seats'] ?> place(s)</span>
+                                <strong>Dès <?= number_format((float) $trajet['unit_price'], 0, ',', ' ') ?> Ar</strong>
+                            </div>
+                        </a>
+                    <?php endforeach; ?>
                 </div>
-                <button type="submit">Choisir ce trajet</button>
-            </form>
+            <?php endif; ?>
         <?php elseif (empty($selectedTrajet['tarifs'])): ?>
             <div class="notice error">Aucun tarif par catégorie n’est configuré pour ce trajet. Contactez un gestionnaire.</div>
             <a class="button secondary" href="<?= $e($baseUrl) ?>reservations/create">Choisir un autre trajet</a>
         <?php else: ?>
-            <p class="meta">
-                Trajet choisi : <strong><?= $e($selectedTrajet['name']) ?></strong>
-                · <a href="<?= $e($baseUrl) ?>reservations/create">Changer de trajet</a>
-            </p>
-
             <form method="post" action="<?= $e($baseUrl) ?>reservations/select-seats">
                 <input type="hidden" name="product_id" value="<?= (int) $selectedTrajet['id'] ?>">
 
                 <div class="form-section">
-                    <p class="form-section-title">1. Catégorie et nombre de places</p>
+                    <p class="form-section-title">1. Choisissez votre catégorie de tarif</p>
 
-                    <div class="form-grid">
-                        <div class="field">
-                            <label for="status_voiture_id">Catégorie de voiture et tarif</label>
-                            <select id="status_voiture_id" name="status_voiture_id" required>
-                                <option value="">-- Choisir une catégorie --</option>
-                                <?php foreach ($selectedTrajet['tarifs'] as $tarif): ?>
-                                    <option value="<?= (int) $tarif['status_voiture_id'] ?>" <?= (int) $selectedStatusId === (int) $tarif['status_voiture_id'] ? 'selected' : '' ?>>
-                                        <?= $e($tarif['status_voiture_nom']) ?> — <?= number_format((float) $tarif['prix'], 0, ',', ' ') ?> Ar
-                                    </option>
-                                <?php endforeach; ?>
-                            </select>
-                        </div>
-
-                        <div class="field">
-                            <label for="quantity">Nombre de places</label>
-                            <input
-                                id="quantity"
-                                type="number"
-                                name="quantity"
-                                min="1"
-                                max="<?= (int) $selectedTrajet['available_seats'] ?>"
-                                value="1"
-                                required
+                    <div class="tariff-cards" role="radiogroup" aria-label="Catégorie de voiture et tarif">
+                        <?php foreach ($selectedTrajet['tarifs'] as $idx => $tarif): ?>
+                            <?php
+                            $slug = strtolower((string) $tarif['status_voiture_nom']);
+                            $isChecked = ((int) $selectedStatusId === (int) $tarif['status_voiture_id'])
+                                || ((int) $selectedStatusId <= 0 && $idx === 0);
+                            ?>
+                            <label
+                                class="tariff-option <?= $isChecked ? 'selected' : '' ?>"
+                                data-tariff-slug="<?= $e($slug) ?>"
+                                data-tariff-name="<?= $e($tarif['status_voiture_nom']) ?>"
                             >
-                        </div>
+                                <input
+                                    type="radio"
+                                    name="status_voiture_id"
+                                    value="<?= (int) $tarif['status_voiture_id'] ?>"
+                                    <?= $isChecked ? 'checked' : '' ?>
+                                    required
+                                >
+                                <span class="tariff-option-name"><?= $e($tarif['status_voiture_nom']) ?></span>
+                                <span class="tariff-option-price"><?= number_format((float) $tarif['prix'], 0, ',', ' ') ?> Ar</span>
+                            </label>
+                        <?php endforeach; ?>
                     </div>
-                    <p class="meta"><?= (int) $selectedTrajet['available_seats'] ?> place(s) disponible(s) sur ce trajet.</p>
+
+                    <div class="field">
+                        <label for="quantity">Nombre de places</label>
+                        <input
+                            id="quantity"
+                            type="number"
+                            name="quantity"
+                            min="1"
+                            max="<?= (int) $selectedTrajet['available_seats'] ?>"
+                            value="1"
+                            required
+                        >
+                        <p class="meta"><?= (int) $selectedTrajet['available_seats'] ?> place(s) disponible(s) sur ce trajet.</p>
+                    </div>
                 </div>
 
                 <div class="form-section">
@@ -151,4 +201,56 @@ if (isset($authUser) && is_array($authUser) && isset($authUser['full_name'])) {
         <?php endif; ?>
     </section>
 </div>
+
+<script nonce="<?= $e($cspNonce) ?>">
+(function () {
+    // 1. Filtrage instantané des cartes de trajets
+    var searchInput = document.getElementById('trip-picker-search');
+    if (searchInput) {
+        var tripCards = document.querySelectorAll('.trip-picker-card');
+        searchInput.addEventListener('input', function () {
+            var q = searchInput.value.trim().toLowerCase();
+            tripCards.forEach(function (card) {
+                var hay = card.getAttribute('data-trip-search') || '';
+                card.hidden = (q !== '' && hay.indexOf(q) === -1);
+            });
+        });
+    }
+
+    // 2. Changement dynamique de l'arrière-plan selon la catégorie de tarif choisie
+    var banner = document.getElementById('tariff-hero-banner');
+    var badge = document.getElementById('tariff-banner-badge');
+    var options = document.querySelectorAll('.tariff-option');
+    if (banner && options.length) {
+        function applyTariffBanner(option) {
+            options.forEach(function (o) { o.classList.remove('selected'); });
+            option.classList.add('selected');
+            var slug = option.getAttribute('data-tariff-slug') || '';
+            var name = option.getAttribute('data-tariff-name') || '';
+            banner.classList.remove('tariff-bg-default', 'tariff-bg-standard', 'tariff-bg-classe', 'tariff-bg-premium');
+            if (slug === 'standard' || slug === 'classe' || slug === 'premium') {
+                banner.classList.add('tariff-bg-' + slug);
+            } else {
+                banner.classList.add('tariff-bg-default');
+            }
+            if (badge && name !== '') {
+                badge.textContent = ' · Catégorie ' + name;
+            }
+        }
+
+        options.forEach(function (option) {
+            var radio = option.querySelector('input[type="radio"]');
+            if (radio && radio.checked) {
+                applyTariffBanner(option);
+            }
+            option.addEventListener('click', function () {
+                if (radio) {
+                    radio.checked = true;
+                }
+                applyTariffBanner(option);
+            });
+        });
+    }
+})();
+</script>
 <?php include __DIR__ . '/../footer.php'; ?>

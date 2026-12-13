@@ -14,9 +14,13 @@ $unitPrice = (int) $trajet['unit_price'];
 $totalAmount = $unitPrice * $quantity;
 $defaultSlotId = !empty($creneaux) ? (int) $creneaux[0]['id'] : 0;
 $defaultCapacity = !empty($creneaux) ? (int) $creneaux[0]['places'] : 16;
+$tariffSlug = strtolower((string) $trajet['status_voiture_nom']);
+$bannerClass = in_array($tariffSlug, ['standard', 'classe', 'premium'], true)
+    ? 'tariff-bg-' . $tariffSlug
+    : 'tariff-bg-default';
 ?>
 <div class="form-shell">
-    <section class="card">
+    <section class="photo-banner <?= $e($bannerClass) ?>">
         <p class="meta">
             <a href="<?= $e($baseUrl) ?>reservations/create?trajet_id=<?= (int) $booking['product_id'] ?>&status_voiture_id=<?= (int) $booking['status_voiture_id'] ?>">
                 ← Modifier les informations de réservation
@@ -28,6 +32,9 @@ $defaultCapacity = !empty($creneaux) ? (int) $creneaux[0]['places'] : 16;
             · Catégorie <strong><?= $e($trajet['status_voiture_nom']) ?></strong>
             · <?= $quantity ?> place(s) · Total : <strong><?= number_format((float) $totalAmount, 0, ',', ' ') ?> Ar</strong>
         </p>
+    </section>
+
+    <section class="card">
 
         <?php if (empty($creneaux)): ?>
             <div class="notice error">
