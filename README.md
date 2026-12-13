@@ -64,3 +64,11 @@ Exemples :
 ### 3. Fichiers exclus du dépôt (`.gitignore`)
 Les fichiers locaux ou sensibles ne doivent jamais être commités : `vendor/`, `.env`, `database.sqlite` et `app/config/config.php`.
 
+---
+
+## Comptes de démonstration & e-mails simulés
+
+- **Comptes de démonstration (`seed.sql`) :** voir [taxi-brousse/sql/comptes-demo.md](taxi-brousse/sql/comptes-demo.md) (mot de passe : `Demo1234!` pour `admin@demo.mg`, `gestionnaire@demo.mg` et `agent@demo.mg`).
+- **Envoi d'e-mails (mot de passe oublié et vérification d'adresse) :** en environnement local, les e-mails sont simulés par `App\Utils\MailSimulator` et enregistrés dans `taxi-brousse/app/log/mail.log` (avec un lien affiché en mode démonstration).
+
+
