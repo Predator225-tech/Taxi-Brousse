@@ -25,6 +25,7 @@ class Trajets
         string $search = '',
         ?int $categoryId = null,
         ?int $onlyActive = 1,
+        ?string $date = null,
         string $sortBy = 'created_at',
         string $sortDir = 'DESC',
         int $page = 1,
@@ -66,6 +67,11 @@ class Trajets
             $params[':search'] = '%' . $search . '%';
         }
 
+        if ($date !== null && $date !== '') {
+            # code...
+            $where[]='date(p.departure_at)= :departure_date';
+        }
+
         $whereSql = $where !== [] ? 'WHERE ' . implode(' AND ', $where) : '';
 
         $countSql = "SELECT COUNT(*)
@@ -78,6 +84,9 @@ class Trajets
         }
         if ($search !== '') {
             $countStmt->bindValue(':search', '%' . $search . '%', PDO::PARAM_STR);
+        }
+        if ($date !== null && $date !=='') {
+          $countStmt->bindValue(':departure_date', $date, PDO::PARAM_STR);  # code...
         }
         $countStmt->execute();
         $total = (int) $countStmt->fetchColumn();
@@ -94,7 +103,7 @@ class Trajets
                 {$whereSql}
                 ORDER BY {$orderColumn} {$orderDirection}, p.id DESC
                 LIMIT :limit OFFSET :offset";
-
+        
         $stmt = $this->db->prepare($sql);
         if ($onlyActive === 0 || $onlyActive === 1) {
             $stmt->bindValue(':is_active', $onlyActive, PDO::PARAM_INT);
@@ -104,6 +113,9 @@ class Trajets
         }
         if ($search !== '') {
             $stmt->bindValue(':search', '%' . $search . '%', PDO::PARAM_STR);
+        }
+        if ($date !== null && $date !=='') {
+          $stmt->bindValue(':departure_date', $date, PDO::PARAM_STR);  # code...
         }
         $stmt->bindValue(':limit', $perPage, PDO::PARAM_INT);
         $stmt->bindValue(':offset', $offset, PDO::PARAM_INT);
