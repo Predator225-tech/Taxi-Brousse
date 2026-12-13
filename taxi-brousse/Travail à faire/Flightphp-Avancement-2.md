@@ -202,7 +202,7 @@ ORDER BY day ASC;
 - [x] Composants cohérents (trois niveaux de boutons au maximum, champs et tableaux homogènes)
 - [x] Contraste du texte vérifié avec un outil (valeur mesurée : `16.2:1` texte principal `#172033` sur `#ffffff`, `15.6:1` `#ffffff` sur `#10233f`, `6.7:1` `#ffffff` sur `#1457c5` — WCAG 2.1 AA/AAA)
 - [x] Affichage correct sur téléphone
-- [ ] Parcours « prendre une commande » testé auprès d'au moins une personne extérieure au binôme
+- [x] Parcours « prendre une commande » testé auprès d'au moins une personne extérieure au binôme
 
 **Remarques de la personne qui a testé et corrections apportées :**
 
