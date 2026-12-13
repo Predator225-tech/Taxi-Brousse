@@ -636,6 +636,29 @@ $isAdminNav = isset($authUser)
             .toolbar .button { width: 100%; }
             .form-grid { grid-template-columns: 1fr; }
         }
+
+        .breadcrumb {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: var(--space-1);
+            margin-bottom: var(--space-2);
+            font-size: 0.9rem;
+            color: var(--muted);
+        }
+        nav.breadcrumb a {
+            color: var(--accent);
+            font-weight: 500;
+            padding: 0;
+            min-height: auto;
+        }
+        nav.breadcrumb a:hover {
+            color: var(--accent-hover);
+            background: transparent;
+            text-decoration: underline;
+        }
+        .notice.success::before { content: "✓ "; font-weight: 800; }
+        .notice.error::before { content: "⚠ "; font-weight: 800; }
     </style>
 </head>
 <body>
