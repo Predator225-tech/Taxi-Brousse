@@ -791,6 +791,162 @@ $tr = static function (string $key, string $fallback) use (&$t): string {
             box-shadow: 0 0 0 1px rgba(16, 35, 63, 0.18);
             flex-shrink: 0;
         }
+
+        /* Accueil moderne & vitrine flotte Taxi-Brousse */
+        .hero-search {
+            width: min(760px, 100%);
+            background: #ffffff;
+            padding: var(--space-2);
+            border-radius: var(--radius-md);
+            box-shadow: var(--shadow-md);
+            display: grid;
+            grid-template-columns: 1.5fr 1fr auto;
+            gap: var(--space-1);
+            margin-bottom: var(--space-3);
+            text-align: left;
+        }
+        .hero-search input { border-color: var(--border); }
+        .hero-search button {
+            background: var(--accent);
+            color: #ffffff;
+            white-space: nowrap;
+        }
+        .hero-search button:hover {
+            background: var(--accent-hover);
+            color: #ffffff;
+        }
+        .quick-routes {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: var(--space-1);
+            margin-bottom: var(--space-3);
+        }
+        .route-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 14px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.14);
+            border: 1px solid rgba(255, 255, 255, 0.28);
+            color: #ffffff;
+            font-size: 0.875rem;
+            font-weight: 500;
+            transition: background-color var(--transition), transform var(--transition);
+        }
+        .route-chip:hover {
+            background: rgba(255, 255, 255, 0.26);
+            color: #ffffff;
+            text-decoration: none;
+            transform: translateY(-1px);
+        }
+        .section-head {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: var(--space-2);
+            margin: var(--space-2) 0 var(--space-3);
+        }
+        .section-head h2 { margin-bottom: 4px; }
+        .section-head p { margin-bottom: 0; }
+        .fleet-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: var(--space-1);
+        }
+        .fleet-tab {
+            min-height: 40px;
+            padding: 6px var(--space-2);
+            border-radius: 999px;
+            background: var(--panel);
+            color: var(--navy);
+            border: 1px solid var(--border);
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+        .fleet-tab:hover {
+            background: var(--accent-soft);
+            color: var(--accent);
+            border-color: var(--accent);
+        }
+        .fleet-tab.active {
+            background: var(--navy);
+            color: #ffffff;
+            border-color: var(--navy);
+        }
+        .fleet-card {
+            padding: 0;
+            overflow: hidden;
+            margin-bottom: 0;
+            display: flex;
+            flex-direction: column;
+        }
+        .fleet-media {
+            position: relative;
+            aspect-ratio: 16 / 9;
+            overflow: hidden;
+            background: var(--navy);
+        }
+        .fleet-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            transition: transform 0.35s ease;
+        }
+        .fleet-card:hover .fleet-img { transform: scale(1.05); }
+        .fleet-badge {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            padding: 4px 12px;
+            border-radius: 999px;
+            background: rgba(16, 35, 63, 0.88);
+            color: #ffffff;
+            font-size: 0.78rem;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+        }
+        .fleet-badge.accent { background: var(--accent); }
+        .fleet-body {
+            padding: var(--space-3);
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-2);
+        }
+        .fleet-body h3 {
+            margin: 0;
+            font-size: 1.15rem;
+            color: var(--navy);
+        }
+        .fleet-specs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+        .fleet-footer {
+            margin-top: auto;
+            padding-top: var(--space-2);
+            border-top: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: var(--space-1);
+        }
+        .fleet-price {
+            font-weight: 800;
+            color: var(--navy);
+            font-size: 1rem;
+        }
+        @media (max-width: 720px) {
+            .hero-search { grid-template-columns: 1fr; }
+            .hero-search button { width: 100%; }
+        }
     </style>
 </head>
 <body>
@@ -816,7 +972,7 @@ $tr = static function (string $key, string $fallback) use (&$t): string {
             <a class="<?= strpos($currentPath, '/trajets') === 0 ? 'active' : '' ?>" href="<?= $e($baseUrl) ?>trajets"><?= $e($tr('nav.trips', 'Trajets')) ?></a>
             <?php if (isset($authUser) && is_array($authUser)): ?>
                 <a class="<?= strpos($currentPath, '/reservations') === 0 ? 'active' : '' ?>" href="<?= $e($baseUrl) ?>reservations"><?= $e($tr('nav.bookings', 'Réservations')) ?></a>
-                <a class="nav-user <?= strpos($currentPath, '/profile') === 0 ? 'active' : '' ?>" href="<?= $e($baseUrl) ?>profile"><?= $e($authUser['full_name']) ?> · <?= $e($authUser['role']) ?></a>
+                <a class="nav-user <?= strpos($currentPath, '/profile') === 0 ? 'active' : '' ?>" href="<?= $e($baseUrl) ?>profile"><?= $e($authUser['full_name']) ?> · <?= $e($tr('role.' . $authUser['role'], (string) $authUser['role'])) ?></a>
                 <a href="<?= $e($baseUrl) ?>logout"><?= $e($tr('nav.logout', 'Se déconnecter')) ?></a>
             <?php else: ?>
                 <a class="<?= $currentPath === '/login' ? 'active' : '' ?>" href="<?= $e($baseUrl) ?>login"><?= $e($tr('nav.login', 'Se connecter')) ?></a>
