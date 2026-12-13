@@ -4,11 +4,6 @@
 /** @var array<int, array<string, mixed>> $tarifs */
 $trajetName = isset($trajet['name']) ? (string) $trajet['name'] : 'Trajet';
 $pageTitle = $trajetName . ' — Trajets';
-include __DIR__ . '/../header.php';
-$isManager = isset($authUser)
-    && is_array($authUser)
-    && isset($authUser['role'])
-    && in_array($authUser['role'], ['gestionnaire', 'administrateur'], true);
 
 $arrivalCityRaw = isset($trajet['arrival_city']) ? strtolower(trim((string) $trajet['arrival_city'])) : '';
 $cityMap = [
@@ -18,7 +13,21 @@ $cityMap = [
     'fianarantsoa' => 'city-bg-fianarantsoa',
     'antananarivo' => 'city-bg-antananarivo',
 ];
+$backdropMap = [
+    'antsirabe' => 'backdrop-city-antsirabe',
+    'toamasina' => 'backdrop-city-toamasina',
+    'mahajanga' => 'backdrop-city-mahajanga',
+    'fianarantsoa' => 'backdrop-city-fianarantsoa',
+    'antananarivo' => 'backdrop-city-antananarivo',
+];
 $cityBgClass = isset($cityMap[$arrivalCityRaw]) ? $cityMap[$arrivalCityRaw] : 'city-bg-default';
+$pageBackdropClass = isset($backdropMap[$arrivalCityRaw]) ? $backdropMap[$arrivalCityRaw] : 'backdrop-fleet-classe';
+
+include __DIR__ . '/../header.php';
+$isManager = isset($authUser)
+    && is_array($authUser)
+    && isset($authUser['role'])
+    && in_array($authUser['role'], ['gestionnaire', 'administrateur'], true);
 ?>
 <div class="detail-shell">
     <?php if (!empty($flash)): ?>
