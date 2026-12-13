@@ -8,7 +8,11 @@ include __DIR__ . '/../header.php';
     <div class="notice <?= ($flash['type'] ?? '') === 'error' ? 'error' : 'success' ?>"><?= $e($flash['message'] ?? '') ?></div>
 <?php endif; ?>
 <section class="card">
-    <p class="meta"><a href="<?= $e($base_url ?? '/') ?>clients">← Retour aux clients</a></p>
+    <nav class="breadcrumb" aria-label="Fil d'Ariane">
+        <a href="<?= $e($baseUrl) ?>">Accueil</a> ›
+        <a href="<?= $e($baseUrl) ?>clients">Clients</a> ›
+        <span><?= $e($customer['full_name']) ?></span>
+    </nav>
     <div class="toolbar">
         <h1><?= $e($customer['full_name']) ?></h1>
         <?php if ((int) $customer['is_deleted'] === 1): ?>

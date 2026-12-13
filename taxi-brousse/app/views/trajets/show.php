@@ -13,7 +13,11 @@ $isManager = isset($authUser)
     <div class="notice <?= ($flash['type'] ?? '') === 'error' ? 'error' : 'success' ?>"><?= $e($flash['message'] ?? '') ?></div>
 <?php endif; ?>
 <section class="card">
-    <p class="meta"><a href="<?= $e($base_url ?? '/') ?>trajets">← Retour aux trajets</a></p>
+    <nav class="breadcrumb" aria-label="Fil d'Ariane">
+        <a href="<?= $e($baseUrl) ?>">Accueil</a> ›
+        <a href="<?= $e($baseUrl) ?>trajets">Trajets</a> ›
+        <span><?= $e($trajet['name']) ?></span>
+    </nav>
     <div class="toolbar">
         <div><h1><?= $e($trajet['name']) ?></h1><p class="meta"><?= $e($trajet['code'] ?? 'Sans code') ?> · <?= $e($trajet['category_name'] ?? 'Sans catégorie') ?></p></div>
         <?php if ((int) $trajet['is_active'] === 1): ?><span class="badge success">Actif</span><?php else: ?><span class="badge">Inactif</span><?php endif; ?>
