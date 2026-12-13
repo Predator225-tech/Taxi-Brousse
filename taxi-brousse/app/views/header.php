@@ -68,6 +68,7 @@ $isAdminNav = isset($authUser)
             --transition: 0.2s ease;
         }
         * { box-sizing: border-box; }
+        [hidden] { display: none !important; }
         html, body { height: 100%; }
         body {
             margin: 0;
@@ -283,7 +284,7 @@ $isAdminNav = isset($authUser)
         .seat-dot.occupied { background: #fee4e2; border-color: #f0b4ae; }
         .seat-dot.driver { background: var(--navy); border-color: var(--navy); }
         .cabin {
-            max-width: 420px;
+            max-width: 460px;
             margin: 0 auto var(--space-3);
             padding: var(--space-3);
             background: var(--bg);
@@ -304,15 +305,34 @@ $isAdminNav = isset($authUser)
         }
         .cabin-row {
             display: grid;
-            grid-template-columns: repeat(4, minmax(0, 1fr));
+            grid-template-columns: 1fr 1fr 44px 1fr 1fr;
             gap: var(--space-1);
             margin-bottom: var(--space-1);
+            align-items: stretch;
         }
         .cabin-row.front-row {
-            grid-template-columns: 1.3fr 0.4fr 1fr 1fr;
             margin-bottom: var(--space-2);
             padding-bottom: var(--space-2);
             border-bottom: 1px solid var(--border);
+        }
+        .cabin-row.front-row .seat-btn.driver {
+            grid-column: 1 / 3;
+        }
+        .cabin-aisle {
+            background: rgba(16, 35, 63, 0.06);
+            border-left: 1px dashed #b9c5d5;
+            border-right: 1px dashed #b9c5d5;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.65rem;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            color: var(--muted);
+            writing-mode: vertical-rl;
+            user-select: none;
         }
         .seat-btn {
             min-height: 48px;
