@@ -47,6 +47,26 @@ foreach ($dailySeries as $point) {
     </section>
 </div>
 
+<?php if (!empty($lowStockTrajets) || (isset($lateOrdersCount) && (int) $lateOrdersCount > 0)): ?>
+<section class="card">
+    <h2>Alertes opérationnelles</h2>
+    <?php if (!empty($lowStockTrajets)): ?>
+        <div class="notice error">
+            <strong>Stock bas (≤ <?= (int) $lowStockThreshold ?> places restantes) :</strong>
+            <?= count($lowStockTrajets) ?> trajet(s) actif(s) presque complet(s) —
+            <a href="<?= $e($baseUrl) ?>trajets?status=active&sort=available_seats&dir=ASC"><strong>Voir les trajets concernés</strong></a>
+        </div>
+    <?php endif; ?>
+    <?php if (isset($lateOrdersCount) && (int) $lateOrdersCount > 0): ?>
+        <div class="notice error">
+            <strong>Commandes en retard :</strong>
+            <?= (int) $lateOrdersCount ?> réservation(s) en attente depuis plus de 24 heures —
+            <a href="<?= $e($baseUrl) ?>reservations?status=en_attente"><strong>Voir les réservations en attente</strong></a>
+        </div>
+    <?php endif; ?>
+</section>
+<?php endif; ?>
+
 <section class="card">
     <h2>Évolution du chiffre d’affaires par jour</h2>
     <?php if (empty($dailySeries)): ?>

@@ -59,6 +59,25 @@ class DashboardController
                       ORDER BY day ASC";
         $dailySeries = $this->db->query($seriesSql)->fetchAll(PDO::FETCH_ASSOC);
 
+        // 4. Alertes calculées côté base de données
+        $lowStockThreshold = 5;
+        $stmtLowStock = $this->db->prepare(
+            'SELECT id, name, available_seats
+             FROM products
+             WHERE is_active = 1 AND available_seats <= :threshold
+             ORDER BY available_seats ASC, name ASC'
+        );
+        $stmtLowStock->execute([':threshold' => $lowStockThreshold]);
+        $lowStockTrajets = $stmtLowStock->fetchAll(PDO::FETCH_ASSOC);
+
+        $lateOrdersCount = (int) $this->db->query(
+            "SELECT COUNT(*)
+             FROM orders
+             WHERE deleted_at IS NULL
+               AND status = 'en_attente'
+               AND order_date <= datetime('now', '-24 hours')"
+        )->fetchColumn();
+
         $this->app->render('dashboard/index', [
             'period' => $period,
             'ordersToday' => $ordersToday,
@@ -66,6 +85,9 @@ class DashboardController
             'pendingOrders' => isset($kpi['pending_orders']) ? (int) $kpi['pending_orders'] : 0,
             'revenue' => isset($kpi['revenue']) ? (int) $kpi['revenue'] : 0,
             'dailySeries' => $dailySeries,
+            'lowStockThreshold' => $lowStockThreshold,
+            'lowStockTrajets' => $lowStockTrajets,
+            'lateOrdersCount' => $lateOrdersCount,
         ]);
     }
 }
