@@ -88,17 +88,46 @@ $isAdmin = isset($authUser)
             </div>
         <?php endif; ?>
 
+        <div class="form-section">
+            <p class="form-section-title">Historique des changements de statut</p>
+            <?php if (empty($statusHistory)): ?>
+                <p class="muted">Aucun changement de statut enregistré pour cette réservation.</p>
+            <?php else: ?>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr><th>Date</th><th>Ancien statut</th><th>Nouveau statut</th><th>Modifié par</th></tr>
+                        </thead>
+                        <tbody>
+                        <?php foreach ($statusHistory as $hist): ?>
+                            <tr>
+                                <td><?= $e($hist['created_at']) ?></td>
+                                <td><span class="badge"><?= $e($hist['old_status']) ?></span></td>
+                                <td><span class="badge <?= $hist['new_status'] === 'annulee' ? 'danger' : 'success' ?>"><?= $e($hist['new_status']) ?></span></td>
+                                <td><?= !empty($hist['user_name']) ? $e($hist['user_name']) : 'Système' ?></td>
+                            </tr>
+                        <?php endforeach; ?>
+                        </tbody>
+                    </table>
+                </div>
+            <?php endif; ?>
+        </div>
+
         <?php if ($isManager): ?>
             <div class="form-section">
                 <p class="form-section-title">Gestion du statut (Gestionnaire / Admin)</p>
-                <form method="post" action="<?= $e($baseUrl) ?>reservations/<?= (int) $order['id'] ?>/status" class="actions">
-                    <select name="status" aria-label="Nouveau statut">
-                        <?php foreach (['en_attente', 'confirmee', 'embarquee', 'annulee'] as $st): ?>
-                            <option value="<?= $e($st) ?>" <?= $order['status'] === $st ? 'selected' : '' ?>><?= $e($st) ?></option>
-                        <?php endforeach; ?>
-                    </select>
-                    <button type="submit">Mettre à jour le statut</button>
-                </form>
+                <?php if (empty($allowedNextStatuses)): ?>
+                    <p class="muted">Statut final (<code><?= $e($order['status']) ?></code>) : aucune autre transition autorisée.</p>
+                <?php else: ?>
+                    <form method="post" action="<?= $e($baseUrl) ?>reservations/<?= (int) $order['id'] ?>/status" class="actions">
+                        <select name="status" aria-label="Nouveau statut">
+                            <?php foreach ($allowedNextStatuses as $st): ?>
+                                <option value="<?= $e($st) ?>"><?= $e($st) ?></option>
+                            <?php endforeach; ?>
+                        </select>
+                        <button type="submit">Mettre à jour le statut</button>
+                    </form>
+                <?php endif; ?>
             </div>
 
             <div class="actions">

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Controller;
 
 use App\Model\Customers;
+use App\Utils\AuditLogger;
 use flight\Engine;
 use flight\Session;
 use flight\database\SimplePdo;
@@ -93,10 +94,22 @@ class ReservationsController
              ORDER BY p.name ASC, s.id ASC'
         )->fetchAll(PDO::FETCH_ASSOC);
 
+        $stmtHistory = $this->db->prepare(
+            'SELECT h.old_status, h.new_status, h.created_at, u.full_name AS user_name
+             FROM order_status_history h
+             LEFT JOIN users u ON u.id = h.user_id
+             WHERE h.order_id = :order_id
+             ORDER BY h.created_at ASC, h.id ASC'
+        );
+        $stmtHistory->execute([':order_id' => $orderId]);
+        $statusHistory = $stmtHistory->fetchAll(PDO::FETCH_ASSOC);
+
         $this->app->render('reservations/show', [
             'order' => $order,
             'lines' => $lines,
             'trajets' => $trajets,
+            'statusHistory' => $statusHistory,
+            'allowedNextStatuses' => $this->allowedNextStatuses((string) $order['status']),
         ]);
     }
 
@@ -194,17 +207,21 @@ class ReservationsController
 
         $data = $this->app->request()->data;
         $newStatus = isset($data['status']) ? trim((string) $data['status']) : '';
-        $allowed = ['en_attente', 'confirmee', 'embarquee', 'annulee'];
+        $oldStatus = (string) $order['status'];
+        $allowedNext = $this->allowedNextStatuses($oldStatus);
 
-        if (!in_array($newStatus, $allowed, true)) {
-            $this->app->redirect('/reservations/' . $orderId);
+        if (!in_array($newStatus, $allowedNext, true)) {
+            $this->app->halt(400, 'Transition de statut non autorisée : ' . $oldStatus . ' → ' . $newStatus);
             return;
         }
+
+        $authUser = $this->session->get('user');
+        $actorId = is_array($authUser) && isset($authUser['id']) ? (int) $authUser['id'] : null;
 
         $this->db->beginTransaction();
         try {
             // Si on annule une commande non annulée, on libère les places dans products
-            if ($newStatus === 'annulee' && $order['status'] !== 'annulee') {
+            if ($newStatus === 'annulee' && $oldStatus !== 'annulee') {
                 $stmtLines = $this->db->prepare('SELECT product_id, quantity FROM order_lines WHERE order_id = :oid');
                 $stmtLines->execute([':oid' => $orderId]);
                 foreach ($stmtLines->fetchAll(PDO::FETCH_ASSOC) as $line) {
@@ -216,6 +233,17 @@ class ReservationsController
             $this->db->prepare('UPDATE orders SET status = :status WHERE id = :id')
                 ->execute([':status' => $newStatus, ':id' => $orderId]);
 
+            // Historique des changements de statut
+            $this->db->prepare(
+                'INSERT INTO order_status_history (order_id, old_status, new_status, user_id)
+                 VALUES (:oid, :old_status, :new_status, :uid)'
+            )->execute([
+                ':oid' => $orderId,
+                ':old_status' => $oldStatus,
+                ':new_status' => $newStatus,
+                ':uid' => $actorId,
+            ]);
+
             $this->db->commit();
         } catch (\Throwable $e) {
             if ($this->db->inTransaction()) {
@@ -223,6 +251,7 @@ class ReservationsController
             }
         }
 
+        AuditLogger::log($this->db, $actorId, 'order_status_change', 'order', $orderId, 'Statut : ' . $oldStatus . ' → ' . $newStatus);
         $this->app->redirect('/reservations/' . $orderId);
     }
 
@@ -257,6 +286,10 @@ class ReservationsController
                 $this->db->rollBack();
             }
         }
+
+        $authUser = $this->session->get('user');
+        $actorId = is_array($authUser) && isset($authUser['id']) ? (int) $authUser['id'] : null;
+        AuditLogger::log($this->db, $actorId, 'order_soft_delete', 'order', $orderId, 'Suppression logique de la réservation #' . $orderId);
 
         $this->app->redirect('/reservations');
     }
@@ -296,11 +329,18 @@ class ReservationsController
             }
         }
 
+        $authUser = $this->session->get('user');
+        $actorId = is_array($authUser) && isset($authUser['id']) ? (int) $authUser['id'] : null;
+        AuditLogger::log($this->db, $actorId, 'order_force_delete', 'order', $orderId, 'Suppression définitive de la réservation #' . $orderId);
+
         $this->app->redirect('/reservations');
     }
 
     public function createForm(): void
     {
+        if (!$this->requireVerifiedEmail()) {
+            return;
+        }
         $query = $this->app->request()->query;
         $selectedTrajetId = 0;
         if (isset($query['trajet_id'])) {
@@ -313,6 +353,9 @@ class ReservationsController
 
     public function selectSeats(): void
     {
+        if (!$this->requireVerifiedEmail()) {
+            return;
+        }
         $data = $this->app->request()->data;
 
         $customerName = '';
@@ -404,6 +447,9 @@ class ReservationsController
 
     public function store(): void
     {
+        if (!$this->requireVerifiedEmail()) {
+            return;
+        }
         $data = $this->app->request()->data;
 
         $customerName = '';
@@ -797,6 +843,47 @@ class ReservationsController
             return true;
         }
         return isset($authUser['id']) && (int) $authUser['id'] === (int) $order['user_id'];
+    }
+
+    /**
+     * Transitions de statut autorisées côté serveur.
+     *
+     * @return array<int, string>
+     */
+    private function allowedNextStatuses(string $currentStatus): array
+    {
+        $map = [
+            'en_attente' => ['confirmee', 'annulee'],
+            'confirmee' => ['embarquee', 'annulee'],
+            'embarquee' => [],
+            'annulee' => [],
+        ];
+
+        return isset($map[$currentStatus]) ? $map[$currentStatus] : [];
+    }
+
+    /**
+     * Bloque la création de réservation tant que l'adresse e-mail n'est pas vérifiée.
+     */
+    private function requireVerifiedEmail(): bool
+    {
+        $authUser = $this->session->get('user');
+        if (!is_array($authUser) || !isset($authUser['id'])) {
+            $this->app->redirect('/login');
+            return false;
+        }
+
+        $stmt = $this->db->prepare('SELECT email_verified_at FROM users WHERE id = :id');
+        $stmt->execute([':id' => (int) $authUser['id']]);
+        $verifiedAt = $stmt->fetchColumn();
+
+        if ($verifiedAt === false || $verifiedAt === null || trim((string) $verifiedAt) === '') {
+            $this->session->set('profile_flash', 'Veuillez vérifier votre adresse e-mail avant de réserver un trajet.');
+            $this->app->redirect('/profile');
+            return false;
+        }
+
+        return true;
     }
 }
 
