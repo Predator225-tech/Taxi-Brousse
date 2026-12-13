@@ -31,37 +31,7 @@ $router->group('', function (Router $router) use ($config, $app) {
         $router->get('/', [HomeController::class, 'index']);
 
         // Changement rapide de langue depuis le menu (session + SQLite si connecté)
-        $router->get('/language/@lang', function (string $lang) use ($app, $config): void {
-            $chosen = ($lang === 'en') ? 'en' : 'fr';
-            $session = $app->make(\flight\Session::class);
-            $session->set('lang', $chosen);
-
-            $authUser = $session->get('user');
-            if (is_array($authUser) && isset($authUser['id']) && DatabaseFactory::isEnabled($config)) {
-                $db = $app->make(\flight\database\SimplePdo::class);
-                $stmt = $db->prepare(
-                    "INSERT INTO user_preferences (user_id, language, notifications_enabled, updated_at)
-                     VALUES (:uid, :lang, 1, datetime('now'))
-                     ON CONFLICT(user_id) DO UPDATE SET
-                         language = excluded.language,
-                         updated_at = datetime('now')"
-                );
-                $stmt->execute([
-                    ':uid' => (int) $authUser['id'],
-                    ':lang' => $chosen,
-                ]);
-            }
-
-            $redirectTo = '/';
-            if (isset($_SERVER['HTTP_REFERER'])) {
-                $refPath = parse_url((string) $_SERVER['HTTP_REFERER'], PHP_URL_PATH);
-                $refQuery = parse_url((string) $_SERVER['HTTP_REFERER'], PHP_URL_QUERY);
-                if (is_string($refPath) && $refPath !== '' && strpos($refPath, '/language/') !== 0) {
-                    $redirectTo = $refPath . (is_string($refQuery) && $refQuery !== '' ? '?' . $refQuery : '');
-                }
-            }
-            $app->redirect($redirectTo);
-        });
+        $router->get('/language/@lang', [ProfileController::class, 'switchLanguage']);
 
     if (DatabaseFactory::isEnabled($config)) {
         $router->get('/test-db', function () use ($app, $config): void {

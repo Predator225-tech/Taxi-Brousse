@@ -220,6 +220,37 @@ class ProfileController
         $this->app->redirect('/profile');
     }
 
+    public function switchLanguage(string $lang): void
+    {
+        $chosen = ($lang === 'en') ? 'en' : 'fr';
+        $this->session->set('lang', $chosen);
+
+        $authUser = $this->session->get('user');
+        if (is_array($authUser) && isset($authUser['id'])) {
+            $stmt = $this->db->prepare(
+                "INSERT INTO user_preferences (user_id, language, notifications_enabled, updated_at)
+                 VALUES (:uid, :lang, 1, datetime('now'))
+                 ON CONFLICT(user_id) DO UPDATE SET
+                     language = excluded.language,
+                     updated_at = datetime('now')"
+            );
+            $stmt->execute([
+                ':uid' => (int) $authUser['id'],
+                ':lang' => $chosen,
+            ]);
+        }
+
+        $redirectTo = '/';
+        if (isset($_SERVER['HTTP_REFERER'])) {
+            $refPath = parse_url((string) $_SERVER['HTTP_REFERER'], PHP_URL_PATH);
+            $refQuery = parse_url((string) $_SERVER['HTTP_REFERER'], PHP_URL_QUERY);
+            if (is_string($refPath) && $refPath !== '' && strpos($refPath, '/language/') !== 0) {
+                $redirectTo = $refPath . (is_string($refQuery) && $refQuery !== '' ? '?' . $refQuery : '');
+            }
+        }
+        $this->app->redirect($redirectTo);
+    }
+
     private function findCurrentUser(): ?array
     {
         $authUser = $this->session->get('user');
