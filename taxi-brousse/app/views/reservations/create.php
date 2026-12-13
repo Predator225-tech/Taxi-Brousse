@@ -24,7 +24,11 @@ if (isset($authUser) && is_array($authUser) && isset($authUser['full_name'])) {
 ?>
 <div class="form-shell">
     <section class="card">
-        <p class="meta"><a href="<?= $e($baseUrl) ?>trajets">← Retour aux trajets</a></p>
+        <nav class="breadcrumb" aria-label="Fil d'Ariane">
+            <a href="<?= $e($baseUrl) ?>">Accueil</a> ›
+            <a href="<?= $e($baseUrl) ?>trajets">Trajets</a> ›
+            <span>Nouvelle réservation</span>
+        </nav>
         <h1>Réserver un trajet</h1>
         <p class="muted">Étape 1 / 2 : choisissez la catégorie, le nombre de places et les informations du voyageur.</p>
 

@@ -12,7 +12,13 @@ $isAdmin = isset($authUser)
 ?>
 <div class="form-shell">
     <section class="card">
-        <p class="meta"><a href="<?= $e($baseUrl) ?>reservations">← Retour aux réservations</a></p>
+        
+        <nav class="breadcrumb" aria-label="Fil d'Ariane">
+            <a href="<?= $e($baseUrl) ?>">Accueil</a> ›
+            <a href="<?= $e($baseUrl) ?>reservations">Réservations</a> ›
+            <span>Réservation #<?= (int) $order['id'] ?></span>
+        </nav>
+
         <div class="toolbar">
             <div>
                 <h1>Réservation #<?= (int) $order['id'] ?></h1>
