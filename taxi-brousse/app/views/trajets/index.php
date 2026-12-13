@@ -82,12 +82,6 @@ $sortLink = static function (string $column, string $label) use ($baseParams, $c
             </select>
         </div>
         <div class="filter-field">
-            <label for="date">
-                Date de depart
-            </label>
-            <input type="date" name="date" id="date" value="<?= isset($filters['date']) ? $e($filters['date']):'' ?>">
-        </div>
-        <div class="filter-field">
             <label for="date">Date de départ</label>
             <input id="date" type="date" name="date" value="<?= $e($filterDate) ?>">
         </div>
