@@ -21,7 +21,9 @@ use App\Middleware\SecurityHeadersMiddleware;
 use App\Utils\DatabaseFactory;
 use flight\net\Router;
 use App\Controller\ProfileController;
+use App\Controller\AdminUsersController;
 use App\Controller\DashboardController;
+use App\Controller\DisponibilitesController;
 
 $router->group('', function (Router $router) use ($config, $app) {
     $router->get('/', [HomeController::class, 'index']);
@@ -42,6 +44,10 @@ $router->group('', function (Router $router) use ($config, $app) {
         $router->get('/login', [AuthController::class, 'showLogin']);
         $router->post('/login', [AuthController::class, 'login']);
         $router->get('/logout', [AuthController::class, 'logout']);
+        $router->get('/forgot-password', [AuthController::class, 'showForgotPassword']);
+        $router->post('/forgot-password', [AuthController::class, 'forgotPassword']);
+        $router->get('/reset-password', [AuthController::class, 'showResetPassword']);
+        $router->post('/reset-password', [AuthController::class, 'resetPassword']);
 
         // Consultation publique des trajets et tarifs (Visiteur + tous les rôles)
         $router->get('/trajets', [TrajetsController::class, 'index']);
@@ -80,6 +86,10 @@ $router->group('', function (Router $router) use ($config, $app) {
             // Tableau de bord (Gestionnaire / Admin)
             $router->get('/dashboard', [DashboardController::class, 'index']);
 
+            // Créneaux des voitures (remettre disponible après voyage)
+            $router->get('/disponibilites', [DisponibilitesController::class, 'index']);
+            $router->post('/disponibilites/@id:[0-9]+/remettre-disponible', [DisponibilitesController::class, 'markAvailable']);
+
             // Trajets : créer, modifier et supprimer
             $router->get('/trajets/create', [TrajetsController::class, 'createForm']);
             $router->post('/trajets', [TrajetsController::class, 'store']);
@@ -110,6 +120,10 @@ $router->group('', function (Router $router) use ($config, $app) {
             $router->post('/voitures/@id:[0-9]+/disponibilites/@availabilityId:[0-9]+/delete', [VoituresController::class, 'deleteAvailability']);
             $router->get('/statuts', [VoituresController::class, 'statuses']);
             $router->post('/statuts/@id:[0-9]+', [VoituresController::class, 'updateStatusPrice']);
+            $router->get('/utilisateurs', [AdminUsersController::class, 'index']);
+            $router->post('/utilisateurs', [AdminUsersController::class, 'store']);
+            $router->post('/utilisateurs/@id:[0-9]+/role', [AdminUsersController::class, 'updateRole']);
+            $router->post('/disponibilites/@id:[0-9]+/toggle', [DisponibilitesController::class, 'toggleAdmin']);
             $router->post('/reservations/@id:[0-9]+/force-delete', [ReservationsController::class, 'forceDelete']);
         }, [AuthMiddleware::class, AdminMiddleware::class]);
 
