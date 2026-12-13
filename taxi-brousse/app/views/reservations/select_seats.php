@@ -215,8 +215,10 @@ $defaultCapacity = !empty($creneaux) ? (int) $creneaux[0]['places'] : 16;
         driverBox.textContent = 'Chauffeur';
         frontRow.appendChild(driverBox);
 
-        var spacer = document.createElement('div');
-        frontRow.appendChild(spacer);
+        var aisleFront = document.createElement('div');
+        aisleFront.className = 'cabin-aisle';
+        aisleFront.setAttribute('aria-hidden', 'true');
+        frontRow.appendChild(aisleFront);
 
         frontRow.appendChild(createSeatButton('A1'));
         frontRow.appendChild(createSeatButton('A2'));
@@ -230,6 +232,15 @@ $defaultCapacity = !empty($creneaux) ? (int) $creneaux[0]['places'] : 16;
             var row = document.createElement('div');
             row.className = 'cabin-row';
             for (var col = 1; col <= 4 && placed < total; col++) {
+                if (col === 3) {
+                    var aisle = document.createElement('div');
+                    aisle.className = 'cabin-aisle';
+                    aisle.setAttribute('aria-hidden', 'true');
+                    if (rIdx === 1) {
+                        aisle.textContent = 'Couloir';
+                    }
+                    row.appendChild(aisle);
+                }
                 var code = rowLetters[rIdx] + col;
                 row.appendChild(createSeatButton(code));
                 placed++;
