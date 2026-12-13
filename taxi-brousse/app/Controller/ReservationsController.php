@@ -226,6 +226,79 @@ class ReservationsController
         $this->app->redirect('/reservations/' . $orderId);
     }
 
+    public function softDelete($id): void
+    {
+        $orderId = (int) $id;
+        $order = $this->findOrderById($orderId);
+        if (!$order) {
+            $this->app->halt(404, 'Réservation introuvable.');
+            return;
+        }
+
+        $this->db->beginTransaction();
+        try {
+            // Libérer les places si la commande n'était pas déjà annulée
+            if ($order['status'] !== 'annulee') {
+                $stmtLines = $this->db->prepare('SELECT product_id, quantity FROM order_lines WHERE order_id = :oid');
+                $stmtLines->execute([':oid' => $orderId]);
+                foreach ($stmtLines->fetchAll(PDO::FETCH_ASSOC) as $line) {
+                    $this->db->prepare('UPDATE products SET available_seats = available_seats + :qty WHERE id = :pid')
+                        ->execute([':qty' => (int) $line['quantity'], ':pid' => (int) $line['product_id']]);
+                }
+            }
+
+            // Suppression logique : on remplit deleted_at au lieu d'effacer la ligne
+            $this->db->prepare("UPDATE orders SET deleted_at = datetime('now') WHERE id = :id")
+                ->execute([':id' => $orderId]);
+
+            $this->db->commit();
+        } catch (\Throwable $e) {
+            if ($this->db->inTransaction()) {
+                $this->db->rollBack();
+            }
+        }
+
+        $this->app->redirect('/reservations');
+    }
+
+    public function forceDelete($id): void
+    {
+        $orderId = (int) $id;
+        $stmtOrder = $this->db->prepare('SELECT id, status, deleted_at FROM orders WHERE id = :id');
+        $stmtOrder->execute([':id' => $orderId]);
+        $order = $stmtOrder->fetch(PDO::FETCH_ASSOC);
+
+        if (!$order) {
+            $this->app->halt(404, 'Réservation introuvable.');
+            return;
+        }
+
+        $this->db->beginTransaction();
+        try {
+            // Libérer les places si la commande était encore active
+            if ($order['status'] !== 'annulee' && $order['deleted_at'] === null) {
+                $stmtLines = $this->db->prepare('SELECT product_id, quantity FROM order_lines WHERE order_id = :oid');
+                $stmtLines->execute([':oid' => $orderId]);
+                foreach ($stmtLines->fetchAll(PDO::FETCH_ASSOC) as $line) {
+                    $this->db->prepare('UPDATE products SET available_seats = available_seats + :qty WHERE id = :pid')
+                        ->execute([':qty' => (int) $line['quantity'], ':pid' => (int) $line['product_id']]);
+                }
+            }
+
+            // Suppression définitive (order_lines est supprimé par ON DELETE CASCADE)
+            $this->db->prepare('DELETE FROM orders WHERE id = :id')
+                ->execute([':id' => $orderId]);
+
+            $this->db->commit();
+        } catch (\Throwable $e) {
+            if ($this->db->inTransaction()) {
+                $this->db->rollBack();
+            }
+        }
+
+        $this->app->redirect('/reservations');
+    }
+
     public function createForm(): void
     {
         $query = $this->app->request()->query;
@@ -446,13 +519,24 @@ class ReservationsController
 
         $this->db->beginTransaction();
         try {
-            $customersModel = new Customers($this->db);
-            $customerId = $customersModel->create([
-                'full_name' => $customerName,
-                'phone' => $customerPhone,
-                'cin_or_id' => $customerCin,
-                'address' => null,
-            ]);
+            // Réutiliser le client existant pour éviter les doublons
+            $stmtExisting = $this->db->prepare(
+                'SELECT id FROM customers WHERE full_name = :name AND is_deleted = 0 ORDER BY id ASC LIMIT 1'
+            );
+            $stmtExisting->execute([':name' => $customerName]);
+            $existingCustomerId = $stmtExisting->fetchColumn();
+
+            if ($existingCustomerId !== false) {
+                $customerId = (int) $existingCustomerId;
+            } else {
+                $customersModel = new Customers($this->db);
+                $customerId = $customersModel->create([
+                    'full_name' => $customerName,
+                    'phone' => $customerPhone,
+                    'cin_or_id' => $customerCin,
+                    'address' => null,
+                ]);
+            }
 
             $stmtOrder = $this->db->prepare(
                 'INSERT INTO orders (customer_id, user_id, status, total_amount, notes)
