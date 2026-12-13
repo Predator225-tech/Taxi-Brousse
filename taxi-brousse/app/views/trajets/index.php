@@ -10,6 +10,42 @@ $isManager = isset($authUser)
     && is_array($authUser)
     && isset($authUser['role'])
     && in_array($authUser['role'], ['gestionnaire', 'administrateur'], true);
+
+$currentSort = isset($filters['sort']) ? (string) $filters['sort'] : 'created_at';
+$currentDir = isset($filters['dir']) ? (string) $filters['dir'] : 'DESC';
+$filterDate = isset($filters['date']) ? (string) $filters['date'] : '';
+
+$baseParams = [
+    'q' => isset($filters['q']) ? (string) $filters['q'] : '',
+    'category_id' => isset($filters['category_id']) ? (string) $filters['category_id'] : '',
+    'status' => isset($filters['status']) ? (string) $filters['status'] : 'active',
+    'date' => $filterDate,
+    'per_page' => isset($filters['per_page']) ? (int) $filters['per_page'] : 10,
+];
+
+$sortLink = static function (string $column, string $label) use ($baseParams, $currentSort, $currentDir, $e): string {
+    $nextDir = 'ASC';
+    $arrow = ' ↕';
+    if ($currentSort === $column) {
+        if ($currentDir === 'ASC') {
+            $nextDir = 'DESC';
+            $arrow = ' ↑';
+        }else{
+            $nextDir = 'ASC';
+            $arrow =  ' ↓';
+        }
+    }
+
+    $nextLabel = $nextDir === 'ASC' ? 'ordre croissant' : 'ordre decroissant';
+    $tooltip = 'Cliquer pour trier par' . $label . '(' . $nextLabel . ')';
+
+    $params = $baseParams;
+    $params['sort'] = $column;
+    $params['dir'] = $nextDir;
+    $params['page'] = 1;
+
+    return '<a href="?' . $e(http_build_query($params)) . '">' . $e($label) . $arrow . '</a>';
+};
 ?>
 <div class="toolbar">
     <div><h1>Trajets &amp; Billetterie</h1><p class="muted"><?= (int) ($pagination['total'] ?? 0) ?> trajet(s)</p></div>
@@ -45,6 +81,16 @@ $isManager = isset($authUser)
                 <?php endforeach; ?>
             </select>
         </div>
+        <div class="filter-field">
+            <label for="date">
+                Date de depart
+            </label>
+            <input type="date" name="date" id="date" value="<?= isset($filters['date']) ? $e($filters['date']):'' ?>">
+        </div>
+        <div class="filter-field">
+            <label for="date">Date de départ</label>
+            <input id="date" type="date" name="date" value="<?= $e($filterDate) ?>">
+        </div>
         <input type="hidden" name="sort" value="<?= $e($filters['sort'] ?? 'created_at') ?>">
         <input type="hidden" name="dir" value="<?= $e($filters['dir'] ?? 'DESC') ?>">
         <input type="hidden" name="per_page" value="<?= (int) ($filters['per_page'] ?? 10) ?>">
@@ -53,11 +99,38 @@ $isManager = isset($authUser)
 </section>
 <section class="card">
     <?php if ($items === []): ?>
-        <p class="empty">Aucun trajet ne correspond aux filtres.</p>
+        <div class="empty">
+            <p>Aucun trajet ne correspond à vos critères de recherche ou de filtre.</p>
+            <a class="button secondary" href="<?= $e($baseUrl) ?>trajets">Réinitialiser les filtres</a>
+        </div>
     <?php else: ?>
+        <?php
+            $sortLabels = [
+                'name' => 'Trajet',
+                'departure_at' => 'Départ prévu',
+                'unit_price' => 'Tarif',
+                'created_at' => 'Date de création',
+            ];
+            $activeSortLabel = isset($sortLabels[$currentSort]) ? $sortLabels[$currentSort] : 'Date de création';
+            $activeDirLabel = $currentDir === 'ASC' ? 'croissant ↑' : 'décroissant ↓';
+        ?>
+        <p class="meta">
+            Tri actuel : <strong><?= $e($activeSortLabel) ?></strong> (<?= $e($activeDirLabel) ?>) · Cliquez sur un en-tête de colonne (↕) pour changer le tri.
+        </p>
         <div class="table-wrap">
             <table>
-                <thead><tr><th>Trajet</th><th>Départ</th><th>Arrivée</th><th>Départ prévu</th><th>À partir de</th><th>Places</th><th>Statut</th><th>Action</th></tr></thead>
+                <thead>
+                    <tr>
+                        <th><?= $sortLink('name', 'Trajet') ?></th>
+                        <th> Départ</th>
+                        <th> Arrivée </th>
+                        <th><?= $sortLink('departure_at', 'Départ prévu') ?></th>
+                        <th><?= $sortLink('unit_price', 'Tarif') ?></th>
+                        <th> Places </th>
+                        <th>Statut</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
                 <tbody>
                 <?php foreach ($items as $trajet): ?>
                     <tr>
@@ -87,6 +160,7 @@ $isManager = isset($authUser)
             'q' => $filters['q'] ?? '',
             'category_id' => $filters['category_id'] ?? '',
             'status' => $filters['status'] ?? 'active',
+            'date' => isset($filterDate['date']) ? (string) $filters['date'] : '',
             'sort' => $filters['sort'] ?? 'created_at',
             'dir' => $filters['dir'] ?? 'DESC',
             'per_page' => $filters['per_page'] ?? 10,
@@ -105,4 +179,19 @@ $isManager = isset($authUser)
         </nav>
     <?php endif; ?>
 </section>
+<script nonce="<?= $e($cspNonce) ?>">
+(function () {
+    var input = document.getElementById('q');
+    if (!input || !input.form) {
+        return;
+    }
+    var timer = null;
+    input.addEventListener('input', function () {
+        clearTimeout(timer);
+        timer = setTimeout(function () {
+            input.form.submit();
+        }, 400);
+    });
+})();
+</script>
 <?php include __DIR__ . '/../footer.php'; ?>
