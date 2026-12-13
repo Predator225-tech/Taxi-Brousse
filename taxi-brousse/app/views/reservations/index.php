@@ -4,28 +4,28 @@ include __DIR__ . '/../header.php';
 ?>
 <div class="toolbar">
     <div>
-        <h1>Réservations</h1>
-        <p class="muted"><?= count($reservations) ?> réservation(s)</p>
+        <h1><?= $e($tr('bookings.title', 'Réservations')) ?></h1>
+        <p class="muted"><?= count($reservations) ?> <?= $e($tr('bookings.count', 'réservation(s)')) ?></p>
     </div>
-    <a class="button" href="<?= $e($baseUrl) ?>reservations/create">Nouvelle réservation</a>
+    <a class="button" href="<?= $e($baseUrl) ?>reservations/create"><?= $e($tr('bookings.new', 'Nouvelle réservation')) ?></a>
 </div>
 
 <section class="card">
     <?php if (empty($reservations)): ?>
-        <p class="empty">Aucune réservation enregistrée pour le moment.</p>
+        <p class="empty"><?= $e($tr('bookings.empty', 'Aucune réservation enregistrée pour le moment.')) ?></p>
     <?php else: ?>
         <div class="table-wrap">
             <table>
                 <thead>
                     <tr>
                         <th>#</th>
-                        <th>Client</th>
-                        <th>Trajet</th>
-                        <th>Places</th>
-                        <th>Siège</th>
-                        <th>Total</th>
-                        <th>Statut</th>
-                        <th>Date</th>
+                        <th><?= $e($tr('bookings.col_client', 'Client')) ?></th>
+                        <th><?= $e($tr('bookings.col_trip', 'Trajet')) ?></th>
+                        <th><?= $e($tr('bookings.col_seats', 'Places')) ?></th>
+                        <th><?= $e($tr('bookings.col_seat_num', 'Siège')) ?></th>
+                        <th><?= $e($tr('bookings.col_total', 'Total')) ?></th>
+                        <th><?= $e($tr('bookings.col_status', 'Statut')) ?></th>
+                        <th><?= $e($tr('bookings.col_date', 'Date')) ?></th>
                     </tr>
                 </thead>
                 <tbody>

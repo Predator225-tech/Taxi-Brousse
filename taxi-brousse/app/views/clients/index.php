@@ -13,14 +13,14 @@ $isAdmin = isset($authUser)
 ?>
 <div class="toolbar">
     <div>
-        <h1>Utilisateurs</h1>
+        <h1><?= $e($tr('users.title', 'Utilisateurs')) ?></h1>
         <p class="muted"><?= (int) ($pagination['total'] ?? 0) ?> résultat(s)</p>
     </div>
     <div class="actions">
         <?php if ($isAdmin): ?>
-            <a class="button secondary" href="<?= $e($baseUrl) ?>admin/utilisateurs">Ajouter un gestionnaire / rôles</a>
+            <a class="button secondary" href="<?= $e($baseUrl) ?>admin/utilisateurs"><?= $e($tr('users.manage_roles', 'Ajouter un gestionnaire / rôles')) ?></a>
         <?php endif; ?>
-        <a class="button" href="<?= $e($base_url ?? '/') ?>clients/create">Nouvel utilisateur</a>
+        <a class="button" href="<?= $e($base_url ?? '/') ?>clients/create"><?= $e($tr('users.new', 'Nouvel utilisateur')) ?></a>
     </div>
 </div>
 <?php if (!empty($flash)): ?>

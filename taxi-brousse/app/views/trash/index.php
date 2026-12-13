@@ -13,8 +13,8 @@ $isAdmin = isset($authUser)
 
 <div class="toolbar">
     <div>
-        <h1>Corbeille &amp; restauration</h1>
-        <p class="muted">Éléments supprimés logiquement. La suppression définitive est réservée à l’administrateur.</p>
+        <h1><?= $e($tr('trash.title', 'Corbeille & restauration')) ?></h1>
+        <p class="muted"><?= $e($tr('trash.sub', 'Éléments supprimés logiquement. La suppression définitive est réservée à l’administrateur.')) ?></p>
     </div>
 </div>
 

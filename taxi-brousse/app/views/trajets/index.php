@@ -48,11 +48,11 @@ $sortLink = static function (string $column, string $label) use ($baseParams, $c
 };
 ?>
 <div class="toolbar">
-    <div><h1>Trajets &amp; Billetterie</h1><p class="muted"><?= (int) ($pagination['total'] ?? 0) ?> trajet(s)</p></div>
+    <div><h1><?= $e($tr('trips.title', 'Trajets & Billetterie')) ?></h1><p class="muted"><?= (int) ($pagination['total'] ?? 0) ?> <?= $e($tr('trips.count', 'trajet(s)')) ?></p></div>
     <?php if ($isManager): ?>
-        <a class="button" href="<?= $e($baseUrl) ?>trajets/create">Nouveau trajet</a>
+        <a class="button" href="<?= $e($baseUrl) ?>trajets/create"><?= $e($tr('trips.new', 'Nouveau trajet')) ?></a>
     <?php else: ?>
-        <a class="button" href="<?= $e($baseUrl) ?>reservations/create">Réserver un trajet</a>
+        <a class="button" href="<?= $e($baseUrl) ?>reservations/create"><?= $e($tr('trips.book', 'Réserver un trajet')) ?></a>
     <?php endif; ?>
 </div>
 <?php if (!empty($flash)): ?>
@@ -61,13 +61,13 @@ $sortLink = static function (string $column, string $label) use ($baseParams, $c
 <section class="card">
     <form class="filters" method="get" action="<?= $e($base_url ?? '/') ?>trajets">
         <div class="filter-field search">
-            <label for="q">Recherche</label>
-            <input id="q" name="q" value="<?= $e($filters['q'] ?? '') ?>" placeholder="Trajet, code, ville, véhicule">
+            <label for="q"><?= $e($tr('trips.search', 'Recherche')) ?></label>
+            <input id="q" name="q" value="<?= $e($filters['q'] ?? '') ?>" placeholder="<?= $e($tr('trips.search_ph', 'Trajet, code, ville, véhicule')) ?>">
         </div>
         <div class="filter-field">
-            <label for="category_id">Catégorie</label>
+            <label for="category_id"><?= $e($tr('trips.category', 'Catégorie')) ?></label>
             <select id="category_id" name="category_id">
-                <option value="">Toutes</option>
+                <option value=""><?= $e($tr('trips.all', 'Toutes')) ?></option>
                 <?php foreach ($categories as $category): ?>
                     <option value="<?= (int) $category['id'] ?>" <?= (string) ($filters['category_id'] ?? '') === (string) $category['id'] ? 'selected' : '' ?>><?= $e($category['name']) ?></option>
                 <?php endforeach; ?>
@@ -82,13 +82,13 @@ $sortLink = static function (string $column, string $label) use ($baseParams, $c
             </select>
         </div>
         <div class="filter-field">
-            <label for="date">Date de départ</label>
+            <label for="date"><?= $e($tr('trips.date', 'Date de départ')) ?></label>
             <input id="date" type="date" name="date" value="<?= $e($filterDate) ?>">
         </div>
         <input type="hidden" name="sort" value="<?= $e($filters['sort'] ?? 'created_at') ?>">
         <input type="hidden" name="dir" value="<?= $e($filters['dir'] ?? 'DESC') ?>">
         <input type="hidden" name="per_page" value="<?= (int) ($filters['per_page'] ?? 10) ?>">
-        <button type="submit">Filtrer</button>
+        <button type="submit"><?= $e($tr('trips.filter', 'Filtrer')) ?></button>
     </form>
 </section>
 <section class="card">

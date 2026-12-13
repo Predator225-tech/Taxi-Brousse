@@ -11,39 +11,39 @@ foreach ($dailySeries as $point) {
 ?>
 <div class="toolbar">
     <div>
-        <h1>Tableau de bord</h1>
-        <p class="muted">Indicateurs clés et évolution du chiffre d’affaires (hors réservations annulées).</p>
+        <h1><?= $e($tr('dash.title', 'Tableau de bord')) ?></h1>
+        <p class="muted"><?= $e($tr('dash.subtitle', 'Indicateurs clés et évolution du chiffre d’affaires (hors réservations annulées).')) ?></p>
     </div>
     <form class="filters" method="get" action="<?= $e($baseUrl) ?>dashboard">
         <div class="filter-field">
-            <label for="period">Période</label>
+            <label for="period"><?= $e($tr('dash.period', 'Période')) ?></label>
             <select id="period" name="period">
-                <option value="7" <?= $period === '7' ? 'selected' : '' ?>>7 derniers jours</option>
-                <option value="30" <?= $period === '30' ? 'selected' : '' ?>>30 derniers jours</option>
-                <option value="all" <?= $period === 'all' ? 'selected' : '' ?>>Tout l’historique</option>
+                <option value="7" <?= $period === '7' ? 'selected' : '' ?>><?= $e($tr('dash.p7', '7 derniers jours')) ?></option>
+                <option value="30" <?= $period === '30' ? 'selected' : '' ?>><?= $e($tr('dash.p30', '30 derniers jours')) ?></option>
+                <option value="all" <?= $period === 'all' ? 'selected' : '' ?>><?= $e($tr('dash.pall', 'Tout l’historique')) ?></option>
             </select>
         </div>
-        <button type="submit">Actualiser</button>
+        <button type="submit"><?= $e($tr('dash.refresh', 'Actualiser')) ?></button>
     </form>
 </div>
 
 <div class="grid-3">
     <section class="card">
-        <span class="feature-tag">Aujourd’hui</span>
-        <h2><?= (int) $ordersToday ?> commande(s)</h2>
-        <p class="muted">Réservations créées aujourd’hui.</p>
+        <span class="feature-tag"><?= $e($tr('dash.today', 'Aujourd’hui')) ?></span>
+        <h2><?= (int) $ordersToday ?> <?= $e($tr('bookings.count', 'commande(s)')) ?></h2>
+        <p class="muted"><?= $e($tr('dash.today_desc', 'Réservations créées aujourd’hui.')) ?></p>
     </section>
 
     <section class="card">
-        <span class="feature-tag">Chiffre d’affaires</span>
+        <span class="feature-tag"><?= $e($tr('dash.revenue', 'Chiffre d’affaires')) ?></span>
         <h2><?= number_format((float) $revenue, 0, ',', ' ') ?> Ar</h2>
-        <p class="muted">Sur <?= (int) $totalOrders ?> commande(s) de la période.</p>
+        <p class="muted"><?= (int) $totalOrders ?> <?= $e($tr('bookings.count', 'commande(s)')) ?></p>
     </section>
 
     <section class="card">
-        <span class="feature-tag">En attente</span>
-        <h2><?= (int) $pendingOrders ?> commande(s)</h2>
-        <p class="muted">Statut <code>en_attente</code> à confirmer.</p>
+        <span class="feature-tag"><?= $e($tr('dash.pending', 'En attente')) ?></span>
+        <h2><?= (int) $pendingOrders ?> <?= $e($tr('bookings.count', 'commande(s)')) ?></h2>
+        <p class="muted"><code>en_attente</code></p>
     </section>
 </div>
 
@@ -68,9 +68,9 @@ foreach ($dailySeries as $point) {
 <?php endif; ?>
 
 <section class="card">
-    <h2>Évolution du chiffre d’affaires par jour</h2>
+    <h2><?= $e($tr('dash.chart_title', 'Évolution du chiffre d’affaires par jour')) ?></h2>
     <?php if (empty($dailySeries)): ?>
-        <p class="empty">Aucune réservation enregistrée sur cette période.</p>
+        <p class="empty"><?= $e($tr('dash.chart_empty', 'Aucune réservation enregistrée sur cette période.')) ?></p>
     <?php else: ?>
         <?php
         $count = count($dailySeries);

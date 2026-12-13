@@ -4,9 +4,9 @@ include __DIR__ . '/../header.php';
 ?>
 <div class="form-shell">
     <section class="card">
-        <h1>Mon profil</h1>
+        <h1><?= $e($tr('profile.title', 'Mon profil')) ?></h1>
         <p class="muted">
-            Rôle actuel : <strong><?= $e($user['role']) ?></strong> (non modifiable ici)
+            <?= $e($tr('profile.role', 'Rôle actuel')) ?> : <strong><?= $e($user['role']) ?></strong>
             · E-mail :
             <?php if (!empty($user['email_verified_at'])): ?>
                 <span class="badge success">Vérifié</span>
@@ -44,51 +44,51 @@ include __DIR__ . '/../header.php';
         <?php endif; ?>
 
         <div class="form-section">
-            <p class="form-section-title">1. Informations personnelles</p>
+            <p class="form-section-title"><?= $e($tr('profile.sec_info', '1. Informations personnelles')) ?></p>
             <form method="post" action="<?= $e($baseUrl) ?>profile">
                 <input type="hidden" name="_csrf_token" value="<?= $e($csrfToken) ?>">
                 <div class="form-grid">
                     <div class="field">
-                        <label for="full_name">Nom complet</label>
+                        <label for="full_name"><?= $e($tr('profile.name', 'Nom complet')) ?></label>
                         <input id="full_name" type="text" name="full_name" value="<?= $e($user['full_name']) ?>" required>
                     </div>
                     <div class="field">
-                        <label for="email">Adresse e-mail</label>
+                        <label for="email"><?= $e($tr('profile.email', 'Adresse e-mail')) ?></label>
                         <input id="email" type="email" name="email" value="<?= $e($user['email']) ?>" required>
                     </div>
                 </div>
-                <button type="submit">Enregistrer mes informations</button>
+                <button type="submit"><?= $e($tr('profile.save_info', 'Enregistrer mes informations')) ?></button>
             </form>
         </div>
 
         <div class="form-section">
-            <p class="form-section-title">2. Changer de mot de passe</p>
+            <p class="form-section-title"><?= $e($tr('profile.sec_pwd', '2. Changer de mot de passe')) ?></p>
             <form method="post" action="<?= $e($baseUrl) ?>profile/password">
                 <input type="hidden" name="_csrf_token" value="<?= $e($csrfToken) ?>">
                 <div class="field">
-                    <label for="current_password">Ancien mot de passe</label>
+                    <label for="current_password"><?= $e($tr('profile.cur_pwd', 'Ancien mot de passe')) ?></label>
                     <input id="current_password" type="password" name="current_password" required>
                 </div>
                 <div class="form-grid">
                     <div class="field">
-                        <label for="new_password">Nouveau mot de passe (min. 8 car.)</label>
+                        <label for="new_password"><?= $e($tr('profile.new_pwd', 'Nouveau mot de passe (min. 8 car.)')) ?></label>
                         <input id="new_password" type="password" name="new_password" minlength="8" required>
                     </div>
                     <div class="field">
-                        <label for="confirm_password">Confirmer le nouveau mot de passe</label>
+                        <label for="confirm_password"><?= $e($tr('profile.confirm_pwd', 'Confirmer le nouveau mot de passe')) ?></label>
                         <input id="confirm_password" type="password" name="confirm_password" minlength="8" required>
                     </div>
                 </div>
-                <button type="submit">Mettre à jour le mot de passe</button>
+                <button type="submit"><?= $e($tr('profile.save_pwd', 'Mettre à jour le mot de passe')) ?></button>
             </form>
         </div>
 
         <div class="form-section">
-            <p class="form-section-title">3. Préférences (langue et notifications)</p>
+            <p class="form-section-title"><?= $e($tr('profile.sec_prefs', '3. Préférences (langue et notifications)')) ?></p>
             <form method="post" action="<?= $e($baseUrl) ?>profile/preferences">
                 <input type="hidden" name="_csrf_token" value="<?= $e($csrfToken) ?>">
                 <div class="field">
-                    <label for="language">Langue de l’interface</label>
+                    <label for="language"><?= $e($tr('profile.lang_label', 'Langue de l’interface')) ?></label>
                     <select id="language" name="language">
                         <option value="fr" <?= (isset($prefs['language']) && $prefs['language'] === 'fr') ? 'selected' : '' ?>>Français (FR)</option>
                         <option value="en" <?= (isset($prefs['language']) && $prefs['language'] === 'en') ? 'selected' : '' ?>>English (EN)</option>
@@ -103,10 +103,10 @@ include __DIR__ . '/../header.php';
                             value="1"
                             <?= (!isset($prefs['notifications_enabled']) || (int) $prefs['notifications_enabled'] === 1) ? 'checked' : '' ?>
                         >
-                        <span>Activer les notifications (e-mails simulés et alertes)</span>
+                        <span><?= $e($tr('profile.notif_label', 'Activer les notifications (e-mails simulés et alertes)')) ?></span>
                     </label>
                 </div>
-                <button type="submit">Enregistrer mes préférences</button>
+                <button type="submit"><?= $e($tr('profile.save_prefs', 'Enregistrer mes préférences')) ?></button>
             </form>
         </div>
     </section>
