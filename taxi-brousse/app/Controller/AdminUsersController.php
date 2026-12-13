@@ -6,8 +6,10 @@ namespace App\Controller;
 
 use App\Model\Customers;
 use App\Model\User;
+use App\Utils\AuditLogger;
 use App\Utils\CsrfToken;
 use flight\Engine;
+use flight\Session;
 use flight\database\SimplePdo;
 use PDO;
 
@@ -15,12 +17,14 @@ class AdminUsersController
 {
     private Engine $app;
     private SimplePdo $db;
+    private Session $session;
     private CsrfToken $csrf;
 
-    public function __construct(Engine $app, SimplePdo $db, CsrfToken $csrf)
+    public function __construct(Engine $app, SimplePdo $db, Session $session, CsrfToken $csrf)
     {
         $this->app = $app;
         $this->db = $db;
+        $this->session = $session;
         $this->csrf = $csrf;
     }
 
@@ -65,7 +69,12 @@ class AdminUsersController
         $user->password_hash = password_hash($password, PASSWORD_DEFAULT);
         $user->role = $role;
         $user->is_active = 1;
+        $user->email_verified_at = gmdate('Y-m-d H:i:s');
         $user->save();
+
+        $actor = $this->session->get('user');
+        $actorId = is_array($actor) && isset($actor['id']) ? (int) $actor['id'] : null;
+        AuditLogger::log($this->db, $actorId, 'user_create', 'user', (int) $user->id, 'Création compte ' . $role . ' pour ' . $email);
 
         // Créer aussi une fiche dans customers si inexistante pour visibilité dans l'onglet Utilisateurs
         $stmtCheck = $this->db->prepare('SELECT id FROM customers WHERE full_name = :name AND is_deleted = 0 LIMIT 1');
@@ -99,8 +108,16 @@ class AdminUsersController
             return;
         }
 
+        $stmtOld = $this->db->prepare('SELECT role FROM users WHERE id = :id');
+        $stmtOld->execute([':id' => $userId]);
+        $oldRole = (string) $stmtOld->fetchColumn();
+
         $stmt = $this->db->prepare('UPDATE users SET role = :role WHERE id = :id');
         $stmt->execute([':role' => $role, ':id' => $userId]);
+
+        $actor = $this->session->get('user');
+        $actorId = is_array($actor) && isset($actor['id']) ? (int) $actor['id'] : null;
+        AuditLogger::log($this->db, $actorId, 'role_change', 'user', $userId, 'Rôle modifié : ' . $oldRole . ' → ' . $role);
 
         $this->app->redirect('/admin/utilisateurs');
     }
