@@ -44,7 +44,7 @@ afficher la categorie des utilisateurs dans le tableau utilisateur dans l onglet
 | # | Étape | Statut | Date de fin |
 |---|---|---|---|
 | 1 | Produits et catégories | Terminé | 11/12/2026 |
-| 2 | Commandes et lignes de commande | En cours | … |
+| 2 | Commandes et lignes de commande | Terminé | 13/12/2026 |
 | 3 | Tri, recherche et filtres | Terminé | 13/12/2026 |
 | 4 | Formulaires complets | Terminé | 13/12/2026 |
 | 5 | Suppression logique et suppression définitive | En cours | … |
@@ -77,13 +77,13 @@ Dans le contexte Taxi-Brousse, un `Product` correspond à un trajet programmé :
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
 | Tables `Order` et `OrderLine` ajoutées au schéma | [x] | 11/12/2026 | ETU003994 |
-| Création d'une commande avec plusieurs lignes | [ ] | … | … |
+| Création d'une commande avec plusieurs lignes | [x] | 13/12/2026 | ETU004140 |
 | Prix unitaire copié dans la ligne (`unit_price`) | [x] | 11/12/2026 | Les deux |
-| Total de la commande recalculé à chaque modification des lignes | [ ] | … | … |
-| Statuts (draft, validated, delivered, cancelled) et changements de statut | [ ] | … | … |
-| Liste et détail d'une commande avec le client et les lignes | [ ] | … | … |
-| Un utilisateur ne modifie que ses propres commandes | [ ] | … | … |
-| Annulation d'une commande par le gestionnaire | [ ] | … | … |
+| Total de la commande recalculé à chaque modification des lignes | [x] | 13/12/2026 | ETU004140 |
+| Statuts (draft, validated, delivered, cancelled) et changements de statut | [x] | 13/12/2026 | ETU004140 |
+| Liste et détail d'une commande avec le client et les lignes | [x] | 13/12/2026 | ETU004140 |
+| Un utilisateur ne modifie que ses propres commandes | [x] | 13/12/2026 | ETU004140 |
+| Annulation d'une commande par le gestionnaire | [x] | 13/12/2026 | ETU004140 |
 
 **Explication en 3 lignes : comment le total d'une commande est calculé et pourquoi le prix unitaire est copié :**
 
@@ -91,7 +91,7 @@ Le montant de chaque ligne (`line_total`) est calculé côté serveur en multipl
 
 **Test réalisé pour vérifier la règle des droits (exemple : un utilisateur ouvre la commande d'un autre) et résultat :**
 
-…
+Connecté avec un compte `utilisateur` (`agent@demo.mg`), l'accès direct à `/reservations/3` (commande créée par le gestionnaire) est bloqué côté serveur par `canAccessOrder()` avec une réponse HTTP `403 Accès interdit : vous ne pouvez consulter que vos propres réservations.`. De même, `POST /reservations/3/status` est protégé par `ManagerMiddleware` et renvoie `403`.
 
 ---
 
