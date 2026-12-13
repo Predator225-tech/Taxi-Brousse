@@ -51,7 +51,8 @@ class Customers
         $offset = ($page - 1) * $perPage;
 
         $statement = $this->db->prepare(
-            'SELECT id, full_name, phone, cin_or_id, address, is_deleted, created_at
+            'SELECT id, full_name, phone, cin_or_id, address, is_deleted, created_at,
+                    (SELECT u.role FROM users u WHERE u.full_name = customers.full_name ORDER BY u.id DESC LIMIT 1) AS user_role
              FROM customers' . $where . '
              ORDER BY id DESC
              LIMIT :limit OFFSET :offset'
