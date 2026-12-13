@@ -1,6 +1,6 @@
 <?php /** @var \Closure(mixed): string $e */ ?>
 </main>
-<footer>Taxi-Brousse · Environnement <?= $e($app_env ?? 'development') ?></footer>
+<footer>Taxi-Brousse · <?= isset($tr) && is_callable($tr) ? $e($tr('footer.env', 'Environnement')) : 'Environnement' ?> <?= $e($app_env ?? 'development') ?></footer>
 <script nonce="<?= $e($cspNonce ?? '') ?>">
     const offlineBanner = document.getElementById('offline-banner');
     const offlineMessage = document.getElementById('offline-message');

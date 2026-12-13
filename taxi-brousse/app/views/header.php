@@ -726,6 +726,71 @@ $tr = static function (string $key, string $fallback) use (&$t): string {
             font-weight: 500;
             cursor: pointer;
         }
+        .lang-dropdown {
+            position: relative;
+            display: inline-block;
+        }
+        .lang-dropdown summary {
+            list-style: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            min-height: 40px;
+            padding: 6px 12px;
+            border-radius: var(--radius-sm);
+            background: rgba(255, 255, 255, 0.10);
+            color: #ffffff;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            user-select: none;
+        }
+        .lang-dropdown summary::-webkit-details-marker { display: none; }
+        .lang-dropdown summary:hover { background: rgba(255, 255, 255, 0.18); }
+        .lang-menu {
+            position: absolute;
+            right: 0;
+            top: calc(100% + 6px);
+            min-width: 150px;
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            box-shadow: var(--shadow-md);
+            padding: 4px;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            z-index: 50;
+        }
+        .lang-menu a {
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+            gap: 8px;
+            padding: 8px 12px;
+            min-height: 36px;
+            color: var(--text);
+            border-radius: 6px;
+            font-weight: 500;
+        }
+        .lang-menu a:hover {
+            background: var(--accent-soft);
+            color: var(--navy);
+            text-decoration: none;
+        }
+        .lang-menu a.active-lang {
+            background: var(--accent-soft);
+            color: var(--accent);
+            font-weight: 700;
+        }
+        .flag-icon {
+            width: 20px;
+            height: 14px;
+            border-radius: 2px;
+            object-fit: cover;
+            box-shadow: 0 0 0 1px rgba(16, 35, 63, 0.18);
+            flex-shrink: 0;
+        }
     </style>
 </head>
 <body>
@@ -757,6 +822,22 @@ $tr = static function (string $key, string $fallback) use (&$t): string {
                 <a class="<?= $currentPath === '/login' ? 'active' : '' ?>" href="<?= $e($baseUrl) ?>login"><?= $e($tr('nav.login', 'Se connecter')) ?></a>
                 <a class="nav-cta" href="<?= $e($baseUrl) ?>register"><?= $e($tr('nav.register', 'Inscription')) ?></a>
             <?php endif; ?>
+            <details class="lang-dropdown">
+                <summary aria-label="Changer de langue">
+                    <img class="flag-icon" src="<?= $e($baseUrl) ?>img/flags/<?= $htmlLang === 'en' ? 'en' : 'fr' ?>.svg" alt="<?= $htmlLang === 'en' ? 'EN' : 'FR' ?>">
+                    <span><?= $htmlLang === 'en' ? 'EN' : 'FR' ?> ▾</span>
+                </summary>
+                <div class="lang-menu">
+                    <a class="<?= $htmlLang === 'fr' ? 'active-lang' : '' ?>" href="<?= $e($baseUrl) ?>language/fr">
+                        <img class="flag-icon" src="<?= $e($baseUrl) ?>img/flags/fr.svg" alt="FR">
+                        <span>Français</span>
+                    </a>
+                    <a class="<?= $htmlLang === 'en' ? 'active-lang' : '' ?>" href="<?= $e($baseUrl) ?>language/en">
+                        <img class="flag-icon" src="<?= $e($baseUrl) ?>img/flags/en.svg" alt="EN">
+                        <span>English</span>
+                    </a>
+                </div>
+            </details>
         </nav>
     </div>
 </header>

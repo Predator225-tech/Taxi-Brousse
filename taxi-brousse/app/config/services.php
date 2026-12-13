@@ -89,8 +89,12 @@ $csrfToken = new CsrfToken($session);
 $authUser = $session->get('user');
 $app->view()->set('authUser', $authUser);
 
-// Préférences utilisateur (langue fr/en et notifications) chargées depuis SQLite
+// Préférences utilisateur (langue fr/en et notifications) chargées depuis SQLite ou session
 $userLang = 'fr';
+$sessionLang = $session->get('lang');
+if (is_string($sessionLang) && in_array($sessionLang, ['fr', 'en'], true)) {
+    $userLang = $sessionLang;
+}
 $userNotifications = 1;
 if (is_array($authUser) && isset($authUser['id']) && $db instanceof SimplePdo) {
     try {
