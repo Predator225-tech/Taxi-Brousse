@@ -36,6 +36,14 @@ $tr = static function (string $key, string $fallback) use (&$t): string {
     }
     return $fallback;
 };
+$resolvedBackdropClass = 'backdrop-city-antananarivo';
+if (isset($pageBackdropClass) && is_string($pageBackdropClass) && $pageBackdropClass !== '') {
+    $resolvedBackdropClass = $pageBackdropClass;
+} elseif (strpos($currentPath, '/trajets') === 0) {
+    $resolvedBackdropClass = 'backdrop-fleet-classe';
+} elseif (strpos($currentPath, '/reservations') === 0) {
+    $resolvedBackdropClass = 'backdrop-fleet-standard';
+}
 ?>
 <!doctype html>
 <html lang="<?= $e($htmlLang) ?>">
@@ -80,6 +88,7 @@ $tr = static function (string $key, string $fallback) use (&$t): string {
         body {
             margin: 0;
             min-height: 100vh;
+            position: relative;
             display: flex;
             flex-direction: column;
             background: var(--bg);
@@ -87,6 +96,40 @@ $tr = static function (string $key, string $fallback) use (&$t): string {
             font: 16px/1.5 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
             -webkit-font-smoothing: antialiased;
         }
+        /* Arrière-plan immersif pleine largeur fondant vers le fond clair */
+        .page-backdrop {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 440px;
+            z-index: 0;
+            pointer-events: none;
+            background-color: var(--navy);
+            background-size: cover;
+            background-position: center;
+            transition: background-image 0.45s ease;
+        }
+        .page-backdrop::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(
+                180deg,
+                rgba(16, 35, 63, 0.42) 0%,
+                rgba(16, 35, 63, 0.22) 38%,
+                rgba(243, 246, 250, 0.82) 78%,
+                var(--bg) 100%
+            );
+        }
+        .backdrop-city-antsirabe { background-image: url('/img/cities/antsirabe.jpg'); }
+        .backdrop-city-toamasina { background-image: url('/img/cities/toamasina.jpg'); }
+        .backdrop-city-mahajanga { background-image: url('/img/cities/mahajanga.jpg'); }
+        .backdrop-city-fianarantsoa { background-image: url('/img/cities/fianarantsoa.jpg'); }
+        .backdrop-city-antananarivo { background-image: url('/img/cities/antananarivo.jpg'); }
+        .backdrop-fleet-standard { background-image: url('/img/fleet/standard.jpg'); }
+        .backdrop-fleet-classe { background-image: url('/img/fleet/classe.jpg'); }
+        .backdrop-fleet-premium { background-image: url('/img/fleet/premium.jpg'); }
         a {
             color: var(--accent);
             text-decoration: none;
@@ -186,12 +229,18 @@ $tr = static function (string $key, string $fallback) use (&$t): string {
 
         /* Layout principal */
         main {
+            position: relative;
+            z-index: 1;
             flex: 1;
             width: min(1160px, 100%);
             margin: 0 auto;
             padding: var(--space-4) var(--space-3);
             display: flex;
             flex-direction: column;
+        }
+        footer {
+            position: relative;
+            z-index: 1;
         }
         h1 {
             margin: 0 0 var(--space-2);
@@ -1211,6 +1260,7 @@ $tr = static function (string $key, string $fallback) use (&$t): string {
         </nav>
     </div>
 </header>
+<div id="page-backdrop" class="page-backdrop <?= $e($resolvedBackdropClass) ?>" aria-hidden="true"></div>
 <main>
 <div id="offline-banner" class="notice error" role="alert" hidden>
     <span id="offline-message">Connexion réseau perdue : vous êtes hors ligne. Vos saisies sont conservées.</span>
