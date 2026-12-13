@@ -25,6 +25,7 @@ use App\Controller\AdminUsersController;
 use App\Controller\AuditController;
 use App\Controller\DashboardController;
 use App\Controller\DisponibilitesController;
+use App\Controller\TrashController;
 
 $router->group('', function (Router $router) use ($config, $app) {
     $router->get('/', [HomeController::class, 'index']);
@@ -75,6 +76,7 @@ $router->group('', function (Router $router) use ($config, $app) {
             $router->get('/profile', [ProfileController::class, 'index']);
             $router->post('/profile', [ProfileController::class, 'updateInfo']);
             $router->post('/profile/password', [ProfileController::class, 'updatePassword']);
+            $router->post('/profile/preferences', [ProfileController::class, 'updatePreferences']);
             $router->post('/resend-verification', [AuthController::class, 'resendVerification']);
 
         }, [AuthMiddleware::class]);
@@ -92,6 +94,11 @@ $router->group('', function (Router $router) use ($config, $app) {
             // Créneaux des voitures (remettre disponible après voyage)
             $router->get('/disponibilites', [DisponibilitesController::class, 'index']);
             $router->post('/disponibilites/@id:[0-9]+/remettre-disponible', [DisponibilitesController::class, 'markAvailable']);
+
+            // Corbeille et restauration
+            $router->get('/corbeille', [TrashController::class, 'index']);
+            $router->post('/corbeille/reservations/@id:[0-9]+/restore', [TrashController::class, 'restoreOrder']);
+            $router->post('/corbeille/clients/@id:[0-9]+/restore', [TrashController::class, 'restoreCustomer']);
 
             // Trajets : créer, modifier et supprimer
             $router->get('/trajets/create', [TrajetsController::class, 'createForm']);

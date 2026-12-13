@@ -70,5 +70,6 @@ Les fichiers locaux ou sensibles ne doivent jamais être commités : `vendor/`, 
 
 - **Comptes de démonstration (`seed.sql`) :** voir [taxi-brousse/sql/comptes-demo.md](taxi-brousse/sql/comptes-demo.md) (mot de passe : `Demo1234!` pour `admin@demo.mg`, `gestionnaire@demo.mg` et `agent@demo.mg`).
 - **Envoi d'e-mails (mot de passe oublié et vérification d'adresse) :** en environnement local, les e-mails sont simulés par `App\Utils\MailSimulator` et enregistrés dans `taxi-brousse/app/log/mail.log` (avec un lien affiché en mode démonstration).
+- **État des fonctionnalités :** les niveaux 1, 2 et 3 (parties 1 et 2) sont implémentés. Restent volontairement hors périmètre local : l'envoi d'e-mails via un serveur SMTP externe de production et la purge automatique planifiée de la corbeille (gérée manuellement par l'administrateur).
 
 
