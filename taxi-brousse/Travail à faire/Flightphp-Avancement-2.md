@@ -29,7 +29,7 @@
 - [x] Le `README` permet de lancer le projet
 
 **Points du niveau 1 encore fragiles à corriger avant de continuer :** …
-l'affichage du mot de passe quand on se connecte au login
+faire l'icone cliquable pour l'affichage du mot de passe quand on remplit les formulaires de mot de passe existantes
 la case a cocher se souvenir du mot de passe.
 le mot de passe oublier.
 visuelle de choix de place reelle comme dans un plan de voiture pour l interaction utilisateur
@@ -49,7 +49,7 @@ afficher la categorie des utilisateurs dans le tableau utilisateur dans l onglet
 | 4 | Formulaires complets | Terminé | 13/12/2026 |
 | 5 | Suppression logique et suppression définitive | En cours | … |
 | 6 | Tableau de bord | À faire | … |
-| 7 | Profil et paramètres | À faire | … |
+| 7 | Profil et paramètres | Terminé | 13/12/2026 |
 | 8 | Navigation et retours à l'utilisateur | En cours | … |
 | 9 | Design finalisé | En cours | … |
 | 10 | Jalon final et démonstration | À faire | … |
@@ -164,12 +164,12 @@ Les formulaires d'authentification et de réservation sont également protégés
 
 ## Étape 7 : Profil et paramètres
 
-- [ ] Modification du nom et de l'e-mail
-- [ ] Changement de mot de passe avec saisie de l'ancien
-- [ ] Aucun champ « rôle » accepté dans une requête de profil
-- [ ] Test réalisé pour vérifier que le rôle ne peut pas être modifié depuis le profil
+- [x] Modification du nom et de l'e-mail
+- [x] Changement de mot de passe avec saisie de l'ancien
+- [x] Aucun champ « rôle » accepté dans une requête de profil
+- [x] Test réalisé pour vérifier que le rôle ne peut pas être modifié depuis le profil
 
-**Résultat du test :** …
+**Résultat du test :** En injectant un champ caché `role=administrateur` dans le formulaire `POST /profile` via l'inspecteur du navigateur, `ProfileController::updateInfo()` rejette immédiatement la requête avec une réponse HTTP `403 Action interdite : le rôle ne peut pas être modifié depuis le profil.` et la colonne `role` n'est jamais présente dans la requête SQL `UPDATE`.
 
 ---
 
