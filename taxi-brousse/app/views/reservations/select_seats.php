@@ -47,6 +47,7 @@ $defaultCapacity = !empty($creneaux) ? (int) $creneaux[0]['places'] : 16;
                 <input type="hidden" name="customer_phone" value="<?= $e($booking['customer_phone']) ?>">
                 <input type="hidden" name="customer_cin" value="<?= $e($booking['customer_cin']) ?>">
                 <input type="hidden" name="notes" value="<?= $e($booking['notes']) ?>">
+                <input type="hidden" name="idempotency_key" value="<?= isset($idempotencyKey) ? $e($idempotencyKey) : '' ?>">
                 <input type="hidden" id="selected-seats-input" name="seat_number" value="">
 
                 <div class="form-section">

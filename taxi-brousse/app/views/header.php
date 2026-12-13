@@ -29,9 +29,16 @@ $isAdminNav = isset($authUser)
     && is_array($authUser)
     && isset($authUser['role'])
     && $authUser['role'] === 'administrateur';
+$htmlLang = isset($userLang) && $userLang === 'en' ? 'en' : 'fr';
+$tr = static function (string $key, string $fallback) use (&$t): string {
+    if (isset($t) && is_callable($t)) {
+        return (string) $t($key);
+    }
+    return $fallback;
+};
 ?>
 <!doctype html>
-<html lang="fr">
+<html lang="<?= $e($htmlLang) ?>">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -729,27 +736,32 @@ $isAdminNav = isset($authUser)
             <span>Taxi-Brousse</span>
         </a>
         <nav aria-label="Navigation principale">
-            <a class="<?= $currentPath === '/' ? 'active' : '' ?>" href="<?= $e($baseUrl) ?>">Accueil</a>
+            <a class="<?= $currentPath === '/' ? 'active' : '' ?>" href="<?= $e($baseUrl) ?>"><?= $e($tr('nav.home', 'Accueil')) ?></a>
             <?php if ($isManagerNav): ?>
-                <a class="<?= strpos($currentPath, '/clients') === 0 ? 'active' : '' ?>" href="<?= $e($baseUrl) ?>clients">Utilisateurs</a>
-                <a class="<?= strpos($currentPath, '/disponibilites') === 0 ? 'active' : '' ?>" href="<?= $e($baseUrl) ?>disponibilites">Créneaux</a>
-                <a class="<?= strpos($currentPath, '/dashboard') === 0 ? 'active' : '' ?>" href="<?= $e($baseUrl) ?>dashboard">Tableau de bord</a>
+                <a class="<?= strpos($currentPath, '/clients') === 0 ? 'active' : '' ?>" href="<?= $e($baseUrl) ?>clients"><?= $e($tr('nav.users', 'Utilisateurs')) ?></a>
+                <a class="<?= strpos($currentPath, '/disponibilites') === 0 ? 'active' : '' ?>" href="<?= $e($baseUrl) ?>disponibilites"><?= $e($tr('nav.slots', 'Créneaux')) ?></a>
+                <a class="<?= strpos($currentPath, '/dashboard') === 0 ? 'active' : '' ?>" href="<?= $e($baseUrl) ?>dashboard"><?= $e($tr('nav.dashboard', 'Tableau de bord')) ?></a>
+                <a class="<?= strpos($currentPath, '/corbeille') === 0 ? 'active' : '' ?>" href="<?= $e($baseUrl) ?>corbeille"><?= $e($tr('nav.trash', 'Corbeille')) ?></a>
             <?php endif; ?>
             <?php if ($isAdminNav): ?>
-                <a class="<?= strpos($currentPath, '/admin/voitures') === 0 ? 'active' : '' ?>" href="<?= $e($baseUrl) ?>admin/voitures">Administration</a>
-                <a class="<?= strpos($currentPath, '/admin/utilisateurs') === 0 ? 'active' : '' ?>" href="<?= $e($baseUrl) ?>admin/utilisateurs">Comptes</a>
-                <a class="<?= strpos($currentPath, '/admin/journal') === 0 ? 'active' : '' ?>" href="<?= $e($baseUrl) ?>admin/journal">Journal</a>
+                <a class="<?= strpos($currentPath, '/admin/voitures') === 0 ? 'active' : '' ?>" href="<?= $e($baseUrl) ?>admin/voitures"><?= $e($tr('nav.admin', 'Administration')) ?></a>
+                <a class="<?= strpos($currentPath, '/admin/utilisateurs') === 0 ? 'active' : '' ?>" href="<?= $e($baseUrl) ?>admin/utilisateurs"><?= $e($tr('nav.accounts', 'Comptes')) ?></a>
+                <a class="<?= strpos($currentPath, '/admin/journal') === 0 ? 'active' : '' ?>" href="<?= $e($baseUrl) ?>admin/journal"><?= $e($tr('nav.journal', 'Journal')) ?></a>
             <?php endif; ?>
-            <a class="<?= strpos($currentPath, '/trajets') === 0 ? 'active' : '' ?>" href="<?= $e($baseUrl) ?>trajets">Trajets</a>
+            <a class="<?= strpos($currentPath, '/trajets') === 0 ? 'active' : '' ?>" href="<?= $e($baseUrl) ?>trajets"><?= $e($tr('nav.trips', 'Trajets')) ?></a>
             <?php if (isset($authUser) && is_array($authUser)): ?>
-                <a class="<?= strpos($currentPath, '/reservations') === 0 ? 'active' : '' ?>" href="<?= $e($baseUrl) ?>reservations">Réservations</a>
+                <a class="<?= strpos($currentPath, '/reservations') === 0 ? 'active' : '' ?>" href="<?= $e($baseUrl) ?>reservations"><?= $e($tr('nav.bookings', 'Réservations')) ?></a>
                 <a class="nav-user <?= strpos($currentPath, '/profile') === 0 ? 'active' : '' ?>" href="<?= $e($baseUrl) ?>profile"><?= $e($authUser['full_name']) ?> · <?= $e($authUser['role']) ?></a>
-                <a href="<?= $e($baseUrl) ?>logout">Se déconnecter</a>
+                <a href="<?= $e($baseUrl) ?>logout"><?= $e($tr('nav.logout', 'Se déconnecter')) ?></a>
             <?php else: ?>
-                <a class="<?= $currentPath === '/login' ? 'active' : '' ?>" href="<?= $e($baseUrl) ?>login">Se connecter</a>
-                <a class="nav-cta" href="<?= $e($baseUrl) ?>register">Inscription</a>
+                <a class="<?= $currentPath === '/login' ? 'active' : '' ?>" href="<?= $e($baseUrl) ?>login"><?= $e($tr('nav.login', 'Se connecter')) ?></a>
+                <a class="nav-cta" href="<?= $e($baseUrl) ?>register"><?= $e($tr('nav.register', 'Inscription')) ?></a>
             <?php endif; ?>
         </nav>
     </div>
 </header>
 <main>
+<div id="offline-banner" class="notice error" role="alert" hidden>
+    <span id="offline-message">Connexion réseau perdue : vous êtes hors ligne. Vos saisies sont conservées.</span>
+    <button type="button" id="retry-network-btn" class="button secondary">Réessayer</button>
+</div>

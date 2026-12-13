@@ -2,8 +2,60 @@
 </main>
 <footer>Taxi-Brousse · Environnement <?= $e($app_env ?? 'development') ?></footer>
 <script nonce="<?= $e($cspNonce ?? '') ?>">
+    const offlineBanner = document.getElementById('offline-banner');
+    const offlineMessage = document.getElementById('offline-message');
+    const retryBtn = document.getElementById('retry-network-btn');
+    let pendingForm = null;
+
+    function showOfflineBanner(message) {
+        if (!offlineBanner) {
+            return;
+        }
+        if (offlineMessage && message) {
+            offlineMessage.textContent = message;
+        }
+        offlineBanner.hidden = false;
+    }
+
+    function hideOfflineBanner() {
+        if (offlineBanner) {
+            offlineBanner.hidden = true;
+        }
+    }
+
+    window.addEventListener('offline', () => {
+        showOfflineBanner('Connexion réseau perdue : vous êtes hors ligne. Vos saisies sont conservées.');
+    });
+
+    window.addEventListener('online', () => {
+        hideOfflineBanner();
+    });
+
+    if (retryBtn) {
+        retryBtn.addEventListener('click', () => {
+            if (!navigator.onLine) {
+                showOfflineBanner('Toujours hors ligne. Vérifiez votre connexion puis réessayez.');
+                return;
+            }
+            hideOfflineBanner();
+            if (pendingForm) {
+                pendingForm.dataset.submitting = 'false';
+                pendingForm.submit();
+            } else {
+                window.location.reload();
+            }
+        });
+    }
+
     document.querySelectorAll('form[method="post" i]').forEach((form) => {
         form.addEventListener('submit', (event) => {
+            if (!navigator.onLine) {
+                event.preventDefault();
+                pendingForm = form;
+                form.dataset.submitting = 'false';
+                showOfflineBanner('Envoi impossible hors ligne. Vos saisies sont conservées ; cliquez sur Réessayer dès le retour du réseau.');
+                return;
+            }
             if (form.dataset.submitting === 'true') {
                 event.preventDefault();
                 return;

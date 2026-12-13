@@ -44,6 +44,12 @@ class ReservationsController
                 WHERE o.deleted_at IS NULL';
 
         $params = [];
+        $query = $this->app->request()->query;
+        $statusFilter = isset($query['status']) ? trim((string) $query['status']) : '';
+        if (in_array($statusFilter, ['en_attente', 'confirmee', 'embarquee', 'annulee'], true)) {
+            $sql .= ' AND o.status = :status_filter';
+            $params[':status_filter'] = $statusFilter;
+        }
         if (!$isManager && is_array($authUser) && isset($authUser['id'])) {
             $sql .= ' AND o.user_id = :user_id';
             $params[':user_id'] = (int) $authUser['id'];
@@ -433,6 +439,7 @@ class ReservationsController
             'trajet' => $trajet,
             'creneaux' => $creneaux,
             'takenSeats' => $takenSeats,
+            'idempotencyKey' => bin2hex(random_bytes(16)),
             'booking' => [
                 'product_id' => $productId,
                 'status_voiture_id' => $statusVoitureId,
@@ -460,6 +467,20 @@ class ReservationsController
         $quantity = 1;
         $seatNumber = '';
         $notes = '';
+        $idempotencyKey = '';
+
+        if (isset($data['idempotency_key'])) {
+            $idempotencyKey = trim((string) $data['idempotency_key']);
+        }
+        if ($idempotencyKey !== '') {
+            $stmtDup = $this->db->prepare('SELECT id FROM orders WHERE idempotency_key = :key LIMIT 1');
+            $stmtDup->execute([':key' => $idempotencyKey]);
+            $existingOrderId = $stmtDup->fetchColumn();
+            if ($existingOrderId !== false) {
+                $this->app->redirect('/reservations/' . (int) $existingOrderId);
+                return;
+            }
+        }
         $disponibiliteId = 0;
 
         if (isset($data['disponibilite_voiture_id'])) {
@@ -585,8 +606,8 @@ class ReservationsController
             }
 
             $stmtOrder = $this->db->prepare(
-                'INSERT INTO orders (customer_id, user_id, status, total_amount, notes)
-                 VALUES (:customer_id, :user_id, :status, :total_amount, :notes)'
+                'INSERT INTO orders (customer_id, user_id, status, total_amount, notes, idempotency_key)
+                 VALUES (:customer_id, :user_id, :status, :total_amount, :notes, :idempotency_key)'
             );
             $stmtOrder->execute([
                 ':customer_id' => $customerId,
@@ -594,6 +615,7 @@ class ReservationsController
                 ':status' => 'en_attente',
                 ':total_amount' => $totalAmount,
                 ':notes' => $notes !== '' ? $notes : null,
+                ':idempotency_key' => $idempotencyKey !== '' ? $idempotencyKey : null,
             ]);
             $orderId = (int) $this->db->lastInsertId();
 
