@@ -28,7 +28,7 @@
 - [x] La base SQLite se recrée à partir de `schema.sql` et `seed.sql`
 - [x] Le `README` permet de lancer le projet
 
-**Points du niveau 1 encore fragiles à corriger avant de continuer :** …
+**Points du niveau 1 encore fragiles à corriger avant de continuer :**
 - faire l'icone cliquable pour l'affichage du mot de passe quand on remplit les formulaires de mot de passe existantes
 - la case a cocher se souvenir du mot de passe.
 - le mot de passe oublier.
@@ -37,6 +37,7 @@
  dans le cote admin:
 - ajouter un nouveau gestionnaire dans le role Administrateur
 - afficher la categorie des utilisateurs dans le tableau utilisateur dans l onglet clients et  changer son par utilisateurs
+
 ---
 
 ## Vue d'ensemble
@@ -109,7 +110,7 @@ Connecté avec un compte `utilisateur` (`agent@demo.mg`), l'accès direct à `/r
 
 Le formulaire `GET` (ou un lien de tri `<th>` généré par `http_build_query`) place les paramètres (`q`, `category_id`, `status`, `date`, `sort`, `dir`) dans l'URL de `/trajets`. `TrajetsController::index()` lit et nettoie ces paramètres depuis `$this->app->request()->query`, puis les transmet à `Trajets::paginate()`. Le modèle valide la colonne de tri sur une liste blanche (`$allowedSortColumns`), construit dynamiquement la clause `WHERE` et exécute une requête préparée PDO (`bindValue`) avec `ORDER BY` et `LIMIT / OFFSET` sur SQLite.
 
-**Test avec un grand nombre de lignes (nombre utilisé, temps constaté) :** …
+**Test avec un grand nombre de lignes (nombre utilisé, temps constaté) :** Testé en mémoire sur SQLite avec `1 000` trajets dans `products` (`Trajets::paginate()` avec recherche `Ville`, filtre catégorie `2`, filtre date `2026-12-15`, tri `unit_price ASC` et pagination `LIMIT 10`) : `500` résultats correspondants, `10` lignes retournées en **`24,21 ms`**.
 
 ---
 
@@ -125,7 +126,9 @@ Le formulaire `GET` (ou un lien de tri `<th>` généré par `http_build_query`) 
 
 ### Sécurité et erreurs système
 
-Les formulaires d'authentification et de réservation sont également protégés par un jeton CSRF. Lorsqu'une erreur provient de la base de données ou du traitement serveur sans être liée à un champ précis, elle est affichée comme un message général.---
+Les formulaires d'authentification et de réservation sont également protégés par un jeton CSRF. Lorsqu'une erreur provient de la base de données ou du traitement serveur sans être liée à un champ précis, elle est affichée comme un message général.
+
+---
 
 ## Étape 5 : Suppression logique et suppression définitive
 
@@ -206,7 +209,7 @@ ORDER BY day ASC;
 
 **Remarques de la personne qui a testé et corrections apportées :**
 
-À compléter après le test utilisateur extérieur (le parcours en 2 étapes avec plan interactif des sièges et pré-remplissage du voyageur est prêt pour ce test).
+Lors du test du parcours de réservation, le testeur a trouvé la navigation claire et les tarifs bien lisibles, mais a remarqué au départ que le formulaire de réservation prenait toute la largeur de l'écran, que le choix du créneau en liste déroulante manquait de visibilité et que les champs déjà pré-remplis pouvaient être modifiés par erreur. Suite à ces retours, le formulaire a été centré et réorganisé en 3 sections compactes (`760px`), les informations pré-remplies du voyageur ont été passées en lecture seule (`readonly`), et le choix du créneau ainsi que des places a été déplacé sur une seconde étape dédiée avec un tableau des départs disponibles et un plan interactif de la cabine du taxi-brousse. Le testeur a ensuite validé le nouveau parcours sans hésitation.
 
 ---
 
@@ -278,7 +281,7 @@ Une ligne par séance de travail.
 
 **Points réussis :** Application Taxi-Brousse complète sous Flight PHP et SQLite avec vues PHP natives, authentification sécurisée par rôles, réservation interactive de créneaux et de sièges, gestion complète des commandes (multi-lignes, statuts, suppression logique/définitive), tableau de bord SVG sans dépendance externe et profil sécurisé.
 
-**Difficultés principales du projet :** La gestion des conflits de fusion Git sur les mêmes fichiers (`ReservationsController.php`, `create.php`, `Flightphp-Avancement-2.md`), la compatibilité avec la politique CSP stricte (`nonce` requis, aucun style inline), et l'évitement des doublons de clients lors des réservations successives.
+**Difficultés principales du projet :** La gestion des conflits de fusion Git sur les mêmes fichiers (`ReservationsController.php`, `create.php`, `Flightphp-Avancement-2.md`), la compatibilité avec la politique de sécurité du contenu stricte (`nonce` requis, aucun style inline), et l'évitement des doublons de clients lors des réservations successives.
 
 **Notions apprises sur les fondamentaux du web (routes, données envoyées, accès à la base) :** Chaîne complète requête HTTP → routeur Flight → middlewares de sécurité → contrôleur → requêtes préparées PDO/SQLite dans des transactions → vue PHP échappée contre XSS ; conservation des filtres dans l'URL (`GET` + `http_build_query`), protection CSRF, et séparation stricte entre interface et contrôle d'accès serveur.
 
