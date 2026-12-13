@@ -5,13 +5,42 @@ include __DIR__ . '/../header.php';
 <div class="form-shell">
     <section class="card">
         <h1>Mon profil</h1>
-        <p class="muted">Rôle actuel : <strong><?= $e($user['role']) ?></strong> (non modifiable ici)</p>
+        <p class="muted">
+            Rôle actuel : <strong><?= $e($user['role']) ?></strong> (non modifiable ici)
+            · E-mail :
+            <?php if (!empty($user['email_verified_at'])): ?>
+                <span class="badge success">Vérifié</span>
+            <?php else: ?>
+                <span class="badge danger">Non vérifié</span>
+            <?php endif; ?>
+        </p>
 
         <?php if (!empty($error)): ?>
             <div class="notice error"><?= $e($error) ?></div>
         <?php endif; ?>
         <?php if (!empty($success)): ?>
             <div class="notice success"><?= $e($success) ?></div>
+        <?php endif; ?>
+
+        <?php if (!empty($demoVerifyUrl)): ?>
+            <div class="notice">
+                Lien de vérification simulé (voir aussi <code>app/log/mail.log</code>) :
+                <a href="<?= $e($demoVerifyUrl) ?>"><strong>Confirmer mon adresse e-mail</strong></a>
+            </div>
+        <?php endif; ?>
+
+        <?php if (empty($user['email_verified_at']) || !empty($user['pending_email'])): ?>
+            <div class="notice">
+                <?php if (!empty($user['pending_email'])): ?>
+                    Changement d’adresse en attente : <strong><?= $e($user['pending_email']) ?></strong> (votre ancienne adresse reste active jusqu’à confirmation).
+                <?php else: ?>
+                    Votre adresse e-mail n’est pas encore vérifiée. La création de réservations est bloquée tant qu’elle n’est pas confirmée.
+                <?php endif; ?>
+                <form method="post" action="<?= $e($baseUrl) ?>resend-verification" class="actions">
+                    <input type="hidden" name="_csrf_token" value="<?= $e($csrfToken) ?>">
+                    <button type="submit" class="button secondary">Renvoyer le lien de vérification</button>
+                </form>
+            </div>
         <?php endif; ?>
 
         <div class="form-section">

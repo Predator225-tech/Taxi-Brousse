@@ -6,10 +6,13 @@ namespace App\Controller;
 
 use App\Model\Customers;
 use App\Model\User;
+use App\Utils\AuditLogger;
 use App\Utils\CsrfToken;
+use App\Utils\MailSimulator;
 use flight\Engine;
 use flight\Session;
 use flight\database\SimplePdo;
+use PDO;
 
 class AuthController
 {
@@ -80,6 +83,9 @@ class AuthController
             'address' => $values['address'],
         ]);
 
+        // Générer un lien de vérification d'adresse e-mail (jeton haché SHA-256, 24h)
+        $this->issueEmailVerification((int) $user->id, $values['email']);
+
         $this->app->redirect('/login');
     }
 
@@ -124,6 +130,14 @@ class AuthController
         $user = new User($this->db);
         $user->eq('email', $email)->eq('is_active', 1)->find();
         if (!$user->isHydrated() || !password_verify($password, $user->password_hash)) {
+            AuditLogger::log(
+                $this->db,
+                $user->isHydrated() ? (int) $user->id : null,
+                'login_failed',
+                'user',
+                $user->isHydrated() ? (int) $user->id : null,
+                'Échec de connexion pour ' . $email
+            );
             $this->app->response()->status(422);
             $this->renderLogin($email, ['password' => 'Email ou mot de passe incorrect.']);
             return;
@@ -138,10 +152,12 @@ class AuthController
             }
         }
 
+        $verifiedAt = isset($user->email_verified_at) ? (string) $user->email_verified_at : '';
         $this->session->set('user', [
             'id' => (int) $user->id,
             'full_name' => $user->full_name,
             'role' => $user->role,
+            'email_verified' => ($verifiedAt !== ''),
         ]);
 
         $this->app->redirect('/');
@@ -186,23 +202,57 @@ class AuthController
             return;
         }
 
-        $user = new User($this->db);
-        $user->eq('email', $email)->eq('is_active', 1)->find();
-        $resetUrl = '';
-        if ($user->isHydrated()) {
-            $resetToken = bin2hex(random_bytes(16));
-            $this->session->set('password_reset', [
-                'user_id' => (int) $user->id,
-                'token' => $resetToken,
-                'expires_at' => time() + 900,
+        // Limite de demandes : maximum 3 demandes par adresse sur 15 minutes
+        $stmtLimit = $this->db->prepare(
+            "SELECT COUNT(*) FROM password_resets
+             WHERE email = :email AND created_at >= datetime('now', '-15 minutes')"
+        );
+        $stmtLimit->execute([':email' => $email]);
+        $recentCount = (int) $stmtLimit->fetchColumn();
+        if ($recentCount >= 3) {
+            $this->app->response()->status(429);
+            $this->app->render('auth/forgot_password', [
+                'email' => $email,
+                'error' => 'Trop de demandes rapprochées pour cette adresse. Veuillez patienter 15 minutes.',
+                'success' => '',
+                'resetUrl' => '',
+                'csrfToken' => $this->csrf->get(),
             ]);
-            $resetUrl = '/reset-password?token=' . urlencode($resetToken);
+            return;
         }
 
+        $user = new User($this->db);
+        $user->eq('email', $email)->eq('is_active', 1)->find();
+        $rawToken = bin2hex(random_bytes(32));
+        $tokenHash = hash('sha256', $rawToken);
+        $expiresAt = gmdate('Y-m-d H:i:s', time() + 900); // 15 minutes
+
+        $stmtInsert = $this->db->prepare(
+            'INSERT INTO password_resets (user_id, email, token_hash, expires_at)
+             VALUES (:user_id, :email, :token_hash, :expires_at)'
+        );
+        $stmtInsert->execute([
+            ':user_id' => $user->isHydrated() ? (int) $user->id : null,
+            ':email' => $email,
+            ':token_hash' => $tokenHash,
+            ':expires_at' => $expiresAt,
+        ]);
+
+        $resetUrl = '';
+        if ($user->isHydrated()) {
+            $resetUrl = '/reset-password?token=' . urlencode($rawToken);
+            MailSimulator::send(
+                $email,
+                'Réinitialisation de votre mot de passe Taxi-Brousse',
+                'Cliquez sur ce lien (valable 15 minutes, usage unique) : http://localhost:8000' . $resetUrl
+            );
+        }
+
+        // Message strictement identique que le compte existe ou non
         $this->app->render('auth/forgot_password', [
             'email' => $email,
             'error' => '',
-            'success' => 'Si un compte actif correspond à cet e-mail, un lien de réinitialisation a été généré (valable 15 minutes).',
+            'success' => 'Si un compte actif correspond à cet e-mail, un lien de réinitialisation a été envoyé (valable 15 minutes).',
             'resetUrl' => $resetUrl,
             'csrfToken' => $this->csrf->get(),
         ]);
@@ -212,18 +262,12 @@ class AuthController
     {
         $query = $this->app->request()->query;
         $token = isset($query['token']) ? trim((string) $query['token']) : '';
-        $resetData = $this->session->get('password_reset');
+        $record = $this->findValidResetToken($token);
 
-        if (
-            $token === ''
-            || !is_array($resetData)
-            || !isset($resetData['token'], $resetData['expires_at'])
-            || !hash_equals((string) $resetData['token'], $token)
-            || (int) $resetData['expires_at'] < time()
-        ) {
+        if (!$record) {
             $this->app->render('auth/forgot_password', [
                 'email' => '',
-                'error' => 'Ce lien de réinitialisation est invalide ou a expiré.',
+                'error' => 'Ce lien de réinitialisation est invalide, déjà utilisé ou a expiré.',
                 'success' => '',
                 'resetUrl' => '',
                 'csrfToken' => $this->csrf->get(),
@@ -250,15 +294,15 @@ class AuthController
             return;
         }
 
-        $resetData = $this->session->get('password_reset');
-        if (
-            $token === ''
-            || !is_array($resetData)
-            || !isset($resetData['token'], $resetData['user_id'], $resetData['expires_at'])
-            || !hash_equals((string) $resetData['token'], $token)
-            || (int) $resetData['expires_at'] < time()
-        ) {
-            $this->app->redirect('/forgot-password');
+        $record = $this->findValidResetToken($token);
+        if (!$record || empty($record['user_id'])) {
+            $this->app->render('auth/forgot_password', [
+                'email' => '',
+                'error' => 'Ce lien de réinitialisation est invalide, déjà utilisé ou a expiré.',
+                'success' => '',
+                'resetUrl' => '',
+                'csrfToken' => $this->csrf->get(),
+            ]);
             return;
         }
 
@@ -281,14 +325,146 @@ class AuthController
         }
 
         $hash = password_hash($newPassword, PASSWORD_DEFAULT);
-        $stmt = $this->db->prepare('UPDATE users SET password_hash = :hash WHERE id = :id');
-        $stmt->execute([
-            ':hash' => $hash,
-            ':id' => (int) $resetData['user_id'],
+        $this->db->beginTransaction();
+        try {
+            $this->db->prepare('UPDATE users SET password_hash = :hash WHERE id = :id')
+                ->execute([':hash' => $hash, ':id' => (int) $record['user_id']]);
+            $this->db->prepare("UPDATE password_resets SET used_at = datetime('now') WHERE id = :id")
+                ->execute([':id' => (int) $record['id']]);
+            $this->db->commit();
+        } catch (\Throwable $e) {
+            if ($this->db->inTransaction()) {
+                $this->db->rollBack();
+            }
+        }
+
+        AuditLogger::log($this->db, (int) $record['user_id'], 'password_reset', 'user', (int) $record['user_id'], 'Mot de passe réinitialisé');
+        $this->app->redirect('/login');
+    }
+
+    public function verifyEmail(): void
+    {
+        $query = $this->app->request()->query;
+        $token = isset($query['token']) ? trim((string) $query['token']) : '';
+        if ($token === '') {
+            $this->app->halt(400, 'Jeton de vérification manquant.');
+            return;
+        }
+
+        $tokenHash = hash('sha256', $token);
+        $stmt = $this->db->prepare(
+            "SELECT id, user_id, email FROM email_verifications
+             WHERE token_hash = :hash AND used_at IS NULL AND expires_at > datetime('now')
+             LIMIT 1"
+        );
+        $stmt->execute([':hash' => $tokenHash]);
+        $record = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        if (!$record) {
+            $this->app->halt(400, 'Lien de vérification invalide, déjà utilisé ou expiré.');
+            return;
+        }
+
+        $this->db->beginTransaction();
+        try {
+            $this->db->prepare(
+                "UPDATE users
+                 SET email = :email, email_verified_at = datetime('now'), pending_email = NULL
+                 WHERE id = :id"
+            )->execute([
+                ':email' => (string) $record['email'],
+                ':id' => (int) $record['user_id'],
+            ]);
+
+            $this->db->prepare("UPDATE email_verifications SET used_at = datetime('now') WHERE id = :id")
+                ->execute([':id' => (int) $record['id']]);
+
+            $this->db->commit();
+        } catch (\Throwable $e) {
+            if ($this->db->inTransaction()) {
+                $this->db->rollBack();
+            }
+        }
+
+        $authUser = $this->session->get('user');
+        if (is_array($authUser) && isset($authUser['id']) && (int) $authUser['id'] === (int) $record['user_id']) {
+            $authUser['email_verified'] = true;
+            $this->session->set('user', $authUser);
+            $this->session->set('profile_flash', 'Votre adresse e-mail (' . $record['email'] . ') est maintenant vérifiée.');
+            $this->app->redirect('/profile');
+            return;
+        }
+
+        $this->app->redirect('/login');
+    }
+
+    public function resendVerification(): void
+    {
+        $authUser = $this->session->get('user');
+        if (!is_array($authUser) || !isset($authUser['id'])) {
+            $this->app->redirect('/login');
+            return;
+        }
+
+        $data = $this->app->request()->data->getData();
+        if (!$this->csrf->isValid($data['_csrf_token'] ?? null)) {
+            $this->app->halt(403, 'Jeton CSRF invalide.');
+            return;
+        }
+
+        $stmt = $this->db->prepare('SELECT id, email, pending_email FROM users WHERE id = :id');
+        $stmt->execute([':id' => (int) $authUser['id']]);
+        $row = $stmt->fetch(PDO::FETCH_ASSOC);
+        if ($row) {
+            $targetEmail = !empty($row['pending_email']) ? (string) $row['pending_email'] : (string) $row['email'];
+            $url = $this->issueEmailVerification((int) $row['id'], $targetEmail);
+            $this->session->set('demo_verify_url', $url);
+            $this->session->set('profile_flash', 'Un nouveau lien de vérification a été envoyé à ' . $targetEmail . ' (voir app/log/mail.log).');
+        }
+
+        $this->app->redirect('/profile');
+    }
+
+    private function findValidResetToken(string $rawToken): ?array
+    {
+        if ($rawToken === '') {
+            return null;
+        }
+        $tokenHash = hash('sha256', $rawToken);
+        $stmt = $this->db->prepare(
+            "SELECT id, user_id, email FROM password_resets
+             WHERE token_hash = :hash AND used_at IS NULL AND expires_at > datetime('now')
+             LIMIT 1"
+        );
+        $stmt->execute([':hash' => $tokenHash]);
+        $row = $stmt->fetch(PDO::FETCH_ASSOC);
+        return $row !== false ? $row : null;
+    }
+
+    private function issueEmailVerification(int $userId, string $email): string
+    {
+        $rawToken = bin2hex(random_bytes(32));
+        $tokenHash = hash('sha256', $rawToken);
+        $expiresAt = gmdate('Y-m-d H:i:s', time() + 86400); // 24 heures
+
+        $this->db->prepare(
+            'INSERT INTO email_verifications (user_id, email, token_hash, expires_at)
+             VALUES (:user_id, :email, :token_hash, :expires_at)'
+        )->execute([
+            ':user_id' => $userId,
+            ':email' => $email,
+            ':token_hash' => $tokenHash,
+            ':expires_at' => $expiresAt,
         ]);
 
-        $this->session->delete('password_reset');
-        $this->app->redirect('/login');
+        $url = '/verify-email?token=' . urlencode($rawToken);
+        MailSimulator::send(
+            $email,
+            'Vérifiez votre adresse e-mail Taxi-Brousse',
+            'Confirmez votre adresse en ouvrant ce lien (valable 24h) : http://localhost:8000' . $url
+        );
+
+        return $url;
     }
 
     public function logout(): void

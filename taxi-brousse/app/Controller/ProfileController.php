@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Controller;
 
 use App\Utils\CsrfToken;
+use App\Utils\MailSimulator;
 use flight\Engine;
 use flight\Session;
 use flight\database\SimplePdo;
@@ -33,7 +34,13 @@ class ProfileController
             return;
         }
 
-        $this->renderProfile($user, '', '');
+        $flash = '';
+        $sessionFlash = $this->session->get('profile_flash');
+        if (is_string($sessionFlash) && $sessionFlash !== '') {
+            $flash = $sessionFlash;
+            $this->session->delete('profile_flash');
+        }
+        $this->renderProfile($user, '', $flash);
     }
 
     public function updateInfo(): void
@@ -73,24 +80,59 @@ class ProfileController
             return;
         }
 
-        // La requête ne modifie JAMAIS la colonne role
-        $stmt = $this->db->prepare('UPDATE users SET full_name = :name, email = :email WHERE id = :id');
-        $stmt->execute([
-            ':name' => $fullName,
-            ':email' => $email,
-            ':id' => (int) $user['id'],
-        ]);
+        $emailChanged = ($email !== (string) $user['email']);
+        $verifyUrl = '';
+
+        if ($emailChanged) {
+            // Conserver l'ancienne adresse jusqu'à confirmation de la nouvelle
+            $stmt = $this->db->prepare('UPDATE users SET full_name = :name, pending_email = :pending WHERE id = :id');
+            $stmt->execute([
+                ':name' => $fullName,
+                ':pending' => $email,
+                ':id' => (int) $user['id'],
+            ]);
+
+            $rawToken = bin2hex(random_bytes(32));
+            $tokenHash = hash('sha256', $rawToken);
+            $expiresAt = gmdate('Y-m-d H:i:s', time() + 86400);
+            $this->db->prepare(
+                'INSERT INTO email_verifications (user_id, email, token_hash, expires_at)
+                 VALUES (:uid, :email, :hash, :exp)'
+            )->execute([
+                ':uid' => (int) $user['id'],
+                ':email' => $email,
+                ':hash' => $tokenHash,
+                ':exp' => $expiresAt,
+            ]);
+
+            $verifyUrl = '/verify-email?token=' . urlencode($rawToken);
+            MailSimulator::send(
+                $email,
+                'Confirmez votre nouvelle adresse e-mail Taxi-Brousse',
+                'Cliquez sur ce lien pour activer votre nouvelle adresse : http://localhost:8000' . $verifyUrl
+            );
+            $this->session->set('demo_verify_url', $verifyUrl);
+            $user['pending_email'] = $email;
+            $message = 'Nom mis à jour. Votre ancienne adresse reste active tant que la nouvelle (' . $email . ') n’est pas confirmée.';
+        } else {
+            $stmt = $this->db->prepare('UPDATE users SET full_name = :name WHERE id = :id');
+            $stmt->execute([
+                ':name' => $fullName,
+                ':id' => (int) $user['id'],
+            ]);
+            $message = 'Profil mis à jour avec succès.';
+        }
 
         // Mettre à jour la session (en gardant le rôle intact)
         $this->session->set('user', [
             'id' => (int) $user['id'],
             'full_name' => $fullName,
             'role' => (string) $user['role'],
+            'email_verified' => (!empty($user['email_verified_at'])),
         ]);
 
         $user['full_name'] = $fullName;
-        $user['email'] = $email;
-        $this->renderProfile($user, '', 'Profil mis à jour avec succès.');
+        $this->renderProfile($user, '', $message);
     }
 
     public function updatePassword(): void
@@ -146,7 +188,10 @@ class ProfileController
             return null;
         }
 
-        $stmt = $this->db->prepare('SELECT id, full_name, email, password_hash, role FROM users WHERE id = :id AND is_active = 1');
+        $stmt = $this->db->prepare(
+            'SELECT id, full_name, email, password_hash, role, email_verified_at, pending_email
+             FROM users WHERE id = :id AND is_active = 1'
+        );
         $stmt->execute([':id' => (int) $authUser['id']]);
         $row = $stmt->fetch(PDO::FETCH_ASSOC);
 
@@ -155,11 +200,19 @@ class ProfileController
 
     private function renderProfile(array $user, string $error, string $success): void
     {
+        $demoVerifyUrl = '';
+        $storedUrl = $this->session->get('demo_verify_url');
+        if (is_string($storedUrl) && $storedUrl !== '') {
+            $demoVerifyUrl = $storedUrl;
+            $this->session->delete('demo_verify_url');
+        }
+
         $this->app->render('profile/index', [
             'user' => $user,
             'csrfToken' => $this->csrf->get(),
             'error' => $error,
             'success' => $success,
+            'demoVerifyUrl' => $demoVerifyUrl,
         ]);
     }
 }
