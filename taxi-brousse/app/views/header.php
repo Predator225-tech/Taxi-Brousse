@@ -60,7 +60,7 @@ if (isset($pageBackdropClass) && is_string($pageBackdropClass) && $pageBackdropC
             --accent: #1457c5;
             --accent-hover: #0e449e;
             --accent-soft: #e8f0fe;
-            --bg: #f3f6fa;
+            --bg: #eaf0f7;
             --panel: #ffffff;
             --text: #172033;
             --muted: #52627a;
@@ -91,7 +91,8 @@ if (isset($pageBackdropClass) && is_string($pageBackdropClass) && $pageBackdropC
             position: relative;
             display: flex;
             flex-direction: column;
-            background: var(--bg);
+            background: linear-gradient(180deg, #eaf0f7 0%, #f1f5fa 55%, #e5ecf5 100%);
+            background-attachment: fixed;
             color: var(--text);
             font: 16px/1.5 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
             -webkit-font-smoothing: antialiased;
@@ -136,7 +137,7 @@ if (isset($pageBackdropClass) && is_string($pageBackdropClass) && $pageBackdropC
             display: block;
         }
         .backdrop-wave-back {
-            fill: rgba(243, 246, 250, 0.32);
+            fill: rgba(234, 240, 247, 0.36);
         }
         .backdrop-wave-front {
             fill: var(--bg);
