@@ -26,7 +26,7 @@ class ManagerMiddleware
             || !isset($user['role'])
             || !in_array($user['role'], ['gestionnaire', 'administrateur'], true)
         ) {
-            $this->app->halt(403, 'Accès interdit : rôle gestionnaire ou administrateur requis.');
+            $this->app->halt(403, 'Accès interdit : rôle non accorder');
             return false;
         }
         return true;

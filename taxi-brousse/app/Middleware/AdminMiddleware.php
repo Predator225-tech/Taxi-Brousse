@@ -22,7 +22,7 @@ class AdminMiddleware
     {
         $user = $this->session->get('user');
         if (!$user || !isset($user['role']) || $user['role'] !== 'administrateur') {
-            $this->app->halt(403, 'Accès interdit : rôle administrateur requis.');
+            $this->app->halt(403, 'Accès interdit : rôle non accorder');
             return false;
         }
         return true;
