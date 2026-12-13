@@ -58,6 +58,174 @@ class ReservationsController
         ]);
     }
 
+        public function show($id): void
+    {
+        $orderId = (int) $id;
+        $order = $this->findOrderById($orderId);
+        if (!$order) {
+            $this->app->halt(404, 'Réservation introuvable.');
+            return;
+        }
+
+        if (!$this->canAccessOrder($order)) {
+            $this->app->halt(403, 'Accès interdit : vous ne pouvez consulter que vos propres réservations.');
+            return;
+        }
+
+        $stmtLines = $this->db->prepare(
+            'SELECT ol.id, ol.quantity, ol.seat_number, ol.unit_price, ol.line_total,
+                    p.name AS trajet_name, s.nom AS status_voiture_nom
+             FROM order_lines ol
+             INNER JOIN products p ON p.id = ol.product_id
+             LEFT JOIN status_voiture s ON s.id = ol.status_voiture_id
+             WHERE ol.order_id = :order_id
+             ORDER BY ol.id ASC'
+        );
+        $stmtLines->execute([':order_id' => $orderId]);
+        $lines = $stmtLines->fetchAll(PDO::FETCH_ASSOC);
+
+        $trajets = $this->db->query(
+            'SELECT p.id, p.name, p.available_seats, t.status_voiture_id, s.nom AS status_voiture_nom, t.prix
+             FROM products p
+             INNER JOIN tarifs_trajet t ON t.product_id = p.id
+             INNER JOIN status_voiture s ON s.id = t.status_voiture_id
+             WHERE p.is_active = 1 AND p.available_seats > 0
+             ORDER BY p.name ASC, s.id ASC'
+        )->fetchAll(PDO::FETCH_ASSOC);
+
+        $this->app->render('reservations/show', [
+            'order' => $order,
+            'lines' => $lines,
+            'trajets' => $trajets,
+        ]);
+    }
+
+    public function addLine($id): void
+    {
+        $orderId = (int) $id;
+        $order = $this->findOrderById($orderId);
+        if (!$order) {
+            $this->app->halt(404, 'Réservation introuvable.');
+            return;
+        }
+
+        if (!$this->canAccessOrder($order)) {
+            $this->app->halt(403, 'Accès interdit : vous ne pouvez modifier que vos propres réservations.');
+            return;
+        }
+
+        if ($order['status'] !== 'en_attente') {
+            $this->app->redirect('/reservations/' . $orderId);
+            return;
+        }
+
+        $data = $this->app->request()->data;
+        $pair = isset($data['trajet_tarif']) ? (string) $data['trajet_tarif'] : '';
+        $quantity = isset($data['quantity']) ? (int) $data['quantity'] : 1;
+        $seatNumber = isset($data['seat_number']) ? trim((string) $data['seat_number']) : '';
+
+        $parts = explode(':', $pair);
+        if (count($parts) !== 2 || $quantity <= 0) {
+            $this->app->redirect('/reservations/' . $orderId);
+            return;
+        }
+        $productId = (int) $parts[0];
+        $statusVoitureId = (int) $parts[1];
+
+        $stmtTarif = $this->db->prepare(
+            'SELECT p.available_seats, t.prix
+             FROM products p
+             INNER JOIN tarifs_trajet t ON t.product_id = p.id
+             WHERE p.id = :pid AND t.status_voiture_id = :sid AND p.is_active = 1'
+        );
+        $stmtTarif->execute([':pid' => $productId, ':sid' => $statusVoitureId]);
+        $tarif = $stmtTarif->fetch(PDO::FETCH_ASSOC);
+
+        if (!$tarif || (int) $tarif['available_seats'] < $quantity) {
+            $this->app->redirect('/reservations/' . $orderId);
+            return;
+        }
+
+        $unitPrice = (int) $tarif['prix'];
+        $lineTotal = $unitPrice * $quantity;
+
+        $this->db->beginTransaction();
+        try {
+            $stmtLine = $this->db->prepare(
+                'INSERT INTO order_lines (order_id, product_id, status_voiture_id, seat_number, quantity, unit_price, line_total)
+                 VALUES (:order_id, :product_id, :status_voiture_id, :seat_number, :quantity, :unit_price, :line_total)'
+            );
+            $stmtLine->execute([
+                ':order_id' => $orderId,
+                ':product_id' => $productId,
+                ':status_voiture_id' => $statusVoitureId,
+                ':seat_number' => $seatNumber !== '' ? $seatNumber : null,
+                ':quantity' => $quantity,
+                ':unit_price' => $unitPrice,
+                ':line_total' => $lineTotal,
+            ]);
+
+            $this->db->prepare('UPDATE products SET available_seats = available_seats - :qty WHERE id = :pid')
+                ->execute([':qty' => $quantity, ':pid' => $productId]);
+
+            // Recalcul automatique du total de la commande
+            $this->db->prepare(
+                'UPDATE orders SET total_amount = (SELECT COALESCE(SUM(line_total), 0) FROM order_lines WHERE order_id = :oid) WHERE id = :oid2'
+            )->execute([':oid' => $orderId, ':oid2' => $orderId]);
+
+            $this->db->commit();
+        } catch (\Throwable $e) {
+            if ($this->db->inTransaction()) {
+                $this->db->rollBack();
+            }
+        }
+
+        $this->app->redirect('/reservations/' . $orderId);
+    }
+
+    public function updateStatus($id): void
+    {
+        $orderId = (int) $id;
+        $order = $this->findOrderById($orderId);
+        if (!$order) {
+            $this->app->halt(404, 'Réservation introuvable.');
+            return;
+        }
+
+        $data = $this->app->request()->data;
+        $newStatus = isset($data['status']) ? trim((string) $data['status']) : '';
+        $allowed = ['en_attente', 'confirmee', 'embarquee', 'annulee'];
+
+        if (!in_array($newStatus, $allowed, true)) {
+            $this->app->redirect('/reservations/' . $orderId);
+            return;
+        }
+
+        $this->db->beginTransaction();
+        try {
+            // Si on annule une commande non annulée, on libère les places dans products
+            if ($newStatus === 'annulee' && $order['status'] !== 'annulee') {
+                $stmtLines = $this->db->prepare('SELECT product_id, quantity FROM order_lines WHERE order_id = :oid');
+                $stmtLines->execute([':oid' => $orderId]);
+                foreach ($stmtLines->fetchAll(PDO::FETCH_ASSOC) as $line) {
+                    $this->db->prepare('UPDATE products SET available_seats = available_seats + :qty WHERE id = :pid')
+                        ->execute([':qty' => (int) $line['quantity'], ':pid' => (int) $line['product_id']]);
+                }
+            }
+
+            $this->db->prepare('UPDATE orders SET status = :status WHERE id = :id')
+                ->execute([':status' => $newStatus, ':id' => $orderId]);
+
+            $this->db->commit();
+        } catch (\Throwable $e) {
+            if ($this->db->inTransaction()) {
+                $this->db->rollBack();
+            }
+        }
+
+        $this->app->redirect('/reservations/' . $orderId);
+    }
+
     public function createForm(): void
     {
         $query = $this->app->request()->query;
@@ -293,7 +461,7 @@ class ReservationsController
             $stmtOrder->execute([
                 ':customer_id' => $customerId,
                 ':user_id' => $userId,
-                ':status' => 'confirmee',
+                ':status' => 'en_attente',
                 ':total_amount' => $totalAmount,
                 ':notes' => $notes !== '' ? $notes : null,
             ]);
@@ -515,6 +683,36 @@ class ReservationsController
         $stmt->execute([':status_voiture_id' => $statusVoitureId]);
 
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+        private function findOrderById(int $orderId): ?array
+    {
+        if ($orderId <= 0) {
+            return null;
+        }
+        $stmt = $this->db->prepare(
+            'SELECT o.id, o.user_id, o.status, o.order_date, o.total_amount, o.notes,
+                    c.full_name AS customer_name, c.phone AS customer_phone, c.cin_or_id AS customer_cin
+             FROM orders o
+             INNER JOIN customers c ON c.id = o.customer_id
+             WHERE o.id = :id AND o.deleted_at IS NULL'
+        );
+        $stmt->execute([':id' => $orderId]);
+        $row = $stmt->fetch(PDO::FETCH_ASSOC);
+        return $row !== false ? $row : null;
+    }
+
+    private function canAccessOrder(array $order): bool
+    {
+        $authUser = $this->session->get('user');
+        if (!is_array($authUser)) {
+            return false;
+        }
+        $role = isset($authUser['role']) ? (string) $authUser['role'] : '';
+        if (in_array($role, ['gestionnaire', 'administrateur'], true)) {
+            return true;
+        }
+        return isset($authUser['id']) && (int) $authUser['id'] === (int) $order['user_id'];
     }
 }
 
