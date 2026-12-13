@@ -60,11 +60,11 @@ if (isset($pageBackdropClass) && is_string($pageBackdropClass) && $pageBackdropC
             --accent: #1457c5;
             --accent-hover: #0e449e;
             --accent-soft: #e8f0fe;
-            --bg: #eaf0f7;
-            --panel: #ffffff;
+            --bg: #dce3ec;
+            --panel: #f2f5f9;
             --text: #172033;
             --muted: #52627a;
-            --border: #dce3ed;
+            --border: #c8d2df;
             --danger: #b42318;
             --danger-hover: #8f1c13;
             --success: #067647;
@@ -91,7 +91,7 @@ if (isset($pageBackdropClass) && is_string($pageBackdropClass) && $pageBackdropC
             position: relative;
             display: flex;
             flex-direction: column;
-            background: linear-gradient(180deg, #eaf0f7 0%, #f1f5fa 55%, #e5ecf5 100%);
+            background: linear-gradient(180deg, #dce3ec 0%, #e1e7ef 55%, #d4dce7 100%);
             background-attachment: fixed;
             color: var(--text);
             font: 16px/1.5 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
@@ -137,7 +137,7 @@ if (isset($pageBackdropClass) && is_string($pageBackdropClass) && $pageBackdropC
             display: block;
         }
         .backdrop-wave-back {
-            fill: rgba(234, 240, 247, 0.36);
+            fill: rgba(220, 227, 236, 0.42);
         }
         .backdrop-wave-front {
             fill: var(--bg);
@@ -355,7 +355,7 @@ if (isset($pageBackdropClass) && is_string($pageBackdropClass) && $pageBackdropC
             border: 2px solid var(--border);
             display: inline-block;
         }
-        .seat-dot.free { background: #ffffff; border-color: var(--accent); }
+        .seat-dot.free { background: var(--panel); border-color: var(--accent); }
         .seat-dot.selected { background: var(--accent); border-color: var(--accent); }
         .seat-dot.occupied { background: #fee4e2; border-color: #f0b4ae; }
         .seat-dot.driver { background: var(--navy); border-color: var(--navy); }
@@ -415,7 +415,7 @@ if (isset($pageBackdropClass) && is_string($pageBackdropClass) && $pageBackdropC
             padding: var(--space-1);
             border-radius: var(--radius-sm);
             border: 2px solid var(--accent);
-            background: #ffffff;
+            background: var(--panel);
             color: var(--navy);
             font-weight: 700;
             font-size: 0.9rem;
@@ -613,7 +613,7 @@ if (isset($pageBackdropClass) && is_string($pageBackdropClass) && $pageBackdropC
             padding: var(--space-1) var(--space-2);
             font: inherit;
             color: var(--text);
-            background: #ffffff;
+            background: #f7f9fc;
             transition: border-color var(--transition), box-shadow var(--transition);
         }
         input:hover, select:hover, textarea:hover { border-color: var(--accent); }
@@ -668,7 +668,7 @@ if (isset($pageBackdropClass) && is_string($pageBackdropClass) && $pageBackdropC
             letter-spacing: 0.03em;
         }
         tbody tr { transition: background-color var(--transition); }
-        tbody tr:hover { background: #f8fbff; }
+        tbody tr:hover { background: #e9eff7; }
 
         /* Badges & Notices */
         .badge {
@@ -707,13 +707,14 @@ if (isset($pageBackdropClass) && is_string($pageBackdropClass) && $pageBackdropC
         /* Footer */
         footer {
             width: 100%;
-            background: var(--panel);
-            border-top: 1px solid var(--border);
+            background: linear-gradient(135deg, var(--navy) 0%, var(--navy-light) 100%);
+            border-top: 3px solid var(--accent);
             padding: var(--space-3);
-            color: var(--muted);
+            color: #e5edfb;
             font-size: 0.9rem;
             text-align: center;
         }
+        footer a { color: #ffffff; }
 
         /* Responsive Mobile & Tablette */
         @media (max-width: 900px) {
@@ -864,7 +865,7 @@ if (isset($pageBackdropClass) && is_string($pageBackdropClass) && $pageBackdropC
         /* Accueil moderne & vitrine flotte Taxi-Brousse */
         .hero-search {
             width: min(760px, 100%);
-            background: #ffffff;
+            background: var(--panel);
             padding: var(--space-2);
             border-radius: var(--radius-md);
             box-shadow: var(--shadow-md);
@@ -1148,7 +1149,7 @@ if (isset($pageBackdropClass) && is_string($pageBackdropClass) && $pageBackdropC
         }
         .trip-picker-card:hover {
             border-color: var(--accent);
-            background: #f8fbff;
+            background: #e9eff7;
             transform: translateY(-2px);
             box-shadow: var(--shadow-md);
             text-decoration: none;
@@ -1181,7 +1182,7 @@ if (isset($pageBackdropClass) && is_string($pageBackdropClass) && $pageBackdropC
             flex: 1;
         }
         .trip-picker-card:hover .trip-card-body {
-            background: #f8fbff;
+            background: #e9eff7;
         }
         .trip-picker-route {
             font-weight: 800;
