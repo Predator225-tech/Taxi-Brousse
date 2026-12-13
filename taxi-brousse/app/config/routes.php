@@ -53,9 +53,10 @@ $router->group('', function (Router $router) use ($config, $app) {
             $router->post('/clients', [ClientsController::class, 'store']);
             $router->get('/clients/@id:[0-9]+', [ClientsController::class, 'show']);
 
-            // Réservations : lister et créer
+            // Réservations : lister, choisir créneau/sièges et créer
             $router->get('/reservations', [ReservationsController::class, 'index']);
             $router->get('/reservations/create', [ReservationsController::class, 'createForm']);
+            $router->post('/reservations/select-seats', [ReservationsController::class, 'selectSeats']);
             $router->post('/reservations', [ReservationsController::class, 'store']);
         }, [AuthMiddleware::class]);
 
