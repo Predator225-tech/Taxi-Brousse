@@ -48,7 +48,7 @@ afficher la categorie des utilisateurs dans le tableau utilisateur dans l onglet
 | 3 | Tri, recherche et filtres | Terminé | 13/12/2026 |
 | 4 | Formulaires complets | Terminé | 13/12/2026 |
 | 5 | Suppression logique et suppression définitive | En cours | … |
-| 6 | Tableau de bord | À faire | … |
+| 6 | Tableau de bord | Terminé | 13/12/2026 |
 | 7 | Profil et paramètres | Terminé | 13/12/2026 |
 | 8 | Navigation et retours à l'utilisateur | En cours | … |
 | 9 | Design finalisé | En cours | … |
@@ -145,19 +145,27 @@ Les formulaires d'authentification et de réservation sont également protégés
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Commandes du jour | [ ] | … | … |
-| Chiffre d'affaires | [ ] | … | … |
-| Commandes en attente | [ ] | … | … |
-| Choix de la période | [ ] | … | … |
-| Graphique d'évolution adapté à la donnée | [ ] | … | … |
-| Totaux identiques à ceux des listes | [ ] | … | … |
+| Commandes du jour | [x] | 13/12/2026 | ETU004140 |
+| Chiffre d'affaires | [x] | 13/12/2026 | ETU004140 |
+| Commandes en attente | [x] | 13/12/2026 | ETU004140 |
+| Choix de la période | [x] | 13/12/2026 | ETU004140 |
+| Graphique d'évolution adapté à la donnée | [x] | 13/12/2026 | ETU004140 |
+| Totaux identiques à ceux des listes | [x] | 13/12/2026 | ETU004140 |
 
-**Type de graphique choisi et justification :** …
+**Type de graphique choisi et justification :** Diagramme en barres (bar chart) généré en SVG natif côté serveur. Il permet de comparer directement le chiffre d'affaires journalier sur la période choisie (7 jours, 30 jours ou tout l'historique), fonctionne hors ligne sans librairie externe et respecte strictement la politique CSP (`default-src 'self'`).
 
 **Requête SQL principale du tableau de bord (à coller) :**
 
 ```sql
-…
+SELECT
+    date(order_date) AS day,
+    COUNT(*) AS nb_orders,
+    COALESCE(SUM(CASE WHEN status != 'annulee' THEN total_amount ELSE 0 END), 0) AS daily_revenue
+FROM orders
+WHERE deleted_at IS NULL
+  AND date(order_date) >= date('now', '-29 days')
+GROUP BY date(order_date)
+ORDER BY day ASC;
 ```
 
 ---
