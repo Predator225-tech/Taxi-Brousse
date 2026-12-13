@@ -29,14 +29,14 @@
 - [x] Le `README` permet de lancer le projet
 
 **Points du niveau 1 encore fragiles à corriger avant de continuer :** …
-faire l'icone cliquable pour l'affichage du mot de passe quand on remplit les formulaires de mot de passe existantes
-la case a cocher se souvenir du mot de passe.
-le mot de passe oublier.
-visuelle de choix de place reelle comme dans un plan de voiture pour l interaction utilisateur
-ajouter le droit de role de valider le creneau disponible  pour l administrateur et d'envoyer la remettre a disponible la voiture apres le voyage pour le gestionnaire.
-dans le cote admin:
-changer les roles des utilisateurs et assurer quel les logiques suivent la logique deja faite
-afficher la categorie des utilisateurs dans le tableau utilisateur dans l onglet clients et  changer son par utilisateurs
+- faire l'icone cliquable pour l'affichage du mot de passe quand on remplit les formulaires de mot de passe existantes
+- la case a cocher se souvenir du mot de passe.
+- le mot de passe oublier.
+- visuelle de choix de place reelle comme dans un plan de voiture pour l interaction utilisateur
+- ajouter le droit de role de valider le creneau disponible  pour l administrateur et d'envoyer la remettre a disponible la voiture apres le voyage pour le gestionnaire.
+ dans le cote admin:
+- ajouter un nouveau gestionnaire dans le role Administrateur
+- afficher la categorie des utilisateurs dans le tableau utilisateur dans l onglet clients et  changer son par utilisateurs
 ---
 
 ## Vue d'ensemble
