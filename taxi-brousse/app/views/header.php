@@ -253,6 +253,124 @@ $isAdminNav = isset($authUser)
             gap: var(--space-2);
         }
 
+        /* Sélection interactive de créneau et de sièges (Taxi-Brousse) */
+        .slot-row { cursor: pointer; }
+        .slot-row.selected { background: var(--accent-soft); }
+        .slot-row input[type="radio"] { width: 18px; height: 18px; min-height: auto; cursor: pointer; }
+        .seat-legend {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: var(--space-2);
+            margin-bottom: var(--space-3);
+            font-size: 0.9rem;
+        }
+        .seat-legend-item {
+            display: inline-flex;
+            align-items: center;
+            gap: var(--space-1);
+        }
+        .seat-dot {
+            width: 16px;
+            height: 16px;
+            border-radius: 4px;
+            border: 2px solid var(--border);
+            display: inline-block;
+        }
+        .seat-dot.free { background: #ffffff; border-color: var(--accent); }
+        .seat-dot.selected { background: var(--accent); border-color: var(--accent); }
+        .seat-dot.occupied { background: #fee4e2; border-color: #f0b4ae; }
+        .seat-dot.driver { background: var(--navy); border-color: var(--navy); }
+        .cabin {
+            max-width: 420px;
+            margin: 0 auto var(--space-3);
+            padding: var(--space-3);
+            background: var(--bg);
+            border: 2px solid var(--navy);
+            border-radius: 24px 24px 16px 16px;
+            box-shadow: var(--shadow-sm);
+        }
+        .cabin-windshield {
+            text-align: center;
+            font-size: 0.8rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--muted);
+            padding-bottom: var(--space-2);
+            margin-bottom: var(--space-2);
+            border-bottom: 2px dashed var(--border);
+        }
+        .cabin-row {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: var(--space-1);
+            margin-bottom: var(--space-1);
+        }
+        .cabin-row.front-row {
+            grid-template-columns: 1.3fr 0.4fr 1fr 1fr;
+            margin-bottom: var(--space-2);
+            padding-bottom: var(--space-2);
+            border-bottom: 1px solid var(--border);
+        }
+        .seat-btn {
+            min-height: 48px;
+            padding: var(--space-1);
+            border-radius: var(--radius-sm);
+            border: 2px solid var(--accent);
+            background: #ffffff;
+            color: var(--navy);
+            font-weight: 700;
+            font-size: 0.9rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: background-color var(--transition), color var(--transition), transform var(--transition);
+        }
+        .seat-btn:hover:not(:disabled) {
+            background: var(--accent-soft);
+            color: var(--navy);
+            transform: translateY(-2px);
+        }
+        .seat-btn.selected, .seat-btn.selected:hover {
+            background: var(--accent);
+            color: #ffffff;
+            border-color: var(--accent);
+        }
+        .seat-btn.occupied {
+            background: #fee4e2;
+            color: var(--danger);
+            border-color: #f0b4ae;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        .seat-btn.driver {
+            background: var(--navy);
+            color: #ffffff;
+            border-color: var(--navy);
+            cursor: default;
+            font-size: 0.8rem;
+        }
+        .seat-summary {
+            text-align: center;
+            padding: var(--space-2);
+            border-radius: var(--radius-sm);
+            background: var(--accent-soft);
+            color: var(--navy);
+            font-weight: 600;
+            margin-bottom: var(--space-2);
+        }
+        .button:disabled, button:disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
         /* Hero & Grille Taxi-Brousse */
         .hero {
             background: linear-gradient(135deg, var(--navy) 0%, var(--accent) 100%);
