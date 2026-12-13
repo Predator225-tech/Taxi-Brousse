@@ -90,6 +90,7 @@ $router->group('', function (Router $router) use ($config, $app) {
 
             // Réservations : changement de statut et annulation
             $router->post('/reservations/@id:[0-9]+/status', [ReservationsController::class, 'updateStatus']);
+            $router->post('/reservations/@id:[0-9]+/delete', [ReservationsController::class, 'softDelete']);
 
         }, [AuthMiddleware::class, ManagerMiddleware::class]);
 
@@ -109,6 +110,7 @@ $router->group('', function (Router $router) use ($config, $app) {
             $router->post('/voitures/@id:[0-9]+/disponibilites/@availabilityId:[0-9]+/delete', [VoituresController::class, 'deleteAvailability']);
             $router->get('/statuts', [VoituresController::class, 'statuses']);
             $router->post('/statuts/@id:[0-9]+', [VoituresController::class, 'updateStatusPrice']);
+            $router->post('/reservations/@id:[0-9]+/force-delete', [ReservationsController::class, 'forceDelete']);
         }, [AuthMiddleware::class, AdminMiddleware::class]);
 
     }
