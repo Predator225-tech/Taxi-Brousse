@@ -1,0 +1,85 @@
+<?php
+$pageTitle = 'Tableau de bord — Taxi-Brousse';
+include __DIR__ . '/../header.php';
+
+$maxRevenue = 1;
+foreach ($dailySeries as $point) {
+    if ((int) $point['daily_revenue'] > $maxRevenue) {
+        $maxRevenue = (int) $point['daily_revenue'];
+    }
+}
+?>
+<div class="toolbar">
+    <div>
+        <h1>Tableau de bord</h1>
+        <p class="muted">Indicateurs clés et évolution du chiffre d’affaires (hors réservations annulées).</p>
+    </div>
+    <form class="filters" method="get" action="<?= $e($baseUrl) ?>dashboard">
+        <div class="filter-field">
+            <label for="period">Période</label>
+            <select id="period" name="period">
+                <option value="7" <?= $period === '7' ? 'selected' : '' ?>>7 derniers jours</option>
+                <option value="30" <?= $period === '30' ? 'selected' : '' ?>>30 derniers jours</option>
+                <option value="all" <?= $period === 'all' ? 'selected' : '' ?>>Tout l’historique</option>
+            </select>
+        </div>
+        <button type="submit">Actualiser</button>
+    </form>
+</div>
+
+<div class="grid-3">
+    <section class="card">
+        <span class="feature-tag">Aujourd’hui</span>
+        <h2><?= (int) $ordersToday ?> commande(s)</h2>
+        <p class="muted">Réservations créées aujourd’hui.</p>
+    </section>
+
+    <section class="card">
+        <span class="feature-tag">Chiffre d’affaires</span>
+        <h2><?= number_format((float) $revenue, 0, ',', ' ') ?> Ar</h2>
+        <p class="muted">Sur <?= (int) $totalOrders ?> commande(s) de la période.</p>
+    </section>
+
+    <section class="card">
+        <span class="feature-tag">En attente</span>
+        <h2><?= (int) $pendingOrders ?> commande(s)</h2>
+        <p class="muted">Statut <code>en_attente</code> à confirmer.</p>
+    </section>
+</div>
+
+<section class="card">
+    <h2>Évolution du chiffre d’affaires par jour</h2>
+    <?php if (empty($dailySeries)): ?>
+        <p class="empty">Aucune réservation enregistrée sur cette période.</p>
+    <?php else: ?>
+        <?php
+        $count = count($dailySeries);
+        $barWidth = 56;
+        $gap = 24;
+        $chartWidth = max(480, $count * ($barWidth + $gap) + 40);
+        $chartHeight = 220;
+        $plotHeight = 150;
+        ?>
+        <div class="table-wrap">
+            <svg width="<?= $chartWidth ?>" height="<?= $chartHeight ?>" viewBox="0 0 <?= $chartWidth ?> <?= $chartHeight ?>" role="img" aria-label="Graphique du chiffre d'affaires par jour">
+                <line x1="20" y1="<?= $plotHeight + 25 ?>" x2="<?= $chartWidth - 20 ?>" y2="<?= $plotHeight + 25 ?>" stroke="#dce3ed" stroke-width="2" />
+                <?php foreach ($dailySeries as $idx => $point): ?>
+                    <?php
+                    $val = (int) $point['daily_revenue'];
+                    $barH = (int) round(($val / $maxRevenue) * $plotHeight);
+                    $x = 24 + $idx * ($barWidth + $gap);
+                    $y = ($plotHeight + 25) - $barH;
+                    ?>
+                    <rect x="<?= $x ?>" y="<?= $y ?>" width="<?= $barWidth ?>" height="<?= max(2, $barH) ?>" rx="6" fill="#1457c5" />
+                    <text x="<?= $x + ($barWidth / 2) ?>" y="<?= max(14, $y - 6) ?>" text-anchor="middle" font-size="11" fill="#10233f">
+                        <?= number_format((float) $val, 0, ',', ' ') ?>
+                    </text>
+                    <text x="<?= $x + ($barWidth / 2) ?>" y="<?= $plotHeight + 44 ?>" text-anchor="middle" font-size="11" fill="#52627a">
+                        <?= $e(substr((string) $point['day'], 5)) ?>
+                    </text>
+                <?php endforeach; ?>
+            </svg>
+        </div>
+    <?php endif; ?>
+</section>
+<?php include __DIR__ . '/../footer.php'; ?>
