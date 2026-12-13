@@ -47,14 +47,17 @@ $sortLink = static function (string $column, string $label) use ($baseParams, $c
     return '<a href="?' . $e(http_build_query($params)) . '">' . $e($label) . $arrow . '</a>';
 };
 ?>
-<div class="toolbar">
-    <div><h1><?= $e($tr('trips.title', 'Trajets & Billetterie')) ?></h1><p class="muted"><?= (int) ($pagination['total'] ?? 0) ?> <?= $e($tr('trips.count', 'trajet(s)')) ?></p></div>
+<section class="photo-banner trajets-hero">
+    <div>
+        <h1><?= $e($tr('trips.title', 'Trajets & Billetterie')) ?></h1>
+        <p class="muted"><?= (int) ($pagination['total'] ?? 0) ?> <?= $e($tr('trips.count', 'trajet(s)')) ?> · <?= $e($tr('home.subtitle', 'Consultez les départs et tarifs en temps réel et réservez votre place.')) ?></p>
+    </div>
     <?php if ($isManager): ?>
         <a class="button" href="<?= $e($baseUrl) ?>trajets/create"><?= $e($tr('trips.new', 'Nouveau trajet')) ?></a>
     <?php else: ?>
         <a class="button" href="<?= $e($baseUrl) ?>reservations/create"><?= $e($tr('trips.book', 'Réserver un trajet')) ?></a>
     <?php endif; ?>
-</div>
+</section>
 <?php if (!empty($flash)): ?>
     <div class="notice <?= ($flash['type'] ?? '') === 'error' ? 'error' : 'success' ?>"><?= $e($flash['message'] ?? '') ?></div>
 <?php endif; ?>
