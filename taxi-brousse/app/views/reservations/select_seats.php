@@ -20,7 +20,7 @@ $bannerClass = in_array($tariffSlug, ['standard', 'classe', 'premium'], true)
     : 'tariff-bg-default';
 ?>
 <div class="form-shell">
-    <section class="photo-banner <?= $e($bannerClass) ?>">
+    <section class="photo-banner immersive-head <?= $e($bannerClass) ?>">
         <p class="meta">
             <a href="<?= $e($baseUrl) ?>reservations/create?trajet_id=<?= (int) $booking['product_id'] ?>&status_voiture_id=<?= (int) $booking['status_voiture_id'] ?>">
                 ← Modifier les informations de réservation
@@ -34,7 +34,7 @@ $bannerClass = in_array($tariffSlug, ['standard', 'classe', 'premium'], true)
         </p>
     </section>
 
-    <section class="card">
+    <section class="card immersive-body">
 
         <?php if (empty($creneaux)): ?>
             <div class="notice error">

@@ -37,9 +37,16 @@ if ($selectedTrajet !== null && !empty($selectedTrajet['tarifs'])) {
         }
     }
 }
+$cityBgMap = [
+    'antsirabe' => 'city-bg-antsirabe',
+    'toamasina' => 'city-bg-toamasina',
+    'mahajanga' => 'city-bg-mahajanga',
+    'fianarantsoa' => 'city-bg-fianarantsoa',
+    'antananarivo' => 'city-bg-antananarivo',
+];
 ?>
 <div class="form-shell">
-    <section id="tariff-hero-banner" class="photo-banner <?= $e($initialBannerClass) ?>">
+    <section id="tariff-hero-banner" class="photo-banner immersive-head <?= $e($initialBannerClass) ?>">
         <nav class="breadcrumb" aria-label="Fil d'Ariane">
             <a href="<?= $e($baseUrl) ?>">Accueil</a> ›
             <a href="<?= $e($baseUrl) ?>trajets">Trajets</a> ›
@@ -57,7 +64,7 @@ if ($selectedTrajet !== null && !empty($selectedTrajet['tarifs'])) {
         <?php endif; ?>
     </section>
 
-    <section class="card">
+    <section class="card immersive-body">
         <?php if (!empty($error)): ?>
             <div class="notice error"><?= $e($error) ?></div>
         <?php endif; ?>
@@ -73,23 +80,31 @@ if ($selectedTrajet !== null && !empty($selectedTrajet['tarifs'])) {
             <?php else: ?>
                 <div class="trip-picker-grid" id="trip-picker-grid">
                     <?php foreach ($trajets as $trajet): ?>
+                        <?php
+                        $cityKey = isset($trajet['arrival_city']) ? strtolower(trim((string) $trajet['arrival_city'])) : '';
+                        $tripCityClass = isset($cityBgMap[$cityKey]) ? $cityBgMap[$cityKey] : 'city-bg-default';
+                        ?>
                         <a
                             class="trip-picker-card"
                             href="<?= $e($baseUrl) ?>reservations/create?trajet_id=<?= (int) $trajet['id'] ?>"
                             data-trip-search="<?= $e(strtolower($trajet['name'] . ' ' . $trajet['departure_city'] . ' ' . $trajet['arrival_city'])) ?>"
                         >
-                            <span class="trip-picker-route">
-                                <?= $e($trajet['departure_city']) ?> → <?= $e($trajet['arrival_city']) ?>
-                            </span>
-                            <span class="meta">
-                                <?= $e($trajet['name']) ?>
-                                <?php if (!empty($trajet['departure_at'])): ?>
-                                    · <?= $e($trajet['departure_at']) ?>
-                                <?php endif; ?>
-                            </span>
-                            <div class="trip-picker-meta">
-                                <span class="badge success"><?= (int) $trajet['available_seats'] ?> place(s)</span>
-                                <strong>Dès <?= number_format((float) $trajet['unit_price'], 0, ',', ' ') ?> Ar</strong>
+                            <div class="trip-card-head <?= $e($tripCityClass) ?>">
+                                <span class="trip-picker-route">
+                                    <?= $e($trajet['departure_city']) ?> → <?= $e($trajet['arrival_city']) ?>
+                                </span>
+                            </div>
+                            <div class="trip-card-body">
+                                <span class="meta">
+                                    <?= $e($trajet['name']) ?>
+                                    <?php if (!empty($trajet['departure_at'])): ?>
+                                        · <?= $e($trajet['departure_at']) ?>
+                                    <?php endif; ?>
+                                </span>
+                                <div class="trip-picker-meta">
+                                    <span class="badge success"><?= (int) $trajet['available_seats'] ?> place(s)</span>
+                                    <strong>Dès <?= number_format((float) $trajet['unit_price'], 0, ',', ' ') ?> Ar</strong>
+                                </div>
                             </div>
                         </a>
                     <?php endforeach; ?>
