@@ -262,6 +262,27 @@ if (isset($pageBackdropClass) && is_string($pageBackdropClass) && $pageBackdropC
             position: relative;
             z-index: 1;
         }
+        /* Contraste blanc garanti pour les en-têtes posés directement sur la photo d'arrière-plan */
+        main > .toolbar h1,
+        main > h1 {
+            color: #ffffff;
+            text-shadow: 0 2px 10px rgba(16, 35, 63, 0.55);
+        }
+        main > .toolbar .muted,
+        main > .toolbar .meta,
+        main > .toolbar p,
+        main > .breadcrumb,
+        main > .breadcrumb span {
+            color: #eef4ff;
+            text-shadow: 0 1px 6px rgba(16, 35, 63, 0.55);
+        }
+        main > .breadcrumb a,
+        main > .toolbar a:not(.button) {
+            color: #ffffff;
+        }
+        main > .toolbar .button {
+            box-shadow: 0 6px 18px rgba(16, 35, 63, 0.28);
+        }
         h1 {
             margin: 0 0 var(--space-2);
             font-size: clamp(1.5rem, 3vw, 2.1rem);
