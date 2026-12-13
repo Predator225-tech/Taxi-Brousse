@@ -16,20 +16,23 @@ include __DIR__ . '/../header.php';
         <input type="hidden" name="_csrf_token" value="<?= $e($csrfToken ?? '') ?>">
         <div class="field">
             <label for="full_name">Nom complet *</label>
-            <input id="full_name" name="full_name" value="<?= $e($customer['full_name'] ?? '') ?>" required>
+            <input id="full_name" name="full_name" maxlength="150" value="<?= $e($customer['full_name'] ?? '') ?>" required>
             <?php if (isset($errors['full_name'])): ?><small><?= $e($errors['full_name']) ?></small><?php endif; ?>
         </div>
         <div class="field">
             <label for="phone">Téléphone</label>
-            <input id="phone" name="phone" value="<?= $e($customer['phone'] ?? '') ?>" autocomplete="tel">
+            <input id="phone" name="phone" type="tel" maxlength="32" value="<?= $e($customer['phone'] ?? '') ?>" autocomplete="tel">
+            <?php if (isset($errors['phone'])): ?><small><?= $e($errors['phone']) ?></small><?php endif; ?>
         </div>
         <div class="field">
             <label for="cin_or_id">CIN / Identifiant</label>
-            <input id="cin_or_id" name="cin_or_id" value="<?= $e($customer['cin_or_id'] ?? '') ?>">
+            <input id="cin_or_id" name="cin_or_id" maxlength="64" value="<?= $e($customer['cin_or_id'] ?? '') ?>">
+            <?php if (isset($errors['cin_or_id'])): ?><small><?= $e($errors['cin_or_id']) ?></small><?php endif; ?>
         </div>
         <div class="field">
             <label for="address">Adresse</label>
-            <textarea id="address" name="address"><?= $e($customer['address'] ?? '') ?></textarea>
+            <textarea id="address" name="address" maxlength="255"><?= $e($customer['address'] ?? '') ?></textarea>
+            <?php if (isset($errors['address'])): ?><small><?= $e($errors['address']) ?></small><?php endif; ?>
         </div>
         <div class="actions">
             <button type="submit"><?= ($mode ?? 'create') === 'create' ? 'Créer le client' : 'Enregistrer les modifications' ?></button>

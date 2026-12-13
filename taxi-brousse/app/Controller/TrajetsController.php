@@ -303,22 +303,41 @@ class TrajetsController
     private function validate(array $input): array
     {
         $errors = [];
-        if ((int) ($input['category_id'] ?? 0) <= 0) {
+        $categoryExists = false;
+        foreach ($this->trajets->getCategories() as $category) {
+            if ((int) $category['id'] === (int) ($input['category_id'] ?? 0)) {
+                $categoryExists = true;
+                break;
+            }
+        }
+        if (!$categoryExists) {
             $errors['category_id'] = 'Veuillez choisir une catégorie.';
         }
         if ((string) ($input['name'] ?? '') === '') {
             $errors['name'] = 'Le libellé du trajet est obligatoire.';
+        } elseif (strlen((string) $input['name']) > 150) {
+            $errors['name'] = 'Le libellé du trajet ne peut pas dépasser 150 caractères.';
         }
 
         $departure = (string) ($input['departure_city'] ?? '');
         $arrival = (string) ($input['arrival_city'] ?? '');
         if ($departure === '') {
             $errors['departure_city'] = 'La ville de départ est obligatoire.';
+        } elseif (strlen($departure) > 100) {
+            $errors['departure_city'] = 'La ville de départ ne peut pas dépasser 100 caractères.';
         }
         if ($arrival === '') {
             $errors['arrival_city'] = 'La ville d’arrivée est obligatoire.';
         } elseif (mb_strtolower($departure) === mb_strtolower($arrival)) {
             $errors['arrival_city'] = 'La ville d’arrivée doit être différente du départ.';
+        } elseif (strlen($arrival) > 100) {
+            $errors['arrival_city'] = 'La ville d’arrivée ne peut pas dépasser 100 caractères.';
+        }
+        if (strlen((string) ($input['code'] ?? '')) > 32) {
+            $errors['code'] = 'Le code ne peut pas dépasser 32 caractères.';
+        }
+        if (strlen((string) ($input['vehicle_plate'] ?? '')) > 32) {
+            $errors['vehicle_plate'] = 'L’immatriculation ne peut pas dépasser 32 caractères.';
         }
 
         foreach ($this->trajets->getVehicleStatuses() as $status) {

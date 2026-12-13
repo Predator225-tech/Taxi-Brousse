@@ -26,20 +26,24 @@ include __DIR__ . '/../header.php';
             </select>
             <?php if (isset($errors['category_id'])): ?><small><?= $e($errors['category_id']) ?></small><?php endif; ?>
         </div>
-        <div class="field"><label for="code">Code</label><input id="code" name="code" value="<?= $e($trajet['code'] ?? '') ?>"></div>
+        <div class="field">
+            <label for="code">Code</label>
+            <input id="code" name="code" maxlength="32" value="<?= $e($trajet['code'] ?? '') ?>">
+            <?php if (isset($errors['code'])): ?><small><?= $e($errors['code']) ?></small><?php endif; ?>
+        </div>
         <div class="field">
             <label for="name">Libellé *</label>
-            <input id="name" name="name" value="<?= $e($trajet['name'] ?? '') ?>" required>
+            <input id="name" name="name" maxlength="150" value="<?= $e($trajet['name'] ?? '') ?>" required>
             <?php if (isset($errors['name'])): ?><small><?= $e($errors['name']) ?></small><?php endif; ?>
         </div>
         <div class="field">
             <label for="departure_city">Ville de départ *</label>
-            <input id="departure_city" name="departure_city" value="<?= $e($trajet['departure_city'] ?? '') ?>" required>
+            <input id="departure_city" name="departure_city" maxlength="100" value="<?= $e($trajet['departure_city'] ?? '') ?>" required>
             <?php if (isset($errors['departure_city'])): ?><small><?= $e($errors['departure_city']) ?></small><?php endif; ?>
         </div>
         <div class="field">
             <label for="arrival_city">Ville d’arrivée *</label>
-            <input id="arrival_city" name="arrival_city" value="<?= $e($trajet['arrival_city'] ?? '') ?>" required>
+            <input id="arrival_city" name="arrival_city" maxlength="100" value="<?= $e($trajet['arrival_city'] ?? '') ?>" required>
             <?php if (isset($errors['arrival_city'])): ?><small><?= $e($errors['arrival_city']) ?></small><?php endif; ?>
         </div>
         <div class="field">
@@ -47,7 +51,11 @@ include __DIR__ . '/../header.php';
             <input id="departure_at" name="departure_at" type="datetime-local" value="<?= $e(substr($departureValue, 0, 16)) ?>">
             <?php if (isset($errors['departure_at'])): ?><small><?= $e($errors['departure_at']) ?></small><?php endif; ?>
         </div>
-        <div class="field"><label for="vehicle_plate">Immatriculation</label><input id="vehicle_plate" name="vehicle_plate" value="<?= $e($trajet['vehicle_plate'] ?? '') ?>"></div>
+        <div class="field">
+            <label for="vehicle_plate">Immatriculation</label>
+            <input id="vehicle_plate" name="vehicle_plate" maxlength="32" value="<?= $e($trajet['vehicle_plate'] ?? '') ?>">
+            <?php if (isset($errors['vehicle_plate'])): ?><small><?= $e($errors['vehicle_plate']) ?></small><?php endif; ?>
+        </div>
         <div class="form-section">
             <p class="form-section-title">Tarifs par catégorie de voiture</p>
             <p class="muted">Définissez un prix en ariary pour chacune des catégories. Le tarif Standard reste enregistré comme prix de base du trajet.</p>

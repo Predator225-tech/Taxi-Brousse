@@ -2,6 +2,10 @@
 /** @var \Closure(mixed): string $e */
 /** @var array<string, mixed> $voiture */
 /** @var array<int, array<string, mixed>> $disponibilites */
+$availabilityValues = is_array($availabilityValues ?? null) ? $availabilityValues : [];
+$availabilityErrors = is_array($availabilityErrors ?? null) ? $availabilityErrors : [];
+$newAvailabilityValues = is_array($newAvailabilityValues ?? null) ? $newAvailabilityValues : [];
+$newAvailabilityErrors = is_array($newAvailabilityErrors ?? null) ? $newAvailabilityErrors : [];
 include __DIR__ . '/../../header.php';
 ?>
 <div class="toolbar">
@@ -38,15 +42,22 @@ include __DIR__ . '/../../header.php';
                 <?php foreach ($disponibilites as $disponibilite): ?>
                     <tr>
                         <td>
+                            <?php
+                            $availabilityId = (int) $disponibilite['id'];
+                            $formValues = $availabilityValues[$availabilityId] ?? $disponibilite;
+                            $formErrors = $availabilityErrors[$availabilityId] ?? [];
+                            ?>
                             <form method="post" action="<?= $e($base_url ?? '/') ?>admin/voitures/<?= (int) $voiture['id'] ?>/disponibilites/<?= (int) $disponibilite['id'] ?>">
                                 <input type="hidden" name="_csrf_token" value="<?= $e($csrfToken ?? '') ?>">
-                                <label class="sr-only" for="date-<?= (int) $disponibilite['id'] ?>">Date et heure</label>
-                                <input id="date-<?= (int) $disponibilite['id'] ?>" name="date_heure" type="datetime-local" value="<?= $e(substr(str_replace(' ', 'T', (string) $disponibilite['date_heure']), 0, 16)) ?>" required>
-                                <label class="sr-only" for="disponible-<?= (int) $disponibilite['id'] ?>">Disponibilité</label>
-                                <select id="disponible-<?= (int) $disponibilite['id'] ?>" name="disponible">
-                                    <option value="1" <?= (int) $disponibilite['disponible'] === 1 ? 'selected' : '' ?>>Disponible</option>
-                                    <option value="0" <?= (int) $disponibilite['disponible'] === 0 ? 'selected' : '' ?>>Indisponible</option>
+                                <label class="sr-only" for="date-<?= $availabilityId ?>">Date et heure</label>
+                                <input id="date-<?= $availabilityId ?>" name="date_heure" type="datetime-local" value="<?= $e(substr(str_replace(' ', 'T', (string) $formValues['date_heure']), 0, 16)) ?>" required>
+                                <?php if (isset($formErrors['date_heure'])): ?><small><?= $e($formErrors['date_heure']) ?></small><?php endif; ?>
+                                <label class="sr-only" for="disponible-<?= $availabilityId ?>">Disponibilité</label>
+                                <select id="disponible-<?= $availabilityId ?>" name="disponible" required>
+                                    <option value="1" <?= (int) $formValues['disponible'] === 1 ? 'selected' : '' ?>>Disponible</option>
+                                    <option value="0" <?= (int) $formValues['disponible'] === 0 ? 'selected' : '' ?>>Indisponible</option>
                                 </select>
+                                <?php if (isset($formErrors['disponible'])): ?><small><?= $e($formErrors['disponible']) ?></small><?php endif; ?>
                                 <button type="submit">Enregistrer</button>
                             </form>
                         </td>
@@ -70,14 +81,16 @@ include __DIR__ . '/../../header.php';
         <div class="form-grid">
             <div class="field">
                 <label for="new-date">Date et heure *</label>
-                <input id="new-date" name="date_heure" type="datetime-local" required>
+                <input id="new-date" name="date_heure" type="datetime-local" value="<?= $e($newAvailabilityValues['date_heure'] ?? '') ?>" required>
+                <?php if (isset($newAvailabilityErrors['date_heure'])): ?><small><?= $e($newAvailabilityErrors['date_heure']) ?></small><?php endif; ?>
             </div>
             <div class="field">
                 <label for="new-disponible">État *</label>
                 <select id="new-disponible" name="disponible" required>
-                    <option value="1">Disponible</option>
-                    <option value="0">Indisponible</option>
+                    <option value="1" <?= (string) ($newAvailabilityValues['disponible'] ?? '1') === '1' ? 'selected' : '' ?>>Disponible</option>
+                    <option value="0" <?= (string) ($newAvailabilityValues['disponible'] ?? '1') === '0' ? 'selected' : '' ?>>Indisponible</option>
                 </select>
+                <?php if (isset($newAvailabilityErrors['disponible'])): ?><small><?= $e($newAvailabilityErrors['disponible']) ?></small><?php endif; ?>
             </div>
         </div>
         <button type="submit">Ajouter le créneau</button>
