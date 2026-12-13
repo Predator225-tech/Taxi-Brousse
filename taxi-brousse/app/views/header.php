@@ -963,9 +963,67 @@ $tr = static function (string $key, string $fallback) use (&$t): string {
         }
         .photo-banner h1, .photo-banner h2 { color: #ffffff; margin-bottom: var(--space-1); }
         .photo-banner p, .photo-banner .muted, .photo-banner .meta { color: #e5edfb; }
+        .photo-banner .breadcrumb, .photo-banner .breadcrumb span { color: #e5edfb; }
+        .photo-banner .breadcrumb a { color: #ffffff; }
         .photo-banner a:not(.button) { color: #ffffff; text-decoration: underline; }
         .photo-banner .button { background: #ffffff; color: var(--navy); font-weight: 700; }
         .photo-banner .button:hover { background: var(--accent-soft); color: var(--navy); }
+        .detail-shell {
+            width: min(860px, 100%);
+            margin: 0 auto;
+        }
+        .photo-banner.immersive-head {
+            min-height: 220px;
+            padding: var(--space-4) var(--space-4) var(--space-6);
+            margin-bottom: 0;
+            border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            overflow: hidden;
+        }
+        .card.immersive-body {
+            position: relative;
+            z-index: 2;
+            margin-top: -24px;
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-md);
+        }
+        .city-eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            align-self: flex-start;
+            padding: 4px 12px;
+            margin-bottom: var(--space-1);
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.18);
+            border: 1px solid rgba(255, 255, 255, 0.32);
+            color: #ffffff;
+            font-size: 0.78rem;
+            font-weight: 700;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            backdrop-filter: blur(4px);
+        }
+        .city-bg-antsirabe {
+            background-image: linear-gradient(180deg, rgba(16, 35, 63, 0.32) 0%, rgba(16, 35, 63, 0.84) 100%), url('/img/cities/antsirabe.jpg');
+        }
+        .city-bg-toamasina {
+            background-image: linear-gradient(180deg, rgba(16, 35, 63, 0.32) 0%, rgba(16, 35, 63, 0.84) 100%), url('/img/cities/toamasina.jpg');
+        }
+        .city-bg-mahajanga {
+            background-image: linear-gradient(180deg, rgba(16, 35, 63, 0.32) 0%, rgba(16, 35, 63, 0.84) 100%), url('/img/cities/mahajanga.jpg');
+        }
+        .city-bg-fianarantsoa {
+            background-image: linear-gradient(180deg, rgba(16, 35, 63, 0.32) 0%, rgba(16, 35, 63, 0.84) 100%), url('/img/cities/fianarantsoa.jpg');
+        }
+        .city-bg-antananarivo {
+            background-image: linear-gradient(180deg, rgba(16, 35, 63, 0.32) 0%, rgba(16, 35, 63, 0.84) 100%), url('/img/cities/antananarivo.jpg');
+        }
+        .city-bg-default {
+            background-image: linear-gradient(180deg, rgba(16, 35, 63, 0.42) 0%, rgba(16, 35, 63, 0.86) 100%), url('/img/fleet/classe.jpg');
+        }
         .trajets-hero {
             background-image: linear-gradient(135deg, rgba(16, 35, 63, 0.86) 0%, rgba(20, 87, 197, 0.68) 100%), url('/img/fleet/classe.jpg');
             display: flex;
@@ -997,8 +1055,8 @@ $tr = static function (string $key, string $fallback) use (&$t): string {
         .trip-picker-card {
             display: flex;
             flex-direction: column;
-            gap: var(--space-1);
-            padding: var(--space-2);
+            padding: 0;
+            overflow: hidden;
             border: 2px solid var(--border);
             border-radius: var(--radius-md);
             background: var(--panel);
@@ -1011,6 +1069,36 @@ $tr = static function (string $key, string $fallback) use (&$t): string {
             transform: translateY(-2px);
             box-shadow: var(--shadow-md);
             text-decoration: none;
+        }
+        .trip-card-head {
+            min-height: 108px;
+            padding: var(--space-2) var(--space-2) var(--space-3);
+            background-color: var(--navy);
+            background-size: cover;
+            background-position: center;
+            color: #ffffff;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+        }
+        .trip-card-head .trip-picker-route {
+            color: #ffffff;
+            text-shadow: 0 1px 4px rgba(16, 35, 63, 0.55);
+        }
+        .trip-card-body {
+            position: relative;
+            z-index: 2;
+            margin-top: -12px;
+            padding: var(--space-2);
+            border-radius: var(--radius-md) var(--radius-md) 0 0;
+            background: var(--panel);
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-1);
+            flex: 1;
+        }
+        .trip-picker-card:hover .trip-card-body {
+            background: #f8fbff;
         }
         .trip-picker-route {
             font-weight: 800;
