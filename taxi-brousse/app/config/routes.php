@@ -58,6 +58,9 @@ $router->group('', function (Router $router) use ($config, $app) {
             $router->get('/reservations/create', [ReservationsController::class, 'createForm']);
             $router->post('/reservations/select-seats', [ReservationsController::class, 'selectSeats']);
             $router->post('/reservations', [ReservationsController::class, 'store']);
+            $router->get('/reservations/@id:[0-9]+', [ReservationsController::class, 'show']);
+            $router->post('/reservations/@id:[0-9]+/lines', [ReservationsController::class, 'addLine']);
+
         }, [AuthMiddleware::class]);
 
         // Routes réservées au gestionnaire et à l'administrateur
@@ -75,6 +78,10 @@ $router->group('', function (Router $router) use ($config, $app) {
             $router->post('/trajets/@id:[0-9]+', [TrajetsController::class, 'update']);
             $router->get('/trajets/@id:[0-9]+/delete', [TrajetsController::class, 'deleteConfirm']);
             $router->post('/trajets/@id:[0-9]+/delete', [TrajetsController::class, 'delete']);
+
+            // Réservations : changement de statut et annulation
+            $router->post('/reservations/@id:[0-9]+/status', [ReservationsController::class, 'updateStatus']);
+
         }, [AuthMiddleware::class, ManagerMiddleware::class]);
 
         // Routes réservées à l'administrateur uniquement
