@@ -21,6 +21,7 @@ use App\Middleware\SecurityHeadersMiddleware;
 use App\Utils\DatabaseFactory;
 use flight\net\Router;
 use App\Controller\ProfileController;
+use App\Controller\DashboardController;
 
 $router->group('', function (Router $router) use ($config, $app) {
     $router->get('/', [HomeController::class, 'index']);
@@ -76,6 +77,8 @@ $router->group('', function (Router $router) use ($config, $app) {
             $router->post('/clients/@id:[0-9]+', [ClientsController::class, 'update']);
             $router->get('/clients/@id:[0-9]+/delete', [ClientsController::class, 'deleteConfirm']);
             $router->post('/clients/@id:[0-9]+/delete', [ClientsController::class, 'delete']);
+            // Tableau de bord (Gestionnaire / Admin)
+            $router->get('/dashboard', [DashboardController::class, 'index']);
 
             // Trajets : créer, modifier et supprimer
             $router->get('/trajets/create', [TrajetsController::class, 'createForm']);
