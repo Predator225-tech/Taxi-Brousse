@@ -6,7 +6,7 @@ include __DIR__ . '/../header.php';
     <section class="card">
         <h1><?= $e($tr('profile.title', 'Mon profil')) ?></h1>
         <p class="muted">
-            <?= $e($tr('profile.role', 'Rôle actuel')) ?> : <strong><?= $e($user['role']) ?></strong>
+            <?= $e($tr('profile.role', 'Rôle actuel')) ?> : <strong><?= $e($tr('role.' . $user['role'], (string) $user['role'])) ?></strong>
             · E-mail :
             <?php if (!empty($user['email_verified_at'])): ?>
                 <span class="badge success">Vérifié</span>
