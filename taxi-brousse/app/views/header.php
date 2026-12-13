@@ -96,31 +96,50 @@ if (isset($pageBackdropClass) && is_string($pageBackdropClass) && $pageBackdropC
             font: 16px/1.5 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
             -webkit-font-smoothing: antialiased;
         }
-        /* Arrière-plan immersif pleine largeur fondant vers le fond clair */
-        .page-backdrop {
+        /* Arrière-plan photo net pleine largeur avec courbe fluide moderne */
+        .page-backdrop-wrap {
             position: absolute;
             top: 0;
             left: 0;
             right: 0;
-            height: 440px;
+            height: 360px;
             z-index: 0;
+            overflow: hidden;
             pointer-events: none;
+        }
+        .page-backdrop {
+            position: absolute;
+            inset: 0;
             background-color: var(--navy);
             background-size: cover;
             background-position: center;
             transition: background-image 0.45s ease;
         }
-        .page-backdrop::after {
+        .page-backdrop-wrap::after {
             content: '';
             position: absolute;
             inset: 0;
             background: linear-gradient(
                 180deg,
-                rgba(16, 35, 63, 0.42) 0%,
-                rgba(16, 35, 63, 0.22) 38%,
-                rgba(243, 246, 250, 0.82) 78%,
-                var(--bg) 100%
+                rgba(16, 35, 63, 0.40) 0%,
+                rgba(16, 35, 63, 0.56) 100%
             );
+        }
+        .backdrop-wave {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: -1px;
+            width: 100%;
+            height: 64px;
+            z-index: 1;
+            display: block;
+        }
+        .backdrop-wave-back {
+            fill: rgba(243, 246, 250, 0.32);
+        }
+        .backdrop-wave-front {
+            fill: var(--bg);
         }
         .backdrop-city-antsirabe { background-image: url('/img/cities/antsirabe.jpg'); }
         .backdrop-city-toamasina { background-image: url('/img/cities/toamasina.jpg'); }
@@ -1010,9 +1029,16 @@ if (isset($pageBackdropClass) && is_string($pageBackdropClass) && $pageBackdropC
             box-shadow: var(--shadow-md);
             transition: background-image 0.35s ease;
         }
-        .photo-banner h1, .photo-banner h2 { color: #ffffff; margin-bottom: var(--space-1); }
-        .photo-banner p, .photo-banner .muted, .photo-banner .meta { color: #e5edfb; }
-        .photo-banner .breadcrumb, .photo-banner .breadcrumb span { color: #e5edfb; }
+        .photo-banner h1, .photo-banner h2 {
+            color: #ffffff;
+            margin-bottom: var(--space-1);
+            text-shadow: 0 2px 10px rgba(16, 35, 63, 0.45);
+        }
+        .photo-banner p, .photo-banner .muted, .photo-banner .meta {
+            color: #eef4ff;
+            text-shadow: 0 1px 6px rgba(16, 35, 63, 0.45);
+        }
+        .photo-banner .breadcrumb, .photo-banner .breadcrumb span { color: #eef4ff; }
         .photo-banner .breadcrumb a { color: #ffffff; }
         .photo-banner a:not(.button) { color: #ffffff; text-decoration: underline; }
         .photo-banner .button { background: #ffffff; color: var(--navy); font-weight: 700; }
@@ -1021,22 +1047,29 @@ if (isset($pageBackdropClass) && is_string($pageBackdropClass) && $pageBackdropC
             width: min(860px, 100%);
             margin: 0 auto;
         }
+        .photo-banner.immersive-head,
+        .photo-banner.trajets-hero {
+            background: transparent;
+            background-image: none;
+            border: 0;
+            box-shadow: none;
+            border-radius: 0;
+        }
         .photo-banner.immersive-head {
-            min-height: 220px;
-            padding: var(--space-4) var(--space-4) var(--space-6);
+            min-height: 170px;
+            padding: var(--space-2) 0 var(--space-4);
             margin-bottom: 0;
-            border-radius: var(--radius-lg) var(--radius-lg) 0 0;
             display: flex;
             flex-direction: column;
             justify-content: flex-end;
-            overflow: hidden;
         }
         .card.immersive-body {
             position: relative;
             z-index: 2;
-            margin-top: -24px;
+            margin-top: 0;
             border-radius: var(--radius-lg);
-            box-shadow: var(--shadow-md);
+            border-color: rgba(220, 227, 237, 0.95);
+            box-shadow: 0 12px 32px rgba(16, 35, 63, 0.12);
         }
         .city-eyebrow {
             display: inline-flex;
@@ -1260,7 +1293,13 @@ if (isset($pageBackdropClass) && is_string($pageBackdropClass) && $pageBackdropC
         </nav>
     </div>
 </header>
-<div id="page-backdrop" class="page-backdrop <?= $e($resolvedBackdropClass) ?>" aria-hidden="true"></div>
+<div class="page-backdrop-wrap" aria-hidden="true">
+    <div id="page-backdrop" class="page-backdrop <?= $e($resolvedBackdropClass) ?>"></div>
+    <svg class="backdrop-wave" viewBox="0 0 1440 80" preserveAspectRatio="none" focusable="false">
+        <path class="backdrop-wave-back" d="M0,48 C320,10 680,78 1080,34 C1240,16 1360,24 1440,36 L1440,80 L0,80 Z"></path>
+        <path class="backdrop-wave-front" d="M0,58 C360,22 760,82 1140,42 C1280,28 1380,36 1440,48 L1440,80 L0,80 Z"></path>
+    </svg>
+</div>
 <main>
 <div id="offline-banner" class="notice error" role="alert" hidden>
     <span id="offline-message">Connexion réseau perdue : vous êtes hors ligne. Vos saisies sont conservées.</span>
