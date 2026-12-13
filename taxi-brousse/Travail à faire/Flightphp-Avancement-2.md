@@ -45,7 +45,7 @@ afficher la categorie des utilisateurs dans le tableau utilisateur dans l onglet
 |---|---|---|---|
 | 1 | Produits et catégories | Terminé | 11/12/2026 |
 | 2 | Commandes et lignes de commande | En cours | … |
-| 3 | Tri, recherche et filtres | En cours | … |
+| 3 | Tri, recherche et filtres | Terminé | 13/12/2026 |
 | 4 | Formulaires complets | Terminé | 13/12/2026 |
 | 5 | Suppression logique et suppression définitive | En cours | … |
 | 6 | Tableau de bord | À faire | … |
@@ -99,15 +99,15 @@ Le montant de chaque ligne (`line_total`) est calculé côté serveur en multipl
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Tri par colonne sur l'ensemble des données (côté serveur) | [ ] | … | ETU004140 |
-| Recherche textuelle avec délai de déclenchement | [ ] | … | ETU004140 |
-| Filtres (statut, date, catégorie) | [ ] | … | ETU004140 |
-| Paramètres de tri, de recherche et de filtre conservés dans l'adresse | [x] | 11/12/2026 | Les deux |
-| Message clair quand aucun résultat ne correspond | [x] | 11/12/2026 | Les deux |
+| Tri par colonne sur l'ensemble des données (côté serveur) | [x] | 13/12/2026 | ETU004140 |
+| Recherche textuelle avec délai de déclenchement | [x] | 13/12/2026 | ETU004140 |
+| Filtres (statut, date, catégorie) | [x] | 13/12/2026 | ETU004140 |
+| Paramètres de tri, de recherche et de filtre conservés dans l'adresse | [x] | 13/12/2026 | Les deux |
+| Message clair quand aucun résultat ne correspond | [x] | 13/12/2026 | Les deux |
 
 **Explication en 3 lignes : chemin d'un filtre depuis la page jusqu'à la requête SQL :**
 
-…
+Le formulaire `GET` (ou un lien de tri `<th>` généré par `http_build_query`) place les paramètres (`q`, `category_id`, `status`, `date`, `sort`, `dir`) dans l'URL de `/trajets`. `TrajetsController::index()` lit et nettoie ces paramètres depuis `$this->app->request()->query`, puis les transmet à `Trajets::paginate()`. Le modèle valide la colonne de tri sur une liste blanche (`$allowedSortColumns`), construit dynamiquement la clause `WHERE` et exécute une requête préparée PDO (`bindValue`) avec `ORDER BY` et `LIMIT / OFFSET` sur SQLite.
 
 **Test avec un grand nombre de lignes (nombre utilisé, temps constaté) :** …
 
