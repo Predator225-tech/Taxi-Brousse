@@ -649,6 +649,7 @@ $isAdminNav = isset($authUser)
             <a class="<?= $currentPath === '/' ? 'active' : '' ?>" href="<?= $e($baseUrl) ?>">Accueil</a>
             <?php if ($isManagerNav): ?>
                 <a class="<?= strpos($currentPath, '/clients') === 0 ? 'active' : '' ?>" href="<?= $e($baseUrl) ?>clients">Clients</a>
+                <a class="<?= strpos($currentPath, '/dashboard') === 0 ? 'active' : '' ?>" href="<?= $e($baseUrl) ?>dashboard">Tableau de bord</a>
             <?php endif; ?>
             <?php if ($isAdminNav): ?>
                 <a class="<?= strpos($currentPath, '/admin') === 0 ? 'active' : '' ?>" href="<?= $e($baseUrl) ?>admin/voitures">Administration</a>
