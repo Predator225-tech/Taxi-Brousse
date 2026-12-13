@@ -5,6 +5,10 @@ $isManager = isset($authUser)
     && is_array($authUser)
     && isset($authUser['role'])
     && in_array($authUser['role'], ['gestionnaire', 'administrateur'], true);
+$isAdmin = isset($authUser)
+    && is_array($authUser)
+    && isset($authUser['role'])
+    && $authUser['role'] === 'administrateur';
 ?>
 <div class="form-shell">
     <section class="card">
@@ -89,6 +93,17 @@ $isManager = isset($authUser)
                     </select>
                     <button type="submit">Mettre à jour le statut</button>
                 </form>
+            </div>
+
+            <div class="actions">
+                <form method="post" action="<?= $e($baseUrl) ?>reservations/<?= (int) $order['id'] ?>/delete">
+                    <button type="submit" class="button secondary">Supprimer (logique)</button>
+                </form>
+                <?php if ($isAdmin): ?>
+                    <form method="post" action="<?= $e($baseUrl) ?>admin/reservations/<?= (int) $order['id'] ?>/force-delete">
+                        <button type="submit" class="button danger">Supprimer définitivement (Admin)</button>
+                    </form>
+                <?php endif; ?>
             </div>
         <?php endif; ?>
     </section>
