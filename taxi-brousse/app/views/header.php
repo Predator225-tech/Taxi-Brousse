@@ -659,6 +659,46 @@ $isAdminNav = isset($authUser)
         }
         .notice.success::before { content: "✓ "; font-weight: 800; }
         .notice.error::before { content: "⚠ "; font-weight: 800; }
+        .password-wrap {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+        .password-wrap input { padding-right: 48px; }
+        .password-toggle {
+            position: absolute;
+            right: 4px;
+            min-height: 36px;
+            min-width: 36px;
+            padding: 4px 8px;
+            background: transparent;
+            color: var(--muted);
+            border: 0;
+            border-radius: var(--radius-sm);
+            font-size: 1rem;
+        }
+        .password-toggle:hover {
+            background: var(--accent-soft);
+            color: var(--navy);
+            transform: none;
+            box-shadow: none;
+        }
+        .checkbox-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: var(--space-1);
+            margin-bottom: var(--space-2);
+        }
+        .checkbox-label {
+            display: inline-flex;
+            align-items: center;
+            gap: var(--space-1);
+            margin-bottom: 0;
+            font-weight: 500;
+            cursor: pointer;
+        }
     </style>
 </head>
 <body>
@@ -671,11 +711,13 @@ $isAdminNav = isset($authUser)
         <nav aria-label="Navigation principale">
             <a class="<?= $currentPath === '/' ? 'active' : '' ?>" href="<?= $e($baseUrl) ?>">Accueil</a>
             <?php if ($isManagerNav): ?>
-                <a class="<?= strpos($currentPath, '/clients') === 0 ? 'active' : '' ?>" href="<?= $e($baseUrl) ?>clients">Clients</a>
+                <a class="<?= strpos($currentPath, '/clients') === 0 ? 'active' : '' ?>" href="<?= $e($baseUrl) ?>clients">Utilisateurs</a>
+                <a class="<?= strpos($currentPath, '/disponibilites') === 0 ? 'active' : '' ?>" href="<?= $e($baseUrl) ?>disponibilites">Créneaux</a>
                 <a class="<?= strpos($currentPath, '/dashboard') === 0 ? 'active' : '' ?>" href="<?= $e($baseUrl) ?>dashboard">Tableau de bord</a>
             <?php endif; ?>
             <?php if ($isAdminNav): ?>
-                <a class="<?= strpos($currentPath, '/admin') === 0 ? 'active' : '' ?>" href="<?= $e($baseUrl) ?>admin/voitures">Administration</a>
+                <a class="<?= strpos($currentPath, '/admin/voitures') === 0 ? 'active' : '' ?>" href="<?= $e($baseUrl) ?>admin/voitures">Administration</a>
+                <a class="<?= strpos($currentPath, '/admin/utilisateurs') === 0 ? 'active' : '' ?>" href="<?= $e($baseUrl) ?>admin/utilisateurs">Comptes</a>
             <?php endif; ?>
             <a class="<?= strpos($currentPath, '/trajets') === 0 ? 'active' : '' ?>" href="<?= $e($baseUrl) ?>trajets">Trajets</a>
             <?php if (isset($authUser) && is_array($authUser)): ?>
