@@ -947,6 +947,132 @@ $tr = static function (string $key, string $fallback) use (&$t): string {
             .hero-search { grid-template-columns: 1fr; }
             .hero-search button { width: 100%; }
         }
+
+        /* Bannières photo accueillantes & arrière-plan dynamique par tarif */
+        .photo-banner {
+            position: relative;
+            border-radius: var(--radius-lg);
+            padding: var(--space-4);
+            margin-bottom: var(--space-3);
+            color: #ffffff;
+            background-color: var(--navy);
+            background-size: cover;
+            background-position: center;
+            box-shadow: var(--shadow-md);
+            transition: background-image 0.35s ease;
+        }
+        .photo-banner h1, .photo-banner h2 { color: #ffffff; margin-bottom: var(--space-1); }
+        .photo-banner p, .photo-banner .muted, .photo-banner .meta { color: #e5edfb; }
+        .photo-banner a:not(.button) { color: #ffffff; text-decoration: underline; }
+        .photo-banner .button { background: #ffffff; color: var(--navy); font-weight: 700; }
+        .photo-banner .button:hover { background: var(--accent-soft); color: var(--navy); }
+        .trajets-hero {
+            background-image: linear-gradient(135deg, rgba(16, 35, 63, 0.86) 0%, rgba(20, 87, 197, 0.68) 100%), url('/img/fleet/classe.jpg');
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: var(--space-2);
+        }
+        .tariff-bg-default {
+            background-image: linear-gradient(135deg, rgba(16, 35, 63, 0.88) 0%, rgba(20, 87, 197, 0.72) 100%), url('/img/fleet/standard.jpg');
+        }
+        .tariff-bg-standard {
+            background-image: linear-gradient(135deg, rgba(16, 35, 63, 0.84) 0%, rgba(20, 87, 197, 0.62) 100%), url('/img/fleet/standard.jpg');
+        }
+        .tariff-bg-classe {
+            background-image: linear-gradient(135deg, rgba(16, 35, 63, 0.84) 0%, rgba(20, 87, 197, 0.68) 100%), url('/img/fleet/classe.jpg');
+        }
+        .tariff-bg-premium {
+            background-image: linear-gradient(135deg, rgba(16, 35, 63, 0.86) 0%, rgba(14, 68, 158, 0.58) 100%), url('/img/fleet/premium.jpg');
+        }
+
+        /* Sélecteur interactif de trajets en cartes */
+        .trip-picker-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: var(--space-2);
+            margin-top: var(--space-2);
+        }
+        .trip-picker-card {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-1);
+            padding: var(--space-2);
+            border: 2px solid var(--border);
+            border-radius: var(--radius-md);
+            background: var(--panel);
+            color: var(--text);
+            transition: border-color var(--transition), transform var(--transition), box-shadow var(--transition), background-color var(--transition);
+        }
+        .trip-picker-card:hover {
+            border-color: var(--accent);
+            background: #f8fbff;
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+            text-decoration: none;
+        }
+        .trip-picker-route {
+            font-weight: 800;
+            font-size: 1.05rem;
+            color: var(--navy);
+        }
+        .trip-picker-meta {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: var(--space-1);
+            margin-top: auto;
+            padding-top: var(--space-1);
+            border-top: 1px solid var(--border);
+            font-size: 0.875rem;
+        }
+        .tariff-cards {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: var(--space-2);
+            margin-bottom: var(--space-2);
+        }
+        .tariff-option {
+            position: relative;
+            border: 2px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: var(--space-2);
+            background: var(--panel);
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            transition: border-color var(--transition), background-color var(--transition), transform var(--transition);
+        }
+        .tariff-option:hover {
+            border-color: var(--accent);
+            transform: translateY(-1px);
+        }
+        .tariff-option.selected {
+            border-color: var(--accent);
+            background: var(--accent-soft);
+            box-shadow: var(--shadow-sm);
+        }
+        .tariff-option input[type="radio"] {
+            position: absolute;
+            opacity: 0;
+            pointer-events: none;
+        }
+        .tariff-option-name {
+            font-weight: 800;
+            color: var(--navy);
+            font-size: 1rem;
+        }
+        .tariff-option-price {
+            font-weight: 700;
+            color: var(--accent);
+            font-size: 0.95rem;
+        }
+        @media (max-width: 640px) {
+            .trip-picker-grid, .tariff-cards { grid-template-columns: 1fr; }
+        }
     </style>
 </head>
 <body>
