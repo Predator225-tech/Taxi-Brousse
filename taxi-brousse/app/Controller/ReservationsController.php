@@ -70,6 +70,97 @@ class ReservationsController
         $this->renderCreateForm($selectedTrajetId, '', $selectedStatusId);
     }
 
+    public function selectSeats(): void
+    {
+        $data = $this->app->request()->data;
+
+        $customerName = '';
+        $customerPhone = '';
+        $customerCin = '';
+        $productId = 0;
+        $statusVoitureId = 0;
+        $quantity = 1;
+        $notes = '';
+
+        if (isset($data['customer_name'])) {
+            $customerName = trim((string) $data['customer_name']);
+        }
+        if (isset($data['customer_phone'])) {
+            $customerPhone = trim((string) $data['customer_phone']);
+        }
+        if (isset($data['customer_cin'])) {
+            $customerCin = trim((string) $data['customer_cin']);
+        }
+        if (isset($data['product_id'])) {
+            $productId = (int) $data['product_id'];
+        }
+        if (isset($data['status_voiture_id'])) {
+            $statusVoitureId = (int) $data['status_voiture_id'];
+        }
+        if (isset($data['quantity'])) {
+            $quantity = (int) $data['quantity'];
+        }
+        if (isset($data['notes'])) {
+            $notes = trim((string) $data['notes']);
+        }
+
+        if ($customerName === '' || $productId <= 0 || $statusVoitureId <= 0 || $quantity <= 0) {
+            $this->renderCreateForm($productId, 'Veuillez saisir le voyageur, le trajet, la catégorie de voiture et au moins 1 place.', $statusVoitureId);
+            return;
+        }
+
+        if ($customerPhone === '' || $customerCin === '') {
+            $fallback = $this->findLoggedInCustomerInfo();
+            if ($customerPhone === '') {
+                $customerPhone = $fallback['phone'];
+            }
+            if ($customerCin === '') {
+                $customerCin = $fallback['cin_or_id'];
+            }
+        }
+
+        $stmtTrajet = $this->db->prepare(
+            'SELECT p.id, p.name, t.prix AS unit_price, p.available_seats, s.nom AS status_voiture_nom
+             FROM products p
+             INNER JOIN tarifs_trajet t ON t.product_id = p.id
+             INNER JOIN status_voiture s ON s.id = t.status_voiture_id
+             WHERE p.id = :id AND t.status_voiture_id = :status_voiture_id AND p.is_active = 1'
+        );
+        $stmtTrajet->execute([
+            ':id' => $productId,
+            ':status_voiture_id' => $statusVoitureId,
+        ]);
+        $trajet = $stmtTrajet->fetch(PDO::FETCH_ASSOC);
+
+        if (!$trajet) {
+            $this->renderCreateForm($productId, 'Trajet inactif ou tarif indisponible pour cette catégorie de voiture.', $statusVoitureId);
+            return;
+        }
+
+        if ((int) $trajet['available_seats'] < $quantity) {
+            $this->renderCreateForm($productId, 'Pas assez de places disponibles pour ce trajet.', $statusVoitureId);
+            return;
+        }
+
+        $creneaux = $this->findAvailableSlots($statusVoitureId);
+        $takenSeats = $this->findTakenSeats($productId);
+
+        $this->app->render('reservations/select_seats', [
+            'trajet' => $trajet,
+            'creneaux' => $creneaux,
+            'takenSeats' => $takenSeats,
+            'booking' => [
+                'product_id' => $productId,
+                'status_voiture_id' => $statusVoitureId,
+                'quantity' => $quantity,
+                'customer_name' => $customerName,
+                'customer_phone' => $customerPhone,
+                'customer_cin' => $customerCin,
+                'notes' => $notes,
+            ],
+        ]);
+    }
+
     public function store(): void
     {
         $data = $this->app->request()->data;
@@ -82,7 +173,12 @@ class ReservationsController
         $quantity = 1;
         $seatNumber = '';
         $notes = '';
+        $disponibiliteId = 0;
 
+        if (isset($data['disponibilite_voiture_id'])) {
+            # code...
+            $disponibiliteId = (int) $data['disponibilite_voiture_id'];
+        }
         if (isset($data['customer_name'])) {
             $customerName = trim((string) $data['customer_name']);
         }
@@ -108,8 +204,8 @@ class ReservationsController
             $notes = trim((string) $data['notes']);
         }
 
-        if ($customerName === '' || $productId <= 0 || $statusVoitureId <= 0 || $quantity <= 0) {
-            $this->renderCreateForm($productId, 'Veuillez saisir le voyageur, le trajet, la catégorie de voiture et au moins 1 place.', $statusVoitureId);
+        if ($customerName === '' || $productId <= 0 || $statusVoitureId <= 0 || $disponibiliteId <= 0 || $quantity <= 0) {
+            $this->renderCreateForm($productId, 'Veuillez saisir le voyageur, le trajet, la catégorie de voiture, le créneau  et au moins 1 place.', $statusVoitureId);
             return;
         }
 
@@ -143,6 +239,32 @@ class ReservationsController
         if ((int) $trajet['available_seats'] < $quantity) {
             $this->renderCreateForm($productId, 'Pas assez de places disponibles pour ce trajet.', $statusVoitureId);
             return;
+        }
+
+        $stmtSlot = $this->db->prepare(
+            'SELECT dv.id, dv.date_heure, v.numero_immatriculation, v.marque, v.modele
+             FROM disponibilite_voiture dv
+             INNER JOIN voitures v ON v.id = dv.id_voiture
+             WHERE dv.id = :id
+               AND v.id_statut = :status_voiture_id
+               AND dv.disponible = 1'
+        );
+        $stmtSlot->execute([
+            ':id' => $disponibiliteId,
+            ':status_voiture_id' => $statusVoitureId,
+        ]);
+        $slot = $stmtSlot->fetch(PDO::FETCH_ASSOC);
+
+        if (!$slot) {
+            $this->renderCreateForm($productId, 'Ce créneau n’est plus disponible pour cette catégorie.', $statusVoitureId);
+            return;
+        }
+
+        $slotInfo = 'Créneau : ' . $slot['date_heure'] . ' — ' . $slot['marque'] . ' ' . $slot['modele'] . ' (' . $slot['numero_immatriculation'] . ')';
+        if ($notes !== '') {
+            $notes = $slotInfo . ' | ' . $notes;
+        } else {
+            $notes = $slotInfo;
         }
 
         $authUser = $this->session->get('user');
@@ -244,11 +366,13 @@ class ReservationsController
 
         $customerInfo = $this->findLoggedInCustomerInfo();
         $seatSuggestions = $this->buildSeatSuggestions($selectedTrajetId, $trajets);
+        $creneaux = $this->findAvailableSlots($selectedStatusId);
 
         $this->app->render('reservations/create', [
             'trajets' => $trajets,
             'selectedTrajetId' => $selectedTrajetId,
             'selectedStatusId' => $selectedStatusId,
+            'creneaux'=> $creneaux,
             'defaultPhone' => $customerInfo['phone'],
             'defaultCin' => $customerInfo['cin_or_id'],
             'seatSuggestions' => $seatSuggestions,
@@ -334,6 +458,63 @@ class ReservationsController
         }
 
         return $suggestions;
+    }
+
+        /**
+     * @return array<int, string>
+     */
+    private function findTakenSeats(int $productId): array
+    {
+        if ($productId <= 0) {
+            return [];
+        }
+
+        $stmt = $this->db->prepare(
+            "SELECT ol.seat_number
+             FROM order_lines ol
+             INNER JOIN orders o ON o.id = ol.order_id
+             WHERE ol.product_id = :pid
+               AND ol.seat_number IS NOT NULL
+               AND ol.seat_number != ''
+               AND o.status != 'annulee'
+               AND o.deleted_at IS NULL"
+        );
+        $stmt->execute([':pid' => $productId]);
+
+        $taken = [];
+        foreach ($stmt->fetchAll(PDO::FETCH_COLUMN) as $rawSeat) {
+            $parts = explode(',', (string) $rawSeat);
+            foreach ($parts as $part) {
+                $code = trim($part);
+                if ($code !== '') {
+                    $taken[$code] = $code;
+                }
+            }
+        }
+
+        return array_values($taken);
+    }
+
+        /**
+     * @return array<int, array<string, mixed>>
+     */
+    private function findAvailableSlots(int $statusVoitureId): array
+    {
+        if ($statusVoitureId <= 0) {
+            return [];
+        }
+
+        $stmt = $this->db->prepare(
+            'SELECT dv.id, dv.date_heure, v.numero_immatriculation, v.marque, v.modele, v.places
+             FROM disponibilite_voiture dv
+             INNER JOIN voitures v ON v.id = dv.id_voiture
+             WHERE v.id_statut = :status_voiture_id
+               AND dv.disponible = 1
+             ORDER BY dv.date_heure ASC'
+        );
+        $stmt->execute([':status_voiture_id' => $statusVoitureId]);
+
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 }
 
