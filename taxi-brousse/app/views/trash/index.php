@@ -6,9 +6,9 @@ $isAdmin = isset($authUser)
     && isset($authUser['role'])
     && $authUser['role'] === 'administrateur';
 ?>
-<nav class="breadcrumb" aria-label="Fil d'Ariane">
-    <a href="<?= $e($baseUrl) ?>">Accueil</a> ›
-    <span>Corbeille</span>
+<nav class="breadcrumb" aria-label="Breadcrumb">
+    <a href="<?= $e($baseUrl) ?>"><?= $e($tr('common.home', 'Accueil')) ?></a> ›
+    <span><?= $e($tr('nav.trash', 'Corbeille')) ?></span>
 </nav>
 
 <div class="toolbar">
@@ -19,20 +19,20 @@ $isAdmin = isset($authUser)
 </div>
 
 <section class="card">
-    <h2>Réservations supprimées (<?= count($deletedOrders) ?>)</h2>
+    <h2><?= $e($tr('trash.deleted_orders', 'Réservations supprimées')) ?> (<?= count($deletedOrders) ?>)</h2>
     <?php if (empty($deletedOrders)): ?>
-        <p class="empty">Aucune réservation dans la corbeille.</p>
+        <p class="empty"><?= $e($tr('trash.no_orders', 'Aucune réservation dans la corbeille.')) ?></p>
     <?php else: ?>
         <div class="table-wrap">
             <table>
                 <thead>
                     <tr>
                         <th>#</th>
-                        <th>Client</th>
-                        <th>Statut</th>
-                        <th>Total</th>
-                        <th>Supprimée le</th>
-                        <th>Actions</th>
+                        <th><?= $e($tr('bookings.col_client', 'Client')) ?></th>
+                        <th><?= $e($tr('common.status', 'Statut')) ?></th>
+                        <th><?= $e($tr('bookings.col_total', 'Total')) ?></th>
+                        <th><?= $e($tr('trash.deleted_at', 'Supprimée le')) ?></th>
+                        <th><?= $e($tr('common.actions', 'Actions')) ?></th>
                     </tr>
                 </thead>
                 <tbody>
@@ -40,17 +40,17 @@ $isAdmin = isset($authUser)
                     <tr>
                         <td>#<?= (int) $order['id'] ?></td>
                         <td><?= $e($order['customer_name']) ?></td>
-                        <td><span class="badge"><?= $e($order['status']) ?></span></td>
+                        <td><span class="badge"><?= $e($trVal($order['status'])) ?></span></td>
                         <td><?= number_format((float) $order['total_amount'], 0, ',', ' ') ?> Ar</td>
                         <td><?= $e($order['deleted_at']) ?></td>
                         <td class="actions">
                             <form method="post" action="<?= $e($baseUrl) ?>corbeille/reservations/<?= (int) $order['id'] ?>/restore">
                                 <input type="hidden" name="_csrf_token" value="<?= $e($csrfToken) ?>">
-                                <button type="submit" class="button">Restaurer</button>
+                                <button type="submit" class="button"><?= $e($tr('trash.restore', 'Restaurer')) ?></button>
                             </form>
                             <?php if ($isAdmin): ?>
                                 <form method="post" action="<?= $e($baseUrl) ?>admin/reservations/<?= (int) $order['id'] ?>/force-delete">
-                                    <button type="submit" class="button danger">Supprimer définitivement</button>
+                                    <button type="submit" class="button danger"><?= $e($tr('trash.force_del', 'Supprimer définitivement')) ?></button>
                                 </form>
                             <?php endif; ?>
                         </td>
@@ -63,19 +63,19 @@ $isAdmin = isset($authUser)
 </section>
 
 <section class="card">
-    <h2>Clients supprimés (<?= count($deletedCustomers) ?>)</h2>
+    <h2><?= $e($tr('trash.deleted_clients', 'Clients supprimés')) ?> (<?= count($deletedCustomers) ?>)</h2>
     <?php if (empty($deletedCustomers)): ?>
-        <p class="empty">Aucun client dans la corbeille.</p>
+        <p class="empty"><?= $e($tr('trash.no_clients', 'Aucun client dans la corbeille.')) ?></p>
     <?php else: ?>
         <div class="table-wrap">
             <table>
                 <thead>
                     <tr>
                         <th>#</th>
-                        <th>Nom</th>
-                        <th>Téléphone</th>
-                        <th>CIN</th>
-                        <th>Action</th>
+                        <th><?= $e($tr('clients.col_name', 'Nom')) ?></th>
+                        <th><?= $e($tr('clients.col_phone', 'Téléphone')) ?></th>
+                        <th><?= $e($tr('bookings.cin', 'CIN')) ?></th>
+                        <th><?= $e($tr('common.action', 'Action')) ?></th>
                     </tr>
                 </thead>
                 <tbody>
@@ -88,7 +88,7 @@ $isAdmin = isset($authUser)
                         <td>
                             <form method="post" action="<?= $e($baseUrl) ?>corbeille/clients/<?= (int) $c['id'] ?>/restore">
                                 <input type="hidden" name="_csrf_token" value="<?= $e($csrfToken) ?>">
-                                <button type="submit" class="button">Restaurer</button>
+                                <button type="submit" class="button"><?= $e($tr('trash.restore', 'Restaurer')) ?></button>
                             </form>
                         </td>
                     </tr>

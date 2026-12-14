@@ -43,25 +43,25 @@ foreach ($dailySeries as $point) {
     <section class="card">
         <span class="feature-tag"><?= $e($tr('dash.pending', 'En attente')) ?></span>
         <h2><?= (int) $pendingOrders ?> <?= $e($tr('bookings.count', 'commande(s)')) ?></h2>
-        <p class="muted"><code>en_attente</code></p>
+        <p class="muted"><code><?= $e($trVal('en_attente')) ?></code></p>
     </section>
 </div>
 
 <?php if (!empty($lowStockTrajets) || (isset($lateOrdersCount) && (int) $lateOrdersCount > 0)): ?>
 <section class="card">
-    <h2>Alertes opérationnelles</h2>
+    <h2><?= $e($tr('dash.alerts', 'Alertes opérationnelles')) ?></h2>
     <?php if (!empty($lowStockTrajets)): ?>
         <div class="notice error">
-            <strong>Stock bas (≤ <?= (int) $lowStockThreshold ?> places restantes) :</strong>
-            <?= count($lowStockTrajets) ?> trajet(s) actif(s) presque complet(s) —
-            <a href="<?= $e($baseUrl) ?>trajets?status=active&sort=available_seats&dir=ASC"><strong>Voir les trajets concernés</strong></a>
+            <strong><?= $e($tr('dash.low_stock', 'Stock bas')) ?> (≤ <?= (int) $lowStockThreshold ?> <?= $e($tr('dash.seats_left', 'places restantes')) ?>) :</strong>
+            <?= count($lowStockTrajets) ?> <?= $e($tr('dash.almost_full', 'trajet(s) actif(s) presque complet(s)')) ?> —
+            <a href="<?= $e($baseUrl) ?>trajets?status=active&sort=available_seats&dir=ASC"><strong><?= $e($tr('dash.see_trips', 'Voir les trajets concernés')) ?></strong></a>
         </div>
     <?php endif; ?>
     <?php if (isset($lateOrdersCount) && (int) $lateOrdersCount > 0): ?>
         <div class="notice error">
-            <strong>Commandes en retard :</strong>
-            <?= (int) $lateOrdersCount ?> réservation(s) en attente depuis plus de 24 heures —
-            <a href="<?= $e($baseUrl) ?>reservations?status=en_attente"><strong>Voir les réservations en attente</strong></a>
+            <strong><?= $e($tr('dash.late_orders', 'Commandes en retard')) ?> :</strong>
+            <?= (int) $lateOrdersCount ?> <?= $e($tr('dash.late_orders_desc', 'réservation(s) en attente depuis plus de 24 heures')) ?> —
+            <a href="<?= $e($baseUrl) ?>reservations?status=en_attente"><strong><?= $e($tr('dash.see_pending', 'Voir les réservations en attente')) ?></strong></a>
         </div>
     <?php endif; ?>
 </section>
