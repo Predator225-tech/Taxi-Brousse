@@ -35,52 +35,52 @@ $isManager = isset($authUser)
     <?php endif; ?>
 
     <section class="photo-banner immersive-head <?= $e($cityBgClass) ?>">
-        <nav class="breadcrumb" aria-label="Fil d'Ariane">
-            <a href="<?= $e($baseUrl) ?>">Accueil</a> ›
-            <a href="<?= $e($baseUrl) ?>trajets">Trajets</a> ›
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+            <a href="<?= $e($baseUrl) ?>"><?= $e($tr('common.home', 'Accueil')) ?></a> ›
+            <a href="<?= $e($baseUrl) ?>trajets"><?= $e($tr('nav.trips', 'Trajets')) ?></a> ›
             <span><?= $e($trajetName) ?></span>
         </nav>
         <?php if (!empty($trajet['arrival_city'])): ?>
-            <span class="city-eyebrow">Destination · <?= $e($trajet['arrival_city']) ?></span>
+            <span class="city-eyebrow"><?= $e($tr('trips.destination', 'Destination')) ?> · <?= $e($trajet['arrival_city']) ?></span>
         <?php endif; ?>
         <div class="toolbar">
             <div>
                 <h1><?= $e($trajetName) ?></h1>
                 <p class="meta">
                     <?= $e($trajet['departure_city']) ?> → <?= $e($trajet['arrival_city']) ?>
-                    · <?= isset($trajet['code']) && $trajet['code'] !== '' ? $e($trajet['code']) : 'Sans code' ?>
-                    · <?= isset($trajet['category_name']) && $trajet['category_name'] !== '' ? $e($trajet['category_name']) : 'Sans catégorie' ?>
+                    · <?= isset($trajet['code']) && $trajet['code'] !== '' ? $e($trajet['code']) : $e($tr('common.no_code', 'Sans code')) ?>
+                    · <?= isset($trajet['category_name']) && $trajet['category_name'] !== '' ? $e($trVal($trajet['category_name'])) : $e($tr('common.no_category', 'Sans catégorie')) ?>
                 </p>
             </div>
             <?php if ((int) $trajet['is_active'] === 1): ?>
-                <span class="badge success">Actif</span>
+                <span class="badge success"><?= $e($tr('common.active', 'Actif')) ?></span>
             <?php else: ?>
-                <span class="badge">Inactif</span>
+                <span class="badge"><?= $e($tr('common.inactive', 'Inactif')) ?></span>
             <?php endif; ?>
         </div>
     </section>
 
     <section class="card immersive-body">
         <div class="form-section">
-            <p class="form-section-title">Informations du trajet</p>
+            <p class="form-section-title"><?= $e($tr('trips.info_title', 'Informations du trajet')) ?></p>
             <dl>
-                <dt>Départ</dt><dd><?= $e($trajet['departure_city']) ?></dd>
-                <dt>Arrivée</dt><dd><?= $e($trajet['arrival_city']) ?></dd>
-                <dt>Date et heure</dt><dd><?= isset($trajet['departure_at']) && $trajet['departure_at'] !== '' ? $e($trajet['departure_at']) : 'Non définie' ?></dd>
-                <dt>Véhicule</dt><dd><?= isset($trajet['vehicle_plate']) && $trajet['vehicle_plate'] !== '' ? $e($trajet['vehicle_plate']) : 'Non renseigné' ?></dd>
-                <dt>Places disponibles</dt><dd><?= (int) $trajet['available_seats'] ?></dd>
-                <dt>Créé le</dt><dd><?= isset($trajet['created_at']) && $trajet['created_at'] !== '' ? $e($trajet['created_at']) : '—' ?></dd>
+                <dt><?= $e($tr('trips.col_from', 'Départ')) ?></dt><dd><?= $e($trajet['departure_city']) ?></dd>
+                <dt><?= $e($tr('trips.col_to', 'Arrivée')) ?></dt><dd><?= $e($trajet['arrival_city']) ?></dd>
+                <dt><?= $e($tr('trips.date_time', 'Date et heure')) ?></dt><dd><?= isset($trajet['departure_at']) && $trajet['departure_at'] !== '' ? $e($trajet['departure_at']) : $e($tr('common.not_defined', 'Non définie')) ?></dd>
+                <dt><?= $e($tr('trips.vehicle', 'Véhicule')) ?></dt><dd><?= isset($trajet['vehicle_plate']) && $trajet['vehicle_plate'] !== '' ? $e($trajet['vehicle_plate']) : $e($tr('common.not_provided', 'Non renseigné')) ?></dd>
+                <dt><?= $e($tr('trips.available_seats', 'Places disponibles')) ?></dt><dd><?= (int) $trajet['available_seats'] ?></dd>
+                <dt><?= $e($tr('common.created_at', 'Créé le')) ?></dt><dd><?= isset($trajet['created_at']) && $trajet['created_at'] !== '' ? $e($trajet['created_at']) : '—' ?></dd>
             </dl>
         </div>
 
         <div class="form-section">
-            <p class="form-section-title">Tarifs selon la catégorie</p>
+            <p class="form-section-title"><?= $e($tr('trips.tariffs_title', 'Tarifs selon la catégorie')) ?></p>
             <?php if ($tarifs === []): ?>
-                <p class="empty">Les tarifs par catégorie ne sont pas encore définis pour ce trajet.</p>
+                <p class="empty"><?= $e($tr('trips.tariffs_empty', 'Les tarifs par catégorie ne sont pas encore définis pour ce trajet.')) ?></p>
             <?php else: ?>
                 <dl>
                     <?php foreach ($tarifs as $tarif): ?>
-                        <dt><?= $e($tarif['status_voiture_nom']) ?></dt>
+                        <dt><?= $e($trVal($tarif['status_voiture_nom'])) ?></dt>
                         <dd><?= number_format((float) $tarif['prix'], 0, ',', ' ') ?> Ar</dd>
                     <?php endforeach; ?>
                 </dl>
@@ -89,11 +89,11 @@ $isManager = isset($authUser)
 
         <div class="actions">
             <?php if ((int) $trajet['is_active'] === 1 && (int) $trajet['available_seats'] > 0): ?>
-                <a class="button" href="<?= $e($baseUrl) ?>reservations/create?trajet_id=<?= (int) $trajet['id'] ?>">Réserver ce trajet</a>
+                <a class="button" href="<?= $e($baseUrl) ?>reservations/create?trajet_id=<?= (int) $trajet['id'] ?>"><?= $e($tr('trips.book_this', 'Réserver ce trajet')) ?></a>
             <?php endif; ?>
             <?php if ($isManager): ?>
-                <a class="button secondary" href="<?= $e($baseUrl) ?>trajets/<?= (int) $trajet['id'] ?>/edit">Modifier</a>
-                <a class="button danger" href="<?= $e($baseUrl) ?>trajets/<?= (int) $trajet['id'] ?>/delete">Supprimer</a>
+                <a class="button secondary" href="<?= $e($baseUrl) ?>trajets/<?= (int) $trajet['id'] ?>/edit"><?= $e($tr('common.edit', 'Modifier')) ?></a>
+                <a class="button danger" href="<?= $e($baseUrl) ?>trajets/<?= (int) $trajet['id'] ?>/delete"><?= $e($tr('common.delete', 'Supprimer')) ?></a>
             <?php endif; ?>
         </div>
     </section>

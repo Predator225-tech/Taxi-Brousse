@@ -72,14 +72,14 @@ $sortLink = static function (string $column, string $label) use ($baseParams, $c
             <select id="category_id" name="category_id">
                 <option value=""><?= $e($tr('trips.all', 'Toutes')) ?></option>
                 <?php foreach ($categories as $category): ?>
-                    <option value="<?= (int) $category['id'] ?>" <?= (string) ($filters['category_id'] ?? '') === (string) $category['id'] ? 'selected' : '' ?>><?= $e($category['name']) ?></option>
+                    <option value="<?= (int) $category['id'] ?>" <?= (string) ($filters['category_id'] ?? '') === (string) $category['id'] ? 'selected' : '' ?>><?= $e($trVal($category['name'])) ?></option>
                 <?php endforeach; ?>
             </select>
         </div>
         <div class="filter-field">
-            <label for="status">Statut</label>
+            <label for="status"><?= $e($tr('trips.status', 'Statut')) ?></label>
             <select id="status" name="status">
-                <?php foreach (['active' => 'Actifs', 'inactive' => 'Inactifs', 'all' => 'Tous'] as $value => $label): ?>
+                <?php foreach (['active' => $tr('common.actives', 'Actifs'), 'inactive' => $tr('common.inactives', 'Inactifs'), 'all' => $tr('common.all_m', 'Tous')] as $value => $label): ?>
                     <option value="<?= $e($value) ?>" <?= ($filters['status'] ?? 'active') === $value ? 'selected' : '' ?>><?= $e($label) ?></option>
                 <?php endforeach; ?>
             </select>
@@ -97,52 +97,52 @@ $sortLink = static function (string $column, string $label) use ($baseParams, $c
 <section class="card">
     <?php if ($items === []): ?>
         <div class="empty">
-            <p>Aucun trajet ne correspond à vos critères de recherche ou de filtre.</p>
-            <a class="button secondary" href="<?= $e($baseUrl) ?>trajets">Réinitialiser les filtres</a>
+            <p><?= $e($tr('trips.empty', 'Aucun trajet ne correspond à vos critères de recherche ou de filtre.')) ?></p>
+            <a class="button secondary" href="<?= $e($baseUrl) ?>trajets"><?= $e($tr('common.reset_filters', 'Réinitialiser les filtres')) ?></a>
         </div>
     <?php else: ?>
         <?php
             $sortLabels = [
-                'name' => 'Trajet',
-                'departure_at' => 'Départ prévu',
-                'unit_price' => 'Tarif',
-                'created_at' => 'Date de création',
+                'name' => $tr('trips.col_trip', 'Trajet'),
+                'departure_at' => $tr('trips.col_date', 'Départ prévu'),
+                'unit_price' => $tr('trips.col_price', 'Tarif'),
+                'created_at' => $tr('trips.sort_created', 'Date de création'),
             ];
-            $activeSortLabel = isset($sortLabels[$currentSort]) ? $sortLabels[$currentSort] : 'Date de création';
-            $activeDirLabel = $currentDir === 'ASC' ? 'croissant ↑' : 'décroissant ↓';
+            $activeSortLabel = isset($sortLabels[$currentSort]) ? $sortLabels[$currentSort] : $tr('trips.sort_created', 'Date de création');
+            $activeDirLabel = $currentDir === 'ASC' ? $tr('trips.sort_asc', 'croissant ↑') : $tr('trips.sort_desc', 'décroissant ↓');
         ?>
         <p class="meta">
-            Tri actuel : <strong><?= $e($activeSortLabel) ?></strong> (<?= $e($activeDirLabel) ?>) · Cliquez sur un en-tête de colonne (↕) pour changer le tri.
+            <?= $e($tr('trips.sort_current', 'Tri actuel')) ?> : <strong><?= $e($activeSortLabel) ?></strong> (<?= $e($activeDirLabel) ?>) · <?= $e($tr('trips.sort_hint', 'Cliquez sur un en-tête de colonne (↕) pour changer le tri.')) ?>
         </p>
         <div class="table-wrap">
             <table>
                 <thead>
                     <tr>
-                        <th><?= $sortLink('name', 'Trajet') ?></th>
-                        <th> Départ</th>
-                        <th> Arrivée </th>
-                        <th><?= $sortLink('departure_at', 'Départ prévu') ?></th>
-                        <th><?= $sortLink('unit_price', 'Tarif') ?></th>
-                        <th> Places </th>
-                        <th>Statut</th>
-                        <th>Action</th>
+                        <th><?= $sortLink('name', $tr('trips.col_trip', 'Trajet')) ?></th>
+                        <th><?= $e($tr('trips.col_from', 'Départ')) ?></th>
+                        <th><?= $e($tr('trips.col_to', 'Arrivée')) ?></th>
+                        <th><?= $sortLink('departure_at', $tr('trips.col_date', 'Départ prévu')) ?></th>
+                        <th><?= $sortLink('unit_price', $tr('trips.col_price', 'Tarif')) ?></th>
+                        <th><?= $e($tr('trips.col_seats', 'Places')) ?></th>
+                        <th><?= $e($tr('trips.col_status', 'Statut')) ?></th>
+                        <th><?= $e($tr('trips.col_action', 'Action')) ?></th>
                     </tr>
                 </thead>
                 <tbody>
                 <?php foreach ($items as $trajet): ?>
                     <tr>
-                        <td><a href="<?= $e($baseUrl) ?>trajets/<?= (int) $trajet['id'] ?>"><strong><?= $e($trajet['name']) ?></strong></a><br><span class="meta"><?= $e($trajet['code'] ?? 'Sans code') ?> · <?= $e($trajet['category_name'] ?? 'Sans catégorie') ?></span></td>
+                        <td><a href="<?= $e($baseUrl) ?>trajets/<?= (int) $trajet['id'] ?>"><strong><?= $e($trajet['name']) ?></strong></a><br><span class="meta"><?= isset($trajet['code']) && $trajet['code'] !== '' ? $e($trajet['code']) : $e($tr('common.no_code', 'Sans code')) ?> · <?= isset($trajet['category_name']) && $trajet['category_name'] !== '' ? $e($trVal($trajet['category_name'])) : $e($tr('common.no_category', 'Sans catégorie')) ?></span></td>
                         <td><?= $e($trajet['departure_city']) ?></td>
                         <td><?= $e($trajet['arrival_city']) ?></td>
-                        <td><?= $e($trajet['departure_at'] ?? '—') ?></td>
+                        <td><?= isset($trajet['departure_at']) && $trajet['departure_at'] !== '' ? $e($trajet['departure_at']) : '—' ?></td>
                         <td><?= number_format((float) $trajet['unit_price'], 0, ',', ' ') ?> Ar</td>
                         <td><?= (int) $trajet['available_seats'] ?></td>
-                        <td><?php if ((int) $trajet['is_active'] === 1): ?><span class="badge success">Actif</span><?php else: ?><span class="badge">Inactif</span><?php endif; ?></td>
+                        <td><?php if ((int) $trajet['is_active'] === 1): ?><span class="badge success"><?= $e($tr('common.active', 'Actif')) ?></span><?php else: ?><span class="badge"><?= $e($tr('common.inactive', 'Inactif')) ?></span><?php endif; ?></td>
                         <td>
                             <?php if ((int) $trajet['is_active'] === 1 && (int) $trajet['available_seats'] > 0): ?>
-                                <a class="button" href="<?= $e($baseUrl) ?>reservations/create?trajet_id=<?= (int) $trajet['id'] ?>">Réserver</a>
+                                <a class="button" href="<?= $e($baseUrl) ?>reservations/create?trajet_id=<?= (int) $trajet['id'] ?>"><?= $e($tr('trips.book_row', 'Réserver')) ?></a>
                             <?php else: ?>
-                                <span class="muted">Indisponible</span>
+                                <span class="muted"><?= $e($tr('trips.unavailable', 'Indisponible')) ?></span>
                             <?php endif; ?>
                         </td>
                     </tr>
@@ -154,24 +154,24 @@ $sortLink = static function (string $column, string $label) use ($baseParams, $c
     <?php if ($totalPages > 1): ?>
         <?php
         $pageParams = [
-            'q' => $filters['q'] ?? '',
-            'category_id' => $filters['category_id'] ?? '',
-            'status' => $filters['status'] ?? 'active',
-            'date' => isset($filterDate['date']) ? (string) $filters['date'] : '',
-            'sort' => $filters['sort'] ?? 'created_at',
-            'dir' => $filters['dir'] ?? 'DESC',
-            'per_page' => $filters['per_page'] ?? 10,
+            'q' => isset($filters['q']) ? $filters['q'] : '',
+            'category_id' => isset($filters['category_id']) ? $filters['category_id'] : '',
+            'status' => isset($filters['status']) ? $filters['status'] : 'active',
+            'date' => $filterDate,
+            'sort' => isset($filters['sort']) ? $filters['sort'] : 'created_at',
+            'dir' => isset($filters['dir']) ? $filters['dir'] : 'DESC',
+            'per_page' => isset($filters['per_page']) ? $filters['per_page'] : 10,
         ];
         ?>
         <nav class="pagination" aria-label="Pagination">
             <?php if ($currentPage > 1): ?>
                 <?php $pageParams['page'] = $currentPage - 1; ?>
-                <a class="button secondary" href="?<?= $e(http_build_query($pageParams)) ?>">Précédent</a>
+                <a class="button secondary" href="?<?= $e(http_build_query($pageParams)) ?>"><?= $e($tr('common.prev', 'Précédent')) ?></a>
             <?php endif; ?>
-            <span class="current">Page <?= $currentPage ?> / <?= $totalPages ?></span>
+            <span class="current"><?= $e($tr('common.page', 'Page')) ?> <?= $currentPage ?> / <?= $totalPages ?></span>
             <?php if ($currentPage < $totalPages): ?>
                 <?php $pageParams['page'] = $currentPage + 1; ?>
-                <a class="button secondary" href="?<?= $e(http_build_query($pageParams)) ?>">Suivant</a>
+                <a class="button secondary" href="?<?= $e(http_build_query($pageParams)) ?>"><?= $e($tr('common.next', 'Suivant')) ?></a>
             <?php endif; ?>
         </nav>
     <?php endif; ?>

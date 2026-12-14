@@ -7,11 +7,11 @@ include __DIR__ . '/../header.php';
         <h1><?= $e($tr('profile.title', 'Mon profil')) ?></h1>
         <p class="muted">
             <?= $e($tr('profile.role', 'Rôle actuel')) ?> : <strong><?= $e($tr('role.' . $user['role'], (string) $user['role'])) ?></strong>
-            · E-mail :
+            · <?= $e($tr('accounts.col_email', 'Email')) ?> :
             <?php if (!empty($user['email_verified_at'])): ?>
-                <span class="badge success">Vérifié</span>
+                <span class="badge success"><?= $e($tr('profile.verified', 'Vérifié')) ?></span>
             <?php else: ?>
-                <span class="badge danger">Non vérifié</span>
+                <span class="badge danger"><?= $e($tr('profile.unverified', 'Non vérifié')) ?></span>
             <?php endif; ?>
         </p>
 
@@ -24,21 +24,21 @@ include __DIR__ . '/../header.php';
 
         <?php if (!empty($demoVerifyUrl)): ?>
             <div class="notice">
-                Lien de vérification simulé (voir aussi <code>app/log/mail.log</code>) :
-                <a href="<?= $e($demoVerifyUrl) ?>"><strong>Confirmer mon adresse e-mail</strong></a>
+                <?= $e($tr('profile.verify_demo', 'Lien de vérification simulé (voir aussi app/log/mail.log) :')) ?>
+                <a href="<?= $e($demoVerifyUrl) ?>"><strong><?= $e($tr('profile.confirm_email', 'Confirmer mon adresse e-mail')) ?></strong></a>
             </div>
         <?php endif; ?>
 
         <?php if (empty($user['email_verified_at']) || !empty($user['pending_email'])): ?>
             <div class="notice">
                 <?php if (!empty($user['pending_email'])): ?>
-                    Changement d’adresse en attente : <strong><?= $e($user['pending_email']) ?></strong> (votre ancienne adresse reste active jusqu’à confirmation).
+                    <?= $e($tr('profile.pending_email', 'Changement d’adresse en attente :')) ?> <strong><?= $e($user['pending_email']) ?></strong> <?= $e($tr('profile.pending_email_note', '(votre ancienne adresse reste active jusqu’à confirmation).')) ?>
                 <?php else: ?>
-                    Votre adresse e-mail n’est pas encore vérifiée. La création de réservations est bloquée tant qu’elle n’est pas confirmée.
+                    <?= $e($tr('profile.unverified_note', 'Votre adresse e-mail n’est pas encore vérifiée. La création de réservations est bloquée tant qu’elle n’est pas confirmée.')) ?>
                 <?php endif; ?>
                 <form method="post" action="<?= $e($baseUrl) ?>resend-verification" class="actions">
                     <input type="hidden" name="_csrf_token" value="<?= $e($csrfToken) ?>">
-                    <button type="submit" class="button secondary">Renvoyer le lien de vérification</button>
+                    <button type="submit" class="button secondary"><?= $e($tr('profile.resend_verify', 'Renvoyer le lien de vérification')) ?></button>
                 </form>
             </div>
         <?php endif; ?>

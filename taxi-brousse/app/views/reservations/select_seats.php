@@ -26,14 +26,14 @@ $defaultCapacity = !empty($creneaux) ? (int) $creneaux[0]['places'] : 16;
     <section class="photo-banner immersive-head <?= $e($bannerClass) ?>">
         <p class="meta">
             <a href="<?= $e($baseUrl) ?>reservations/create?trajet_id=<?= (int) $booking['product_id'] ?>&status_voiture_id=<?= (int) $booking['status_voiture_id'] ?>">
-                ← Modifier les informations de réservation
+                <?= $e($tr('bookings.back_edit_info', '← Modifier les informations de réservation')) ?>
             </a>
         </p>
-        <h1>Choisir le créneau et vos places</h1>
+        <h1><?= $e($tr('bookings.seats_page_title', 'Choisir le créneau et vos places')) ?></h1>
         <p class="muted">
-            Étape 2 / 2 · <strong><?= $e($trajet['name']) ?></strong>
-            · Catégorie <strong><?= $e($trajet['status_voiture_nom']) ?></strong>
-            · <?= $quantity ?> place(s) · Total : <strong><?= number_format((float) $totalAmount, 0, ',', ' ') ?> Ar</strong>
+            <?= $e($tr('bookings.step2_of_2', 'Étape 2 / 2')) ?> · <strong><?= $e($trajet['name']) ?></strong>
+            · <?= $e($tr('bookings.category_prefix', 'Catégorie')) ?> <strong><?= $e($trVal($trajet['status_voiture_nom'])) ?></strong>
+            · <?= $quantity ?> <?= $e($tr('bookings.seats_unit', 'place(s)')) ?> · <?= $e($tr('bookings.col_total', 'Total')) ?> : <strong><?= number_format((float) $totalAmount, 0, ',', ' ') ?> Ar</strong>
         </p>
     </section>
 
@@ -41,11 +41,11 @@ $defaultCapacity = !empty($creneaux) ? (int) $creneaux[0]['places'] : 16;
 
         <?php if (empty($creneaux)): ?>
             <div class="notice error">
-                Aucun créneau de voiture n’est disponible actuellement pour la catégorie <strong><?= $e($trajet['status_voiture_nom']) ?></strong>.
+                <?= $e($tr('bookings.no_slots', 'Aucun créneau de voiture n’est disponible actuellement pour la catégorie')) ?> <strong><?= $e($trVal($trajet['status_voiture_nom'])) ?></strong>.
             </div>
             <div class="actions">
                 <a class="button secondary" href="<?= $e($baseUrl) ?>reservations/create?trajet_id=<?= (int) $booking['product_id'] ?>">
-                    Choisir une autre catégorie
+                    <?= $e($tr('bookings.choose_other_cat', 'Choisir une autre catégorie')) ?>
                 </a>
             </div>
         <?php else: ?>
@@ -61,16 +61,16 @@ $defaultCapacity = !empty($creneaux) ? (int) $creneaux[0]['places'] : 16;
                 <input type="hidden" id="selected-seats-input" name="seat_number" value="">
 
                 <div class="form-section">
-                    <p class="form-section-title">1. Créneaux de voitures disponibles</p>
+                    <p class="form-section-title"><?= $e($tr('bookings.slots_section', '1. Créneaux de voitures disponibles')) ?></p>
                     <div class="table-wrap">
                         <table>
                             <thead>
                                 <tr>
-                                    <th>Choix</th>
-                                    <th>Date et heure</th>
-                                    <th>Voiture</th>
-                                    <th>Immatriculation</th>
-                                    <th>Capacité</th>
+                                    <th><?= $e($tr('bookings.col_choice', 'Choix')) ?></th>
+                                    <th><?= $e($tr('bookings.col_datetime', 'Date et heure')) ?></th>
+                                    <th><?= $e($tr('bookings.col_vehicle', 'Voiture')) ?></th>
+                                    <th><?= $e($tr('bookings.col_plate', 'Immatriculation')) ?></th>
+                                    <th><?= $e($tr('bookings.col_capacity', 'Capacité')) ?></th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -93,7 +93,7 @@ $defaultCapacity = !empty($creneaux) ? (int) $creneaux[0]['places'] : 16;
                                     <td><strong><?= $e($creneau['date_heure']) ?></strong></td>
                                     <td><?= $e($creneau['marque']) ?> <?= $e($creneau['modele']) ?></td>
                                     <td><span class="badge"><?= $e($creneau['numero_immatriculation']) ?></span></td>
-                                    <td><?= (int) $creneau['places'] ?> places</td>
+                                    <td><?= (int) $creneau['places'] ?> <?= $e($tr('bookings.seats_plural', 'places')) ?></td>
                                 </tr>
                             <?php endforeach; ?>
                             </tbody>
@@ -102,29 +102,29 @@ $defaultCapacity = !empty($creneaux) ? (int) $creneaux[0]['places'] : 16;
                 </div>
 
                 <div class="form-section">
-                    <p class="form-section-title">2. Choisissez vos <?= $quantity ?> place(s) dans la voiture</p>
+                    <p class="form-section-title"><?= $e($tr('bookings.pick_seats_prefix', '2. Choisissez vos')) ?> <?= $quantity ?> <?= $e($tr('bookings.pick_seats_suffix', 'place(s) dans la voiture')) ?></p>
 
                     <div class="seat-legend">
-                        <span class="seat-legend-item"><span class="seat-dot free"></span> Libre</span>
-                        <span class="seat-legend-item"><span class="seat-dot selected"></span> Sélectionnée</span>
-                        <span class="seat-legend-item"><span class="seat-dot occupied"></span> Occupée</span>
-                        <span class="seat-legend-item"><span class="seat-dot driver"></span> Chauffeur</span>
+                        <span class="seat-legend-item"><span class="seat-dot free"></span> <?= $e($tr('bookings.legend_free', 'Libre')) ?></span>
+                        <span class="seat-legend-item"><span class="seat-dot selected"></span> <?= $e($tr('bookings.legend_selected', 'Sélectionnée')) ?></span>
+                        <span class="seat-legend-item"><span class="seat-dot occupied"></span> <?= $e($tr('bookings.legend_occupied', 'Occupée')) ?></span>
+                        <span class="seat-legend-item"><span class="seat-dot driver"></span> <?= $e($tr('bookings.legend_driver', 'Chauffeur')) ?></span>
                     </div>
 
                     <div class="cabin">
-                        <div class="cabin-windshield">Avant du Taxi-Brousse (Pare-brise)</div>
+                        <div class="cabin-windshield"><?= $e($tr('bookings.windshield', 'Avant du Taxi-Brousse (Pare-brise)')) ?></div>
                         <div id="cabin-seats"></div>
                     </div>
 
                     <div id="seat-summary" class="seat-summary">
-                        Places sélectionnées : 0 / <?= $quantity ?>
+                        <?= $e($tr('bookings.selected_seats_label', 'Places sélectionnées')) ?> : 0 / <?= $quantity ?>
                     </div>
                     <div id="seat-limit-notice" class="notice error" hidden></div>
                 </div>
 
                 <div class="actions">
-                    <button id="confirm-btn" type="submit" disabled>Confirmer la réservation</button>
-                    <a class="button secondary" href="<?= $e($baseUrl) ?>trajets">Annuler</a>
+                    <button id="confirm-btn" type="submit" disabled><?= $e($tr('bookings.confirm_btn', 'Confirmer la réservation')) ?></button>
+                    <a class="button secondary" href="<?= $e($baseUrl) ?>trajets"><?= $e($tr('common.cancel', 'Annuler')) ?></a>
                 </div>
             </form>
         <?php endif; ?>
@@ -149,12 +149,16 @@ $defaultCapacity = !empty($creneaux) ? (int) $creneaux[0]['places'] : 16;
     var confirmBtn = document.getElementById('confirm-btn');
     var slotRows = document.querySelectorAll('.slot-row');
 
+    var seatLabel = <?= json_encode($tr('bookings.selected_seats_label', 'Places sélectionnées')) ?>;
+    var seatLimitMsg = <?= json_encode($tr('bookings.seat_limit_msg', 'Vous avez déjà choisi toutes vos places. Cliquez sur une place sélectionnée pour la libérer.')) ?>;
+    var seatOccupiedTip = <?= json_encode($tr('bookings.seat_occupied_tip', 'Place déjà occupée')) ?>;
+
     function updateSummary() {
         hiddenInput.value = selectedSeats.join(', ');
         if (selectedSeats.length > 0) {
-            summaryEl.textContent = 'Places sélectionnées : ' + selectedSeats.length + ' / ' + maxSeats + ' (' + selectedSeats.join(', ') + ')';
+            summaryEl.textContent = seatLabel + ' : ' + selectedSeats.length + ' / ' + maxSeats + ' (' + selectedSeats.join(', ') + ')';
         } else {
-            summaryEl.textContent = 'Places sélectionnées : 0 / ' + maxSeats;
+            summaryEl.textContent = seatLabel + ' : 0 / ' + maxSeats;
         }
         confirmBtn.disabled = (selectedSeats.length !== maxSeats);
     }
@@ -180,7 +184,7 @@ $defaultCapacity = !empty($creneaux) ? (int) $creneaux[0]['places'] : 16;
         }
 
         if (selectedSeats.length >= maxSeats) {
-            showLimitMessage('Vous avez déjà choisi vos ' + maxSeats + ' place(s). Cliquez sur une place sélectionnée pour la libérer.');
+            showLimitMessage(seatLimitMsg);
             return;
         }
 
@@ -199,7 +203,7 @@ $defaultCapacity = !empty($creneaux) ? (int) $creneaux[0]['places'] : 16;
         if (takenMap[code]) {
             btn.classList.add('occupied');
             btn.disabled = true;
-            btn.title = 'Place déjà occupée';
+            btn.title = seatOccupiedTip;
         } else {
             if (selectedSeats.indexOf(code) !== -1) {
                 btn.classList.add('selected');
@@ -223,7 +227,7 @@ $defaultCapacity = !empty($creneaux) ? (int) $creneaux[0]['places'] : 16;
         driverBox.type = 'button';
         driverBox.className = 'seat-btn driver';
         driverBox.disabled = true;
-        driverBox.textContent = 'Chauffeur';
+        driverBox.textContent = <?= json_encode($tr('bookings.legend_driver', 'Chauffeur')) ?>;
         frontRow.appendChild(driverBox);
 
         var aisleFront = document.createElement('div');
@@ -248,7 +252,7 @@ $defaultCapacity = !empty($creneaux) ? (int) $creneaux[0]['places'] : 16;
                     aisle.className = 'cabin-aisle';
                     aisle.setAttribute('aria-hidden', 'true');
                     if (rIdx === 1) {
-                        aisle.textContent = 'Couloir';
+                        aisle.textContent = <?= json_encode($htmlLang === 'en' ? 'Aisle' : 'Couloir') ?>;
                     }
                     row.appendChild(aisle);
                 }

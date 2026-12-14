@@ -58,20 +58,20 @@ $cityBackdropMap = [
 ?>
 <div class="form-shell">
     <section id="tariff-hero-banner" class="photo-banner immersive-head <?= $e($initialBannerClass) ?>">
-        <nav class="breadcrumb" aria-label="Fil d'Ariane">
-            <a href="<?= $e($baseUrl) ?>">Accueil</a> ›
-            <a href="<?= $e($baseUrl) ?>trajets">Trajets</a> ›
-            <span>Nouvelle réservation</span>
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+            <a href="<?= $e($baseUrl) ?>"><?= $e($tr('common.home', 'Accueil')) ?></a> ›
+            <a href="<?= $e($baseUrl) ?>trajets"><?= $e($tr('nav.trips', 'Trajets')) ?></a> ›
+            <span><?= $e($tr('bookings.new', 'Nouvelle réservation')) ?></span>
         </nav>
-        <h1>Réserver un trajet</h1>
+        <h1><?= $e($tr('bookings.create_title', 'Réserver un trajet')) ?></h1>
         <?php if ($selectedTrajet !== null): ?>
             <p class="meta">
-                Trajet choisi : <strong><?= $e($selectedTrajet['name']) ?></strong>
-                <span id="tariff-banner-badge"><?= $initialTariffLabel !== '' ? ' · Catégorie ' . $e($initialTariffLabel) : '' ?></span>
-                · <a href="<?= $e($baseUrl) ?>reservations/create">Changer de trajet</a>
+                <?= $e($tr('bookings.selected_trip', 'Trajet choisi')) ?> : <strong><?= $e($selectedTrajet['name']) ?></strong>
+                <span id="tariff-banner-badge"><?= $initialTariffLabel !== '' ? ' · ' . $e($tr('bookings.category_prefix', 'Catégorie')) . ' ' . $e($trVal($initialTariffLabel)) : '' ?></span>
+                · <a href="<?= $e($baseUrl) ?>reservations/create"><?= $e($tr('bookings.change_trip', 'Changer de trajet')) ?></a>
             </p>
         <?php else: ?>
-            <p class="muted">Cliquez directement sur l’itinéraire de votre choix pour commencer votre réservation.</p>
+            <p class="muted"><?= $e($tr('bookings.create_sub', 'Cliquez directement sur l’itinéraire de votre choix pour commencer votre réservation.')) ?></p>
         <?php endif; ?>
     </section>
 
@@ -82,12 +82,12 @@ $cityBackdropMap = [
 
         <?php if ($selectedTrajet === null): ?>
             <div class="field">
-                <label for="trip-picker-search">Filtrer les trajets disponibles</label>
-                <input id="trip-picker-search" type="text" placeholder="Tapez une ville : Antsirabe, Toamasina, Mahajanga...">
+                <label for="trip-picker-search"><?= $e($tr('bookings.filter_trips', 'Filtrer les trajets disponibles')) ?></label>
+                <input id="trip-picker-search" type="text" placeholder="<?= $e($tr('bookings.filter_trips_ph', 'Tapez une ville : Antsirabe, Toamasina, Mahajanga...')) ?>">
             </div>
 
             <?php if (empty($trajets)): ?>
-                <p class="empty">Aucun trajet actif avec des places disponibles pour le moment.</p>
+                <p class="empty"><?= $e($tr('bookings.no_active_trips', 'Aucun trajet actif avec des places disponibles pour le moment.')) ?></p>
             <?php else: ?>
                 <div class="trip-picker-grid" id="trip-picker-grid">
                     <?php foreach ($trajets as $trajet): ?>
@@ -115,8 +115,8 @@ $cityBackdropMap = [
                                     <?php endif; ?>
                                 </span>
                                 <div class="trip-picker-meta">
-                                    <span class="badge success"><?= (int) $trajet['available_seats'] ?> place(s)</span>
-                                    <strong>Dès <?= number_format((float) $trajet['unit_price'], 0, ',', ' ') ?> Ar</strong>
+                                    <span class="badge success"><?= (int) $trajet['available_seats'] ?> <?= $e($tr('bookings.seats_unit', 'place(s)')) ?></span>
+                                    <strong><?= $e($tr('home.from_price', 'Dès')) ?> <?= number_format((float) $trajet['unit_price'], 0, ',', ' ') ?> Ar</strong>
                                 </div>
                             </div>
                         </a>
@@ -124,16 +124,16 @@ $cityBackdropMap = [
                 </div>
             <?php endif; ?>
         <?php elseif (empty($selectedTrajet['tarifs'])): ?>
-            <div class="notice error">Aucun tarif par catégorie n’est configuré pour ce trajet. Contactez un gestionnaire.</div>
-            <a class="button secondary" href="<?= $e($baseUrl) ?>reservations/create">Choisir un autre trajet</a>
+            <div class="notice error"><?= $e($tr('bookings.no_tariffs', 'Aucun tarif par catégorie n’est configuré pour ce trajet. Contactez un gestionnaire.')) ?></div>
+            <a class="button secondary" href="<?= $e($baseUrl) ?>reservations/create"><?= $e($tr('bookings.choose_other_trip', 'Choisir un autre trajet')) ?></a>
         <?php else: ?>
             <form method="post" action="<?= $e($baseUrl) ?>reservations/select-seats">
                 <input type="hidden" name="product_id" value="<?= (int) $selectedTrajet['id'] ?>">
 
                 <div class="form-section">
-                    <p class="form-section-title">1. Choisissez votre catégorie de tarif</p>
+                    <p class="form-section-title"><?= $e($tr('bookings.step1_tariff', '1. Choisissez votre catégorie de tarif')) ?></p>
 
-                    <div class="tariff-cards" role="radiogroup" aria-label="Catégorie de voiture et tarif">
+                    <div class="tariff-cards" role="radiogroup" aria-label="<?= $e($tr('bookings.category_prefix', 'Catégorie')) ?>">
                         <?php foreach ($selectedTrajet['tarifs'] as $idx => $tarif): ?>
                             <?php
                             $slug = strtolower((string) $tarif['status_voiture_nom']);
@@ -143,7 +143,7 @@ $cityBackdropMap = [
                             <label
                                 class="tariff-option <?= $isChecked ? 'selected' : '' ?>"
                                 data-tariff-slug="<?= $e($slug) ?>"
-                                data-tariff-name="<?= $e($tarif['status_voiture_nom']) ?>"
+                                data-tariff-name="<?= $e($trVal($tarif['status_voiture_nom'])) ?>"
                             >
                                 <input
                                     type="radio"
@@ -152,14 +152,14 @@ $cityBackdropMap = [
                                     <?= $isChecked ? 'checked' : '' ?>
                                     required
                                 >
-                                <span class="tariff-option-name"><?= $e($tarif['status_voiture_nom']) ?></span>
+                                <span class="tariff-option-name"><?= $e($trVal($tarif['status_voiture_nom'])) ?></span>
                                 <span class="tariff-option-price"><?= number_format((float) $tarif['prix'], 0, ',', ' ') ?> Ar</span>
                             </label>
                         <?php endforeach; ?>
                     </div>
 
                     <div class="field">
-                        <label for="quantity">Nombre de places</label>
+                        <label for="quantity"><?= $e($tr('bookings.quantity', 'Nombre de places')) ?></label>
                         <input
                             id="quantity"
                             type="number"
@@ -169,15 +169,15 @@ $cityBackdropMap = [
                             value="1"
                             required
                         >
-                        <p class="meta"><?= (int) $selectedTrajet['available_seats'] ?> place(s) disponible(s) sur ce trajet.</p>
+                        <p class="meta"><?= (int) $selectedTrajet['available_seats'] ?> <?= $e($tr('bookings.available_on_trip', 'place(s) disponible(s) sur ce trajet.')) ?></p>
                     </div>
                 </div>
 
                 <div class="form-section">
-                    <p class="form-section-title">2. Informations du voyageur</p>
+                    <p class="form-section-title"><?= $e($tr('bookings.step2_passenger', '2. Informations du voyageur')) ?></p>
 
                     <div class="field">
-                        <label for="customer_name">Nom du voyageur (Client)</label>
+                        <label for="customer_name"><?= $e($tr('bookings.passenger_name', 'Nom du voyageur (Client)')) ?></label>
                         <input
                             id="customer_name"
                             type="text"
@@ -189,7 +189,7 @@ $cityBackdropMap = [
 
                     <div class="form-grid">
                         <div class="field">
-                            <label for="customer_phone">Téléphone (optionnel)</label>
+                            <label for="customer_phone"><?= $e($tr('bookings.phone_opt', 'Téléphone (optionnel)')) ?></label>
                             <input
                                 id="customer_phone"
                                 type="text"
@@ -200,7 +200,7 @@ $cityBackdropMap = [
                         </div>
 
                         <div class="field">
-                            <label for="customer_cin">CIN / Identifiant (optionnel)</label>
+                            <label for="customer_cin"><?= $e($tr('bookings.cin_opt', 'CIN / Identifiant (optionnel)')) ?></label>
                             <input
                                 id="customer_cin"
                                 type="text"
@@ -213,17 +213,17 @@ $cityBackdropMap = [
                 </div>
 
                 <div class="form-section">
-                    <p class="form-section-title">3. Remarques</p>
+                    <p class="form-section-title"><?= $e($tr('bookings.step3_notes', '3. Remarques')) ?></p>
 
                     <div class="field">
-                        <label for="notes">Notes (optionnel)</label>
-                        <textarea id="notes" name="notes" placeholder="Bagages, point de ramassage, remarques..."></textarea>
+                        <label for="notes"><?= $e($tr('bookings.notes_opt', 'Notes (optionnel)')) ?></label>
+                        <textarea id="notes" name="notes" placeholder="<?= $e($tr('bookings.notes_ph', 'Bagages, point de ramassage, remarques...')) ?>"></textarea>
                     </div>
                 </div>
 
                 <div class="actions">
-                    <button type="submit">Choisir le créneau et les places →</button>
-                    <a class="button secondary" href="<?= $e($baseUrl) ?>trajets">Annuler</a>
+                    <button type="submit"><?= $e($tr('bookings.next_seats', 'Choisir le créneau et les places →')) ?></button>
+                    <a class="button secondary" href="<?= $e($baseUrl) ?>trajets"><?= $e($tr('common.cancel', 'Annuler')) ?></a>
                 </div>
             </form>
         <?php endif; ?>
@@ -291,7 +291,7 @@ $cityBackdropMap = [
                 setPageBackdrop('backdrop-fleet-standard');
             }
             if (badge && name !== '') {
-                badge.textContent = ' · Catégorie ' + name;
+                badge.textContent = ' · ' + <?= json_encode($tr('bookings.category_prefix', 'Catégorie')) ?> + ' ' + name;
             }
         }
 

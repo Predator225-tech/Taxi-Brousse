@@ -37,7 +37,7 @@ include __DIR__ . '/../header.php';
                             <?php if (isset($res['trajet_name'])): ?>
                                 <strong><?= $e($res['trajet_name']) ?></strong>
                                 <?php if (!empty($res['status_voiture_nom'])): ?>
-                                    <br><span class="meta"><?= $e($res['status_voiture_nom']) ?></span>
+                                    <br><span class="meta"><?= $e($trVal($res['status_voiture_nom'])) ?></span>
                                 <?php endif; ?>
                             <?php else: ?>
                                 —
@@ -46,7 +46,7 @@ include __DIR__ . '/../header.php';
                         <td><?= isset($res['quantity']) ? (int) $res['quantity'] : 1 ?></td>
                         <td><?= isset($res['seat_number']) && $res['seat_number'] !== '' ? $e($res['seat_number']) : '—' ?></td>
                         <td><?= number_format((float) $res['total_amount'], 0, ',', ' ') ?> Ar</td>
-                        <td><span class="badge success"><?= $e($res['status']) ?></span></td>
+                        <td><span class="badge <?= $res['status'] === 'annulee' ? 'danger' : 'success' ?>"><?= $e($trVal($res['status'])) ?></span></td>
                         <td><?= $e($res['order_date']) ?></td>
                     </tr>
                 <?php endforeach; ?>
