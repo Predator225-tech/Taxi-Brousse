@@ -36,6 +36,9 @@ $tr = static function (string $key, string $fallback) use (&$t): string {
     }
     return $fallback;
 };
+$trVal = static function ($value) use ($htmlLang): string {
+    return \App\Utils\Translator::translateValue($htmlLang, (string) $value);
+};
 $resolvedBackdropClass = 'backdrop-city-antananarivo';
 if (isset($pageBackdropClass) && is_string($pageBackdropClass) && $pageBackdropClass !== '') {
     $resolvedBackdropClass = $pageBackdropClass;
@@ -1325,6 +1328,6 @@ if (isset($pageBackdropClass) && is_string($pageBackdropClass) && $pageBackdropC
 </div>
 <main>
 <div id="offline-banner" class="notice error" role="alert" hidden>
-    <span id="offline-message">Connexion réseau perdue : vous êtes hors ligne. Vos saisies sont conservées.</span>
-    <button type="button" id="retry-network-btn" class="button secondary">Réessayer</button>
+    <span id="offline-message"><?= $e($tr('common.offline_banner', 'Connexion réseau perdue : vous êtes hors ligne. Vos saisies sont conservées.')) ?></span>
+    <button type="button" id="retry-network-btn" class="button secondary"><?= $e($tr('common.retry', 'Réessayer')) ?></button>
 </div>
