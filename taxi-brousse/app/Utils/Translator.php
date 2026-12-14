@@ -418,6 +418,7 @@ class Translator
             'role.administrateur' => 'administrateur',
             'role.client' => 'client',
             'footer.env' => 'Environnement',
+            'footer.rights' => 'Tous droits réservés',
         ],
         'en' => [
             // Common
@@ -825,6 +826,7 @@ class Translator
             'role.administrateur' => 'administrator',
             'role.client' => 'client',
             'footer.env' => 'Environment',
+            'footer.rights' => 'All rights reserved',
         ],
     ];
 

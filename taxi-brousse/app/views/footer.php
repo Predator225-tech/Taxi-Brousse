@@ -1,6 +1,6 @@
 <?php /** @var \Closure(mixed): string $e */ ?>
 </main>
-<footer>Taxi-Brousse · <?= isset($tr) && is_callable($tr) ? $e($tr('footer.env', 'Environnement')) : 'Environnement' ?> <?= isset($trVal) && is_callable($trVal) ? $e($trVal(isset($app_env) ? $app_env : 'development')) : $e(isset($app_env) ? $app_env : 'development') ?></footer>
+<footer>&copy; <?= date('Y') ?> Taxi-Brousse · <?= isset($tr) && is_callable($tr) ? $e($tr('footer.rights', 'Tous droits réservés')) : 'Tous droits réservés' ?> · ETU003994 &amp; ETU004140</footer>
 <script nonce="<?= $e($cspNonce ?? '') ?>">
     const offlineBanner = document.getElementById('offline-banner');
     const offlineMessage = document.getElementById('offline-message');
