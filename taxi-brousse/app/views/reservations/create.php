@@ -83,7 +83,7 @@ $cityBackdropMap = [
         <?php if ($selectedTrajet === null): ?>
             <div class="field">
                 <label for="trip-picker-search"><?= $e($tr('bookings.filter_trips', 'Filtrer les trajets disponibles')) ?></label>
-                <input id="trip-picker-search" type="text" placeholder="<?= $e($tr('bookings.filter_trips_ph', 'Tapez une ville : Antsirabe, Toamasina, Mahajanga...')) ?>">
+                <input id="trip-picker-search" type="search" autocomplete="off" placeholder="<?= $e($tr('bookings.filter_trips_ph', 'Tapez une ville : Antsirabe, Toamasina, Mahajanga...')) ?>">
             </div>
 
             <?php if (empty($trajets)): ?>
@@ -122,6 +122,7 @@ $cityBackdropMap = [
                         </a>
                     <?php endforeach; ?>
                 </div>
+                <p id="trip-picker-empty" class="empty" hidden><?= $e($tr('bookings.filter_trips_empty', 'Aucun trajet ne correspond à votre recherche.')) ?></p>
             <?php endif; ?>
         <?php elseif (empty($selectedTrajet['tarifs'])): ?>
             <div class="notice error"><?= $e($tr('bookings.no_tariffs', 'Aucun tarif par catégorie n’est configuré pour ce trajet. Contactez un gestionnaire.')) ?></div>
@@ -251,17 +252,43 @@ $cityBackdropMap = [
         pageBackdrop.classList.add(cls);
     }
 
-    // 1. Filtrage instantané des cartes de trajets + aperçu immersif au survol
+    // 1. Filtrage instantané lettre par lettre des cartes de trajets + aperçu immersif au survol
+    function normalizeText(str) {
+        return (str || '')
+            .toLowerCase()
+            .normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '')
+            .trim();
+    }
     var searchInput = document.getElementById('trip-picker-search');
     var tripCards = document.querySelectorAll('.trip-picker-card');
-    if (searchInput) {
-        searchInput.addEventListener('input', function () {
-            var q = searchInput.value.trim().toLowerCase();
+    var tripEmpty = document.getElementById('trip-picker-empty');
+    if (searchInput && tripCards.length) {
+        function filterTrips() {
+            var q = normalizeText(searchInput.value);
+            var terms = q === '' ? [] : q.split(/\s+/);
+            var visibleCount = 0;
             tripCards.forEach(function (card) {
-                var hay = card.getAttribute('data-trip-search') || '';
-                card.hidden = (q !== '' && hay.indexOf(q) === -1);
+                var hay = normalizeText((card.getAttribute('data-trip-search') || '') + ' ' + (card.textContent || ''));
+                var match = true;
+                for (var i = 0; i < terms.length; i++) {
+                    if (hay.indexOf(terms[i]) === -1) {
+                        match = false;
+                        break;
+                    }
+                }
+                card.hidden = !match;
+                if (match) {
+                    visibleCount++;
+                }
             });
-        });
+            if (tripEmpty) {
+                tripEmpty.hidden = (visibleCount > 0);
+            }
+        }
+        searchInput.addEventListener('input', filterTrips);
+        searchInput.addEventListener('keyup', filterTrips);
+        searchInput.addEventListener('search', filterTrips);
     }
     tripCards.forEach(function (card) {
         card.addEventListener('mouseenter', function () {
